@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Filmens virkemidler</title>
+<meta name="description" content="Innføring i kameraføring: utsnitt, vinkler, bevegelse, komposisjon, lys og klipping, med 3D-visning og klippedemoer.">
+<link rel="stylesheet" href="css/deck.css">
+<script defer src="vendor/three.global.js"></script>
+<script defer src="js/look.js"></script>
+<script defer src="js/figures.js"></script>
+<script defer src="js/world.js"></script>
+<script defer src="js/shots.js"></script>
+<script defer src="js/stage3d.js"></script>
+<script defer src="js/editing.js"></script>
+<script defer src="js/deck.js"></script>
+<noscript><style>
+  body[data-mode="presentasjon"]{overflow:auto;height:auto}
+  .deck{position:static!important;width:auto!important;height:auto!important;max-width:46rem;margin:0 auto;padding:24px 16px}
+  .slide{position:static!important;display:block!important;opacity:1!important;visibility:visible!important;padding:32px 0!important;border-top:1px solid #323843}
+  .slide .ref{display:block!important}.fragment{visibility:visible!important;opacity:1!important}
+  .chrome,.ref-bar,#stage,.timer,.edit-host{display:none!important}
+</style></noscript>
+</head>
+<body data-mode="presentasjon" data-stage="off" data-stage-dim="0">
+<a class="skip-link" href="#deck">Hopp til innholdet</a>
+
+<div id="stage" class="stage" aria-hidden="true"></div>
+<p id="stage-desc" class="sr-only"></p>
+
+<main id="deck" class="deck" tabindex="-1">
+
+<!-- ===================== DEL 0 – ÅPNING ===================== -->
+
+<section class="slide" id="tittel" data-type="tittel" data-part="apning" data-level="kjerne">
+  <header class="slide-head">
+    <p class="kicker">Leksjon · Film og video</p>
+    <h1>Filmens virkemidler</h1>
+    <p class="subtitle">En innføring i kameraføring</p>
+  </header>
+  <div class="slide-body">
+    <div class="lens-scale" aria-hidden="true">
+      <span>18</span><span>24</span><span>35</span><span class="is-set">50</span><span>85</span><span>135</span><span class="unit">mm</span>
+    </div>
+    <p class="hint">Piltaster for å bla · R for oppslagsmodus · ? for hjelp</p>
+  </div>
+  <aside class="ref">
+    <p>Denne presentasjonen er en første innføring i hvordan film og video blir laget med kamera, lys og klipping. Vi går gjennom seks grupper av virkemidler: utsnitt, kameravinkler, kamerabevegelser, komposisjon, lys og klipping. For hvert virkemiddel lærer du hva det heter, hvordan det ser ut og hva det kan gjøre med den som ser.</p>
+    <p>I de fem første delene ser du en 3D-scene der kameraet flytter seg uten å klippe. Da kan du se nøyaktig hva som skjer når kameraet går nærmere, høyere eller lavere, eller når lyset endres. I klippedelen handler det om selve klippene, og der kan du spille av korte demoer.</p>
+    <p>Du leser nå <strong>oppslagsmodus</strong>. Her ligger all tekst under hverandre, 3D-visningen følger med når du ruller, og du kan selv dra i oversikten og bytte visning. Bruk innholdsfortegnelsen øverst for å hoppe, eller søk etter et begrep. Trykk R eller «Til presentasjonen» for å gå tilbake til lysbildene.</p>
+  </aside>
+  <aside class="notes">
+    <p>Still åpningsspørsmålet før du blar: «Tenk på en filmscene du husker godt. Hvorfor husker du akkurat den?» Gi 30 sekunder, og ta to–tre svar.</p>
+    <p>Pek på at de nesten alltid beskriver noe kameraet, lyset eller klippingen gjorde.</p>
+  </aside>
+</section>
+
+<section class="slide" id="hook-samme-person" data-type="3d" data-part="apning" data-level="kjerne" data-shot="hook-liten" data-shot-label="Bilde 1">
+  <header class="slide-head">
+    <p class="kicker">Åpning</p>
+    <h2>Samme person, to bilder</h2>
+  </header>
+  <div class="slide-body">
+    <p class="question">Hva har endret seg?</p>
+    <span class="fragment" data-step="1" data-shot="hook-mektig" data-label="Bilde 2" hidden></span>
+    <p class="fragment punch" data-step="2">Det er bare kameraet som er flyttet.</p>
+  </div>
+  <aside class="ref">
+    <p>I det første bildet ser vi Ada langt ovenfra, bitteliten midt på en tom plass. Hun virker liten og ensom. I det andre bildet står kameraet nede ved bakken, tett inntil henne, og hun ruver mot himmelen. Nå virker hun mektig, kanskje truende.</p>
+    <p>Det eneste som er endret, er hvor kameraet står, hvor nær det er og hvilket objektiv som brukes. Likevel får vi to helt ulike inntrykk av henne. Slike valg kaller vi <strong>filmens virkemidler</strong>. Filmskaperen bruker dem til å styre hvordan vi oppfatter det vi ser.</p>
+    <p>Legg merke til at kameraet flyr fra det ene bildet til det andre uten at det klippes. Slik er hele første halvdel av presentasjonen bygd opp, så du kan se nøyaktig hva som endrer seg.</p>
+  </aside>
+  <aside class="notes">
+    <p>Ikke forklar ennå. La elevene beskrive forskjellen med egne ord («hun ser liten ut», «hun ser skummel ut»).</p>
+    <p>Skriv ordene deres på tavla. Senere i timen bytter vi dem ut med fagbegreper.</p>
+  </aside>
+</section>
+
+<section class="slide" id="maal" data-type="tekst" data-part="apning" data-level="kjerne">
+  <header class="slide-head">
+    <p class="kicker">Læringsmål</p>
+    <h2>Dette skal du kunne</h2>
+  </header>
+  <div class="slide-body">
+    <ol class="goals">
+      <li><span><strong>Gjenkjenne</strong> utsnitt, vinkler og bevegelser</span></li>
+      <li><span><strong>Forklare</strong> komposisjon og lys</span></li>
+      <li><span><strong>Beskrive</strong> hvordan klipping skaper mening</span></li>
+      <li><span><strong>Bruke fagspråk</strong> om virkning</span></li>
+      <li><span><strong>Planlegge</strong> en kort scene</span></li>
+    </ol>
+  </div>
+  <aside class="ref">
+    <p>Etter denne økta skal du kunne</p>
+    <ol>
+      <li><strong>gjenkjenne og navngi</strong> de vanligste utsnittene, kameravinklene og kamerabevegelsene,</li>
+      <li><strong>forklare</strong> hvordan komposisjon og lyssetting styrer blikket og skaper stemning,</li>
+      <li><strong>beskrive</strong> hvordan klipping setter bilder sammen til mening, tempo og spenning,</li>
+      <li><strong>bruke fagspråk</strong> til å forklare hvilken virkning et valg har i en konkret scene,</li>
+      <li><strong>planlegge</strong> en kort scene med bevisste valg (praktisk oppfølging).</li>
+    </ol>
+    <p><strong>Kobling til norskfaget.</strong> Film er en sammensatt tekst: bilde, lyd, bevegelse og ord virker sammen. I norskfaget skal du kunne bruke fagspråk når du snakker og skriver om tekster, tolke og sammenligne sammensatte tekster, og lage egne. Med begrepene fra denne økta kan du gjøre det samme med film som du allerede gjør med fortellinger og dikt.</p>
+  </aside>
+  <aside class="notes">
+    <p>Si at økta har fem stopp der elevene selv må jobbe, og at det kommer en prøve til slutt.</p>
+    <p>Tid: kjerneløpet tar ca. 80–90 minutter med pausene, fullt løp ca. 110–120. På ungdomstrinnet passer det best å dele på to økter à 45 minutter (se lærerveiledningen, del 3). Har du bare 45 minutter, bruk ekspressløpet der.</p>
+  </aside>
+</section>
+
+<section class="slide" id="valg-skaper-mening" data-type="tekst" data-part="apning" data-level="kjerne">
+  <header class="slide-head">
+    <p class="kicker">Gjennomgangstanken</p>
+    <h2>Alt du ser, er valgt</h2>
+  </header>
+  <div class="slide-body">
+    <ol class="flow">
+      <li>Virkemiddel</li>
+      <li>Valg</li>
+      <li class="is-key">Virkning</li>
+    </ol>
+    <ul class="questions">
+      <li>Hva ser jeg?</li>
+      <li>Hvilket valg er tatt?</li>
+      <li>Hvilken virkning har det?</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>I en film er nesten ingenting tilfeldig. Noen har bestemt hvor kameraet står, hva som er med i bildet, hvor lyset kommer fra og når det klippes. Hvert slikt valg er et <strong>virkemiddel</strong>.</p>
+    <p>Når vi analyserer film, skal vi både navngi virkemiddelet og forklare hva valget gjør med oss som ser. Derfor stiller vi de samme spørsmålene hele veien: <em>Hva ser jeg? Hvilket valg er tatt? Hvilken virkning har det?</em></p>
+    <p>Et virkemiddel har ikke én fast betydning. Froskeperspektiv får ofte en person til å virke mektig, men kan like gjerne gjøre et barn til en helt. Et nærbilde kan vise kjærlighet i én film og panikk i en annen. Det er <strong>sammenhengen</strong> som avgjør, og derfor må analysen forklare hva valget gjør i akkurat denne scenen.</p>
+    <details class="fordypning">
+      <summary>Fordypning: denotasjon og konnotasjon</summary>
+      <p><strong>Denotasjon</strong> er det bildet faktisk viser: en kvinne filmet nedenfra. <strong>Konnotasjon</strong> er det bildet får oss til å tenke på eller føle, for eksempel makt eller trussel. I en filmanalyse går vi fra denotasjon til konnotasjon og begrunner tolkningen med det vi ser. Begrepene kommer fra semiotikken (Roland Barthes) og brukes i medie- og kommunikasjonsfaget om alle typer bilder.</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>Dette er hovedpoenget for norskfaget. «Nærbilde» alene gir ingen uttelling i en analyse; «nærbildet lar oss se at hun nøler» gjør det.</p>
+  </aside>
+</section>
+
+<section class="slide" id="slik-leser-du" data-type="3d" data-part="apning" data-level="kjerne" data-shot="intro-oversikt" data-shot-label="Oversikt">
+  <header class="slide-head">
+    <p class="kicker">3D-visningen</p>
+    <h2>Slik leser du visningen</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Oversikt</span> hvor kameraet står</li>
+      <li class="fragment" data-step="1" data-shot="intro-delt" data-label="Delt visning"><span class="lbl">Kamerabilde</span> det publikum ser</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>3D-visningen viser scenen på to måter. <strong>Oversikten</strong> viser kameraet utenfra, slik du ville sett det om du sto på filmsettet. En gjennomsiktig blå pyramide viser synsfeltet: alt som er inne i pyramiden, kommer med i bildet. <strong>Kamerabildet</strong> viser det som faktisk havner på lerretet, i formatet 16:9.</p>
+    <p>Figurene heter <strong>Ada</strong> (oransje) og <strong>Bo</strong> (blå). De står på en liten plass med en fasade, en allé med gatelykter og et kafébord. Den samme plassen brukes gjennom hele presentasjonen, så du kan sammenligne bildene.</p>
+    <p>I oppslagsmodus kan du dra i oversikten for å se scenen fra en annen kant, bytte mellom delt visning, kamerabilde og oversikt, og prøve selv med glidere for brennvidde, høyde og avstand.</p>
+  </aside>
+  <aside class="notes">
+    <p>Pek fysisk på pyramiden og på rammen rundt kamerabildet.</p>
+    <p>Si: «Fra nå av klipper vi ikke. Kameraet flytter seg, og dere ser hele veien.»</p>
+  </aside>
+</section>
+
+<!-- ===================== DEL 1 – UTSNITT ===================== -->
+
+<section class="slide" id="utsnitt-ultratotal" data-type="3d" data-part="utsnitt" data-level="kjerne" data-shot="utsnitt-ultratotal">
+  <header class="slide-head">
+    <p class="kicker">Utsnitt 1/6</p>
+    <h2>Ultratotal</h2>
+  </header>
+  <div class="slide-body">
+    <p class="line">Stedet er hovedpersonen, og mennesket blir lite.</p>
+  </div>
+  <aside class="ref">
+    <p><strong>Ultratotalen</strong> (extreme long shot) viser et helt landskap, en by eller en stor plass. Mennesker er små eller ikke synlige i det hele tatt.</p>
+    <p>Ultratotalen brukes ofte som <strong>etableringsbilde</strong> (establishing shot): det første bildet i en scene, som forteller oss hvor og når vi er. Den kan også få et menneske til å virke ensomt eller lite mot naturen, eller gi en følelse av at noe er storslått.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Lawrence of Arabia</em> (1962, David Lean) – ørkenscenene i første del, der en rytter vokser fram fra en prikk i horisonten. <em>Bølgen</em> (2015, Roar Uthaug) – åpningsbildene av Geirangerfjorden. I begge er mennesket nesten borte i naturen.</div>
+  </aside>
+  <aside class="notes">
+    <p>Hva vet vi om Ada nå? La elevene svare før du sier noe. Svaret er nesten ingenting, bare hvor hun er.</p>
+  </aside>
+</section>
+
+<section class="slide" id="utsnitt-total" data-type="3d" data-part="utsnitt" data-level="kjerne" data-shot="utsnitt-total">
+  <header class="slide-head">
+    <p class="kicker">Utsnitt 2/6</p>
+    <h2>Total</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Hele personen, fra topp til tå</li>
+      <li>Nok av stedet til at vi forstår situasjonen</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p><strong>Totalbildet</strong> (long shot) viser hele mennesket fra topp til tå, og en god del av omgivelsene rundt. Vi ser kroppsspråk og handling: hvem som går hvor, og hvordan de står i forhold til hverandre. Ansiktsuttrykk ser vi derimot ikke i detalj.</p>
+    <p>Totalen er nyttig når publikum skal forstå situasjonen. Den gir oversikt, men lite nærhet.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Trolljegeren</em> (2010, André Øvredal) – trollene vises i total mot fjell og skog. Trærne rundt dem viser hvor store de er.</div>
+  </aside>
+  <aside class="notes">
+    <p>Før du blar videre: hva kalte vi det første bildet i en scene, det som viser hvor vi er? Vent til noen sier «etableringsbilde».</p>
+  </aside>
+</section>
+
+<section class="slide" id="utsnitt-halvtotal" data-type="3d" data-part="utsnitt" data-level="kjerne" data-shot="utsnitt-halvtotal">
+  <header class="slide-head">
+    <p class="kicker">Utsnitt 3/6</p>
+    <h2>Halvtotal</h2>
+  </header>
+  <div class="slide-body"></div>
+  <aside class="ref">
+    <p><strong>Halvtotalen</strong> (medium long shot) kutter omtrent ved knærne. Vi er nær nok til å se ansiktet, men ser fortsatt mye av kroppen og hendene. Derfor får vi med kroppsspråk og ansiktsuttrykk i samme bilde.</p>
+    <p>Utsnittet kalles også <strong>amerikansk utsnitt</strong>, fordi westernfilmene trengte å vise både ansiktet og revolveren på hofta i samme bilde.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Den gode, den onde og den grusomme</em> (1966, Sergio Leone) – trielen på kirkegården mot slutten begynner i total og halvtotal før bildene strammes inn. Se etter hendene ved hoftene.</div>
+  </aside>
+  <aside class="notes">
+    <p>La bildet stå uten tekst. Be elevene si hvor bildet kutter (ved knærne) og hva vi får med oss da: både ansiktet og hendene.</p>
+    <p>Leone-scenen kommer igjen på nærbilde og ultranær. Be elevene huske den.</p>
+  </aside>
+</section>
+
+<section class="slide" id="utsnitt-halvnaer" data-type="3d" data-part="utsnitt" data-level="kjerne" data-shot="utsnitt-halvnaer">
+  <header class="slide-head">
+    <p class="kicker">Utsnitt 4/6</p>
+    <h2>Halvnær</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Fra livet og opp</li>
+      <li>Samme avstand som i en vanlig samtale</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p><strong>Halvnært</strong> (medium shot) viser personen fra midjen og opp. Det er det vanligste utsnittet i samtaler, nyheter og intervjuer, fordi det ligner avstanden vi har til folk vi snakker med.</p>
+    <p>Vi ser både ansiktet og noe av kroppsspråket, for eksempel hender som gestikulerer. Utsnittet virker nøytralt og naturlig, og derfor merker vi det sjelden.</p>
+  </aside>
+  <aside class="notes">
+    <p>Be elevene holde hendene som en ramme rundt sidemannen i halvnært.</p>
+  </aside>
+</section>
+
+<section class="slide" id="utsnitt-naer" data-type="3d" data-part="utsnitt" data-level="kjerne" data-shot="utsnitt-naer">
+  <header class="slide-head">
+    <p class="kicker">Utsnitt 5/6</p>
+    <h2>Nærbilde</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Hode og skuldre</li>
+      <li class="effect"><span class="lbl">Virkning</span> vi kommer tett på følelsene</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p><strong>Nærbildet</strong> (close-up) fyller bildet med ansiktet, fra skuldrene og opp. Vi kan lese små uttrykk, som et blikk som flakker eller en munn som strammer seg.</p>
+    <p>Mange nærbilder etter hverandre gjør en scene intens. Legg merke til at Ada blir trist idet kameraet er framme. Det kunne vi ikke sett i totalbildet.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Jeanne d'Arcs lidelse og død</em> (1928, Carl Th. Dreyer) – nesten hele filmen fortelles i nærbilder av ansikter. <em>Skam</em> (NRK, 2015–2017) bruker nærbildet mye for å holde oss inne i hovedpersonens opplevelse.</div>
+  </aside>
+  <aside class="notes">
+    <p>Pek på munnen og øynene til Ada idet kameraet er framme. Det er da hun blir trist, og det hadde ingen sett i totalbildet.</p>
+  </aside>
+</section>
+
+<section class="slide" id="utsnitt-ultranaer" data-type="3d" data-part="utsnitt" data-level="kjerne" data-shot="utsnitt-ultranaer">
+  <header class="slide-head">
+    <p class="kicker">Utsnitt 6/6</p>
+    <h2>Ultranær</h2>
+  </header>
+  <div class="slide-body">
+    <p class="line">Én detalj fyller bildet, og alt annet forsvinner.</p>
+  </div>
+  <aside class="ref">
+    <p><strong>Ultranært</strong> (extreme close-up) viser en enkelt detalj: øynene, en hånd, en nøkkel. Regissøren tvinger blikket vårt mot noe som er viktig, og vi kan ikke se noe annet.</p>
+    <p>Når utsnittet brukes på gjenstander, kalles det ofte <strong>detaljbilde</strong>. Et detaljbilde av et brev, en klokke eller en kniv sier: «Dette får betydning senere.»</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Den gode, den onde og den grusomme</em> (1966) – samme triel: klippene går til slutt mellom ultranære bilder av øynene. Jo tettere bildene blir, jo høyere stiger spenningen.</div>
+  </aside>
+  <aside class="notes">
+    <p>Knytt sammen Leone-scenen: den går fra total og halvtotal til nær og ultranær. Utsnittet strammes etter hvert som spenningen øker.</p>
+  </aside>
+</section>
+
+<section class="slide" id="utsnitt-oppsummert" data-type="3d" data-part="utsnitt" data-level="kjerne" data-shot="utsnitt-stige">
+  <header class="slide-head">
+    <p class="kicker">Utsnitt · oversikt</p>
+    <h2>Fra ultratotal til ultranær</h2>
+  </header>
+  <div class="slide-body">
+    <ol class="scale">
+      <li>Ultratotal</li><li>Total</li><li>Halvtotal</li><li>Halvnær</li><li>Nær</li><li>Ultranær</li>
+    </ol>
+    <p class="underline">Jo nærmere, jo mer følelse. Jo lenger unna, jo mer oversikt.</p>
+  </div>
+  <aside class="ref">
+    <p>De seks utsnittene danner en skala fra videst til tettest. Rammene i 3D-bildet viser hvor mye av Ada hvert utsnitt tar med.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Utsnitt</th><th scope="col">Hva vises</th><th scope="col">Typisk virkning</th><th scope="col">Engelsk</th></tr></thead>
+        <tbody>
+          <tr><td>Ultratotal</td><td>Landskap, by, stor plass; mennesket er lite</td><td>Oversikt, ensomhet</td><td>extreme long shot</td></tr>
+          <tr><td>Total</td><td>Hele personen og omgivelsene</td><td>Viser handling og sted</td><td>long shot</td></tr>
+          <tr><td>Halvtotal</td><td>Fra knærne og opp</td><td>Kroppsspråk og ansikt samtidig</td><td>medium long shot</td></tr>
+          <tr><td>Halvnær</td><td>Fra livet og opp</td><td>Samtale, nøytral nærhet</td><td>medium shot</td></tr>
+          <tr><td>Nær</td><td>Hode og skuldre</td><td>Følelser, innlevelse</td><td>close-up</td></tr>
+          <tr><td>Ultranær</td><td>Én detalj</td><td>Intensitet, oppmerksomhet</td><td>extreme close-up</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Grensene mellom utsnittene er flytende, og lærebøker bruker litt ulike navn. <em>Helfigur</em> betyr omtrent det samme som total, og <em>amerikansk utsnitt</em> det samme som halvtotal.</p>
+    <details class="fordypning">
+      <summary>Fordypning: utsnitt og brennvidde</summary>
+      <p>Utsnittet bestemmes av to ting: avstanden til motivet og brennvidden på objektivet. Et nærbilde kan tas tett på med vidvinkel (for eksempel 24 mm) eller på avstand med tele (for eksempel 85 mm). Bildet får samme utsnitt, men ser ulikt ut: vidvinkel nær ansiktet forstørrer nesen og gir mye bakgrunn, mens tele flater ut ansiktet og gjør bakgrunnen liten og ofte uskarp. Avlesningen i hjørnet av kamerabildet viser brennvidde og avstand for hvert utsnitt.</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>Kameraet trekker seg ut igjen i én bevegelse. Pek på rammene i bildet og la klassen si navnet på hvert utsnitt i kor.</p>
+  </aside>
+</section>
+
+<!-- ===================== DEL 2 – VINKLER ===================== -->
+
+<section class="slide" id="vinkel-normal" data-type="3d" data-part="vinkel" data-level="kjerne" data-shot="vinkel-normal">
+  <header class="slide-head">
+    <p class="kicker">Kameravinkel</p>
+    <h2>Normalperspektiv</h2>
+  </header>
+  <div class="slide-body">
+    <p class="line">Kameraet står i øyehøyde, og vi møter henne som en likemann.</p>
+  </div>
+  <aside class="ref">
+    <p>I <strong>normalperspektiv</strong> (eye level) står kameraet i samme høyde som øynene til den som filmes. Vi møter personen som en likemann, verken over eller under. Bildet virker nøytralt.</p>
+    <p>Normalperspektivet er utgangspunktet alle andre vinkler måles mot. Fordi det er så vanlig, legger vi sjelden merke til det. Det er først når kameraet hever eller senker seg at vinkelen begynner å «si» noe.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>E.T.</em> (1982, Steven Spielberg) – store deler av filmen er filmet i barnas øyehøyde. Av de voksne ser vi lenge bare kroppen fra livet og ned, med moren som unntak. Øyehøyden er barnas, og vi ser verden slik de gjør.</div>
+  </aside>
+  <aside class="notes">
+    <p>Hent fram et utsnitt fra forrige del før vinklene: hva het utsnittet fra knærne og opp? (Halvtotal.)</p>
+  </aside>
+</section>
+
+<section class="slide" id="vinkel-fugl" data-type="3d" data-part="vinkel" data-level="kjerne" data-shot="vinkel-fugl">
+  <header class="slide-head">
+    <p class="kicker">Kameravinkel</p>
+    <h2>Fugleperspektiv</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Kameraet ser ned</li>
+      <li class="effect"><span class="lbl">Virkning</span> personen virker liten og sårbar</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>I <strong>fugleperspektiv</strong> (high angle) står kameraet høyere enn personen og ser ned. Personen virker mindre, svakere og mer sårbar. Vi ser ned på henne, både bokstavelig og i overført betydning.</p>
+    <p>Vinkelen kan også gi oversikt over en situasjon, for eksempel en folkemengde eller et rom. Hva den betyr, avhenger av sammenhengen.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Frihetens regn</em> (The Shawshank Redemption, 1994, Frank Darabont) – Andy i regnet etter flukten (ca. 2:00), filmet ovenfra mens kameraet løfter seg. Her betyr vinkelen frihet, ikke svakhet.</div>
+  </aside>
+  <aside class="notes">
+    <p>Bruk Shawshank-eksempelet til å gjenta at virkemidler ikke har fast betydning. Samme vinkel kan bety svakhet i én film og frihet i en annen.</p>
+  </aside>
+</section>
+
+<section class="slide" id="vinkel-frosk" data-type="3d" data-part="vinkel" data-level="kjerne" data-shot="vinkel-frosk">
+  <header class="slide-head">
+    <p class="kicker">Kameravinkel</p>
+    <h2>Froskeperspektiv</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Kameraet ser opp</li>
+      <li class="effect"><span class="lbl">Virkning</span> personen virker mektig eller truende</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>I <strong>froskeperspektiv</strong> (low angle) står kameraet lavere enn personen og ser opp. Personen ruver i bildet og kan virke sterk og farlig, men også heroisk.</p>
+    <p>Effekten blir sterkere jo lavere kameraet står og jo videre objektivet er. Det var nettopp dette som skjedde i det andre bildet i åpningen.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Citizen Kane</em> (1941, Orson Welles) – filmen er kjent for kamera helt nede ved gulvet, slik at takene synes og Kane ruver. Det tydeligste eksempelet er scenen etter valgnederlaget, omtrent midtveis i filmen.</div>
+  </aside>
+  <aside class="notes">
+    <p>Gå tilbake til åpningen: det andre bildet av Ada var froskeperspektiv med vidvinkel. Nå har elevene ordet for det de så.</p>
+  </aside>
+</section>
+
+<section class="slide" id="vinkel-overhead" data-type="3d" data-part="vinkel" data-level="fordypning" data-shot="vinkel-overhead">
+  <header class="slide-head">
+    <p class="kicker">Kameravinkel · fordypning</p>
+    <h2>Rett ovenfra</h2>
+  </header>
+  <div class="slide-body">
+    <p class="line">Fra rett over blir menneskene brikker på et brett.</p>
+  </div>
+  <aside class="ref">
+    <p>Når kameraet ser loddrett ned (overhead, også kalt <strong>gudeperspektiv</strong>), blir mennesker til figurer i et mønster. Vi ser det ingen i scenen selv kan se, og får avstand til personene, nesten som om de var brikker på et brett.</p>
+    <p>Dronebilder har gjort denne vinkelen mye vanligere enn før.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Psycho</em> (1960, Alfred Hitchcock) – trappescenen med detektiven (ca. 1:15–1:20) filmes rett ovenfra, blant annet for å skjule hvem angriperen er.</div>
+  </aside>
+  <aside class="notes">
+    <p>Elevene har sett vinkelen før, men kanskje ikke lagt merke til den. Dronebilder, fotball på TV og musikkvideoer er gode steder å begynne.</p>
+  </aside>
+</section>
+
+<section class="slide" id="vinkel-skraa" data-type="3d" data-part="vinkel" data-level="kjerne" data-shot="vinkel-skraa">
+  <header class="slide-head">
+    <p class="kicker">Kameravinkel</p>
+    <h2>Skråstilt kamera</h2>
+  </header>
+  <div class="slide-body"></div>
+  <aside class="ref">
+    <p>Når kameraet vippes sidelengs (<strong>skråstilt kamera</strong>, Dutch angle), står ikke verden rett lenger. Horisonten og alle loddrette linjer heller. Det gir en følelse av uro, og brukes ofte når en person er forvirret, eller når noe er i ferd med å gå galt.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Den tredje mann</em> (1949, Carol Reed) – store deler av filmen er filmet med skjev horisont i etterkrigstidens Wien.</div>
+  </aside>
+  <aside class="notes">
+    <p>Be elevene legge hodet på skakke. Det er det kameraet gjør.</p>
+  </aside>
+</section>
+
+<section class="slide" id="vinkel-ots" data-type="3d" data-part="vinkel" data-level="kjerne" data-shot="vinkel-ots">
+  <header class="slide-head">
+    <p class="kicker">Kameravinkel</p>
+    <h2>Over skulderen</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Vi ser forbi én person, på en annen</li>
+      <li>Vi sitter ved siden av den som lytter</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>I et <strong>over-skulderen-bilde</strong> (over the shoulder, OTS) er skulderen og bakhodet til én person i forgrunnen, ofte litt uskarpt, mens vi ser den andre personen. Bildet binder de to sammen i samme ramme og plasserer oss rett ved siden av den som lytter.</p>
+    <p>Over-skulderen-bildet er en byggestein i dialogscener. Vi kommer tilbake til det i klippedelen, under skudd og motskudd.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Heat</em> (1995, Michael Mann) – kafescenen mellom de to hovedpersonene (ca. 1:25–1:30) er nesten bare over-skulderen-bilder.</div>
+  </aside>
+  <aside class="notes">
+    <p>Pek på skulderen til Bo i forgrunnen av kamerabildet. Nevn at dette bildet kommer tilbake i klippedelen, under skudd og motskudd.</p>
+  </aside>
+</section>
+
+<section class="slide" id="vinkel-pov" data-type="3d" data-part="vinkel" data-level="kjerne" data-shot="vinkel-pov">
+  <header class="slide-head">
+    <p class="kicker">Kameravinkel</p>
+    <h2>Subjektivt kamera</h2>
+  </header>
+  <div class="slide-body">
+    <p class="line">Kameraet <em>er</em> en person i scenen, og vi ser med hans øyne.</p>
+  </div>
+  <aside class="ref">
+    <p><strong>Subjektivt kamera</strong> (point of view, POV) viser nøyaktig det en person ser. Vi blir satt inn i hodet på personen og opplever situasjonen fra innsiden. Ofte er kameraet håndholdt for at det skal føles som et blikk som beveger seg.</p>
+    <p>Subjektivt kamera er vanlig i skrekk, action og dataspill. Det ligner på en jeg-forteller i litteraturen: vi får bare vite det personen selv ser.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Trolljegeren</em> (2010) – hele filmen er filmet som om studentene selv holder kameraet. <em>Haisommer</em> (Jaws, 1975, Steven Spielberg) – åpningen sett fra haiens synsvinkel.</div>
+  </aside>
+  <aside class="notes">
+    <p>La klassen finne ut hvem vi er nå. Svaret er Bo, som står der kameraet står. Koble til jeg-forteller: synsvinkel finnes i film også.</p>
+  </aside>
+</section>
+
+<!-- ===================== PAUSE 1 ===================== -->
+
+<section class="slide" id="pause-1-kviss" data-type="pause" data-part="vinkel" data-level="kjerne" data-shot="quiz-a" data-shot-label="Bilde A">
+  <header class="slide-head">
+    <p class="kicker">Pause 1 · Gjenkjenning</p>
+    <h2>Hva ser du?</h2>
+  </header>
+  <div class="slide-body">
+    <p class="task">Skriv utsnitt og vinkel for hvert bilde. Ikke si noe høyt.</p>
+    <ol class="quiz-list">
+      <li><span class="q-label">A</span> <span class="fragment answer" data-step="1">Halvnær, normalperspektiv</span></li>
+      <li class="fragment" data-step="2" data-shot="quiz-b" data-label="Bilde B"><span class="q-label">B</span> <span class="fragment answer" data-step="3">Total, froskeperspektiv</span></li>
+      <li class="fragment" data-step="4" data-shot="quiz-c" data-label="Bilde C"><span class="q-label">C</span> <span class="fragment answer" data-step="5">Ultranær/detalj, normalperspektiv</span></li>
+      <li class="fragment" data-step="6" data-shot="quiz-d" data-label="Bilde D"><span class="q-label">D</span> <span class="fragment answer" data-step="7">Total, fugleperspektiv</span></li>
+    </ol>
+  </div>
+  <aside class="ref">
+    <p>Se på hvert bilde og skriv ned utsnitt og vinkel før du åpner svaret. Du husker best det du har måttet hente fram selv.</p>
+    <div class="answer">
+      <ul>
+        <li><strong>A – Halvnær, normalperspektiv.</strong> Vi møter personen i øyehøyde, som i en vanlig samtale. Bildet virker nøytralt og nært.</li>
+        <li><strong>B – Total, froskeperspektiv.</strong> Kameraet står lavt og ser opp på hele personen. Han virker stor og litt truende.</li>
+        <li><strong>C – Ultranær/detalj, normalperspektiv.</strong> Bare hånden og koppen fyller bildet. Detaljen får all oppmerksomhet, som om den er viktig for det som skal skje.</li>
+        <li><strong>D – Total, fugleperspektiv.</strong> Vi ser ned på Ada, alene i skumringen. Hun virker liten og sårbar.</li>
+      </ul>
+    </div>
+  </aside>
+  <aside class="notes">
+    <p>Minitavler eller papir. Vent til alle har skrevet før du viser fasit.</p>
+    <p>Still oppfølgingsspørsmålet «Hvordan virker personen her?» til én elev per bilde.</p>
+  </aside>
+</section>
+
+<!-- ===================== DEL 3 – KAMERABEVEGELSE ===================== -->
+
+<section class="slide" id="bev-panorering" data-type="3d" data-part="bevegelse" data-level="kjerne" data-shot="bev-panorering" data-shot-label="Panorering">
+  <header class="slide-head">
+    <p class="kicker">Kamerabevegelse</p>
+    <h2>Panorering og tilt</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Panorering</span> kameraet svinger sidelengs</li>
+      <li class="fragment" data-step="1" data-shot="bev-tilt" data-label="Tilt"><span class="lbl">Tilt</span> kameraet vipper opp eller ned</li>
+    </ul>
+    <p class="underline">Kameraet blir stående på samme sted.</p>
+  </div>
+  <aside class="ref">
+    <p>Panorering og tilt har det til felles at kameraet står på samme sted og bare dreier. Det er retningen som skiller dem.</p>
+    <p>Ved <strong>panorering</strong> (pan) dreier kameraet mot høyre eller venstre, som når du snur hodet. Panorering brukes for å følge en person som går forbi, eller for å vise et rom eller et landskap litt etter litt. En svært rask panorering kalles <strong>sveip</strong> (whip pan). Bildet blir et uskarpt strøk, og kan brukes i stedet for et klipp.</p>
+    <p>Ved <strong>tilt</strong> vipper kameraet opp eller ned, som når du nikker. Tilten kan vise hvor høyt noe er, eller avsløre noe litt etter litt. En langsom tilt fra føttene og opp til ansiktet er en klassisk måte å presentere en person på: vi får vente på å se hvem det er.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>The Grand Budapest Hotel</em> (2014, Wes Anderson) – raske 90-graders sveip mellom personer i stedet for klipp. <em>Jurassic Park</em> (1993, Steven Spielberg) – første møte med dinosaurene (ca. 0:20): kameraet vipper opp og opp for å vise hvor store de er.</div>
+  </aside>
+  <aside class="notes">
+    <p>Start med et raskt spørsmål til hele klassen: hva heter vinkelen der kameraet ser opp? (Froskeperspektiv.)</p>
+    <p>La elevene panorere med hodet, og nikke når tilten kommer på trinn 1. Trykk M for å spille bevegelsen på nytt.</p>
+  </aside>
+</section>
+
+<section class="slide" id="bev-kjoring" data-type="3d" data-part="bevegelse" data-level="kjerne" data-shot="bev-kjoring">
+  <header class="slide-head">
+    <p class="kicker">Kamerabevegelse</p>
+    <h2>Kjøring</h2>
+  </header>
+  <div class="slide-body">
+    <p class="line">Nå flytter hele kameraet seg, inn mot Ada og ut igjen.</p>
+  </div>
+  <aside class="ref">
+    <p>Ved <strong>kjøring</strong> (dolly, tracking in/out) flyttes hele kameraet, tradisjonelt på en vogn som ruller på skinner. Kameraet kan kjøre inn mot noe eller trekke seg ut fra det.</p>
+    <p>En langsom kjøring inn mot et ansikt forteller at noe viktig går opp for personen. En kjøring ut kan gjøre en person mer alene, eller vise noe hun ikke vet om.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Jurassic Park</em> (1993) – samme scene: kameraet kjører inn mot ansiktene til forskerne før vi får se hva de ser.</div>
+  </aside>
+  <aside class="notes">
+    <p>Pek på skinnene i oversikten. Forskjellen fra forrige lysbilde er at kameraet ruller framover i stedet for å dreie.</p>
+  </aside>
+</section>
+
+<section class="slide" id="bev-folge" data-type="3d" data-part="bevegelse" data-level="kjerne" data-shot="bev-folge">
+  <header class="slide-head">
+    <p class="kicker">Kamerabevegelse</p>
+    <h2>Følgekjøring</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Kameraet holder følge med Ada</li>
+      <li>Omgivelsene glir forbi</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>I en <strong>følgekjøring</strong> (tracking shot) flytter kameraet seg i samme fart som den som filmes: ved siden av, foran eller bak. Personen holder seg omtrent på samme sted i bildet mens omgivelsene glir forbi.</p>
+    <p>Med et stabilisert kamera (Steadicam eller gimbal) kan kameraet følge personer gjennom trapper og korridorer uten skinner. Følgekjøringer gir en følelse av å være med, og kan bygge opp spenning fordi vi ikke vet hva som venter rundt neste hjørne.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Ondskapens hotell</em> (The Shining, 1980, Stanley Kubrick) – kameraet følger Danny på trehjulssykkelen gjennom korridorene (første gang ca. 0:35). <em>1917</em> (2019, Sam Mendes) – hele filmen er laget for å se ut som én lang følgekjøring.</div>
+  </aside>
+  <aside class="notes">
+    <p>Be elevene forklare hvorfor det føles som om vi går sammen med Ada. Hjelp dem fram til at avstanden til henne er den samme hele tiden.</p>
+  </aside>
+</section>
+
+<section class="slide" id="bev-kran" data-type="3d" data-part="bevegelse" data-level="fordypning" data-shot="bev-kran">
+  <header class="slide-head">
+    <p class="kicker">Kamerabevegelse · fordypning</p>
+    <h2>Kran og drone</h2>
+  </header>
+  <div class="slide-body"></div>
+  <aside class="ref">
+    <p>Med <strong>kran</strong>, jibb eller drone kan kameraet stige eller synke. Ofte kombineres løftet med at vinkelen går fra normalperspektiv til fugleperspektiv, og utsnittet fra nært til ultratotal.</p>
+    <p>Et løft bort fra en person er en vanlig måte å avslutte en scene eller en film på: personen blir liten, og vi ser henne som en del av noe større.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Tatt av vinden</em> (1939, Victor Fleming) – kameraet løfter seg over de sårede på stasjonen i Atlanta. <em>Kon-Tiki</em> (2012, Joachim Rønning og Espen Sandberg) – kameraet stiger fra flåten og helt ut i verdensrommet.</div>
+  </aside>
+  <aside class="notes">
+    <p>Lysbildet har bare bildet. Pek på kranarmen i oversikten, og la elevene navngi utsnittene og vinklene bevegelsen går gjennom på vei fra Ada og opp til ultratotal i fugleperspektiv.</p>
+  </aside>
+</section>
+
+<section class="slide" id="bev-haandholdt" data-type="3d" data-part="bevegelse" data-level="kjerne" data-shot="bev-stativ" data-shot-label="Stativ">
+  <header class="slide-head">
+    <p class="kicker">Kamerabevegelse</p>
+    <h2>Håndholdt</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Stativ</span> rolig og kontrollert</li>
+      <li class="fragment" data-step="1" data-shot="bev-haandholdt" data-label="Håndholdt"><span class="lbl">Håndholdt</span> urolig og nært</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>Et kamera på <strong>stativ</strong> står helt stille. Bildet virker rolig og kontrollert.</p>
+    <p>Et <strong>håndholdt</strong> kamera (handheld) rister og «puster» litt, fordi det følger bevegelsene til den som holder det. Det gir en dokumentarisk følelse av å være til stede, som om noen sto der og filmet det som skjedde. Håndholdt kamera brukes ofte i scener med kaos, angst eller sterke følelser.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Festen</em> (1998, Thomas Vinterberg) – dansk Dogme-film, håndholdt hele veien. <em>Trolljegeren</em> (2010) – «funnet opptak».</div>
+    <details class="fordypning">
+      <summary>Fordypning: én lang tagning</summary>
+      <p><em>Utøya 22. juli</em> (2018, Erik Poppe) er filmet håndholdt i én lang tagning (long take) som følger én person gjennom angrepet i sanntid. Vi får aldri pause eller oversikt, og vi vet bare det hun vet. Filmen er svært sterk, så læreren må vurdere klassen før utdrag vises.</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>Vis stativ først, så håndholdt. Elevene pleier å kalle det håndholdte bildet mer «ekte». Spør hva det er som gir den følelsen.</p>
+  </aside>
+</section>
+
+<section class="slide" id="bev-zoom-vs-kjoring" data-type="3d" data-part="bevegelse" data-level="kjerne" data-shot="bev-zoom" data-shot-label="Zoom">
+  <header class="slide-head">
+    <p class="kicker">Kamerabevegelse</p>
+    <h2>Zoom eller kjøring?</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Zoom</span> kameraet står stille, objektivet forstørrer</li>
+      <li class="fragment" data-step="1" data-shot="bev-kjoring-sml" data-label="Kjøring"><span class="lbl">Kjøring</span> kameraet flytter seg, bakgrunnen forskyver seg</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>En <strong>zoom</strong> endrer brennvidden på objektivet mens kameraet står på samme sted. Bildet forstørres, men perspektivet er det samme: alt vokser like mye, og bildet ser flatt ut.</p>
+    <p>Ved <strong>kjøring</strong> flytter hele kameraet seg. Ting nær kameraet vokser mye raskere enn ting langt unna, og forgrunn og bakgrunn forskyver seg i forhold til hverandre. Derfor opplever vi at vi beveger oss inn i rommet. En zoom føles som å se gjennom en kikkert; en kjøring føles som å gå.</p>
+    <div class="film-ex"><strong>Film:</strong> Sammenlign en langsom zoom i <em>Barry Lyndon</em> (1975, Stanley Kubrick) med kjøringene i <em>Jurassic Park</em> (1993).</div>
+  </aside>
+  <aside class="notes">
+    <p>Be elevene se på lykta og fasaden bak Ada, ikke på Ada. I zoomen vokser alt likt. I kjøringen vokser Ada mye mer enn bakgrunnen.</p>
+  </aside>
+</section>
+
+<section class="slide" id="bev-dollyzoom" data-type="3d" data-part="bevegelse" data-level="fordypning" data-shot="bev-dollyzoom">
+  <header class="slide-head">
+    <p class="kicker">Kamerabevegelse · fordypning</p>
+    <h2>Dolly zoom</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Kjør inn og zoom ut samtidig</li>
+      <li class="effect"><span class="lbl">Virkning</span> svimmelhet eller sjokk</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>I en <strong>dolly zoom</strong> kjører kameraet mot personen mens objektivet zoomer ut like mye (eller motsatt). Personen holder samme størrelse i bildet, men bakgrunnen ser ut til å strekke seg ut eller klappe sammen. Det føles som om verden vrir seg rundt personen.</p>
+    <p>Effekten kalles også <strong>Vertigo-effekten</strong>, etter filmen der den ble kjent. Den brukes når en person får sjokk, svimler eller plutselig forstår noe forferdelig.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Vertigo</em> (1958, Alfred Hitchcock) – trappene i klokketårnet. <em>Haisommer</em> (1975, Steven Spielberg) – politisjefen på stranda (ca. 0:17).</div>
+    <details class="fordypning">
+      <summary>Fordypning: hvorfor virker det?</summary>
+      <p>Størrelsen på motivet i bildet avhenger av forholdet mellom brennvidde og avstand. Holdes dette forholdet konstant, er motivet like stort. Men perspektivet, altså hvor mye bakgrunnen vokser i forhold til forgrunnen, bestemmes bare av avstanden. Når avstanden endres og brennvidden kompenserer, ser vi perspektivet endre seg mens motivet står stille. I 3D-scenen går brennvidden fra ca. 76 til 24 mm mens kameraet kjører inn.</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>Be elevene holde øye med alléen og fasaden mens bevegelsen spilles. Ta svarene om bakgrunnen først, og spør så hva som skjer med Ada.</p>
+  </aside>
+</section>
+
+<!-- ===================== PAUSE 2 ===================== -->
+
+<section class="slide" id="pause-2-tenk-par-del" data-type="pause" data-part="bevegelse" data-level="kjerne" data-shot="hvile" data-timer="60,120,120">
+  <header class="slide-head">
+    <p class="kicker">Pause 2 · Anvendelse</p>
+    <h2>Tenk – par – del</h2>
+  </header>
+  <div class="slide-body">
+    <p class="task">En elev åpner en melding og får en dårlig nyhet. Du har <strong>én</strong> innstilling. Velg utsnitt, vinkel og bevegelse, og begrunn valgene.</p>
+    <ol class="phases">
+      <li data-phase="0">Tenk alene <span class="mono">1 min</span></li>
+      <li data-phase="1">Snakk med sidemannen <span class="mono">2 min</span></li>
+      <li data-phase="2">Del i klassen <span class="mono">2 min</span></li>
+    </ol>
+    <span class="fragment" data-step="1" hidden></span>
+    <span class="fragment" data-step="2" hidden></span>
+    <div class="timer" data-timer-ui></div>
+  </div>
+  <aside class="ref">
+    <p><strong>Oppdrag:</strong> En elev åpner en melding på mobilen og får en dårlig nyhet. Du har bare én innstilling – ett opptak uten klipp. Velg utsnitt, vinkel og eventuell kamerabevegelse, og begrunn valgene med hvilken virkning de har. Tenk først alene i ett minutt, snakk så med sidemannen i to minutter, og del til slutt i klassen.</p>
+    <div class="answer">
+      <p>Noen eksempler på gode svar:</p>
+      <ul>
+        <li>«Langsom kjøring inn til nærbilde i normalperspektiv, <em>fordi</em> vi kommer tettere på mens nyheten synker inn.»</li>
+        <li>«Total i fugleperspektiv med stativ, <em>fordi</em> hun virker liten og alene, og den rolige rammen gjør det ekstra tungt.»</li>
+        <li>«Håndholdt halvnær som kjører ut mens hun senker mobilen, <em>fordi</em> uroen viser sjokket og avstanden viser at hun trekker seg inn i seg selv.»</li>
+      </ul>
+    </div>
+  </aside>
+  <aside class="notes">
+    <p>Trykk T for å starte tidtakeren. Bla videre for neste fase (tidtakeren nullstilles til neste tid).</p>
+    <p>Krev «fordi» i svarene. Alle valg er godkjent så lenge de er begrunnet med virkning. Når dere deler, la noen par fortelle, og velg gjerne ett som har gjort et uvanlig valg.</p>
+  </aside>
+</section>
+
+<!-- ===================== DEL 4 – KOMPOSISJON ===================== -->
+
+<section class="slide" id="komp-tredjedel" data-type="3d" data-part="komposisjon" data-level="kjerne" data-shot="komp-sentrert" data-shot-label="Sentrert">
+  <header class="slide-head">
+    <p class="kicker">Komposisjon</p>
+    <h2>Tredjedelsregelen</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Del bildet i ni ruter</li>
+      <li class="fragment" data-step="1" data-shot="komp-tredjedel" data-label="På tredjedelen">Legg det viktige på linjene eller i kryssene</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p><strong>Tredjedelsregelen</strong> (rule of thirds) deler bildet med to vannrette og to loddrette linjer, slik at det blir ni like store ruter. Motiv som plasseres på linjene eller i krysningspunktene, gir et bilde som oppleves balansert og levende. Et motiv midt i bildet virker ofte mer stillestående.</p>
+    <p>Øynene legges ofte på den øverste linja, og horisonten på den øverste eller nederste, sjelden midt i bildet. Regelen er et nyttig utgangspunkt, ikke en lov.</p>
+  </aside>
+  <aside class="notes">
+    <p>Repetisjon fra bevegelsesdelen før du starter: be én elev forklare forskjellen på zoom og kjøring.</p>
+    <p>Mobilkameraet har rutenettet innebygd. Vis hvor det slås på.</p>
+  </aside>
+</section>
+
+<section class="slide" id="komp-blikkrom" data-type="3d" data-part="komposisjon" data-level="kjerne" data-shot="komp-blikkrom" data-shot-label="Med blikkrom">
+  <header class="slide-head">
+    <p class="kicker">Komposisjon</p>
+    <h2>Blikkrom og negativt rom</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Blikkrom</span> luft i den retningen hun ser</li>
+      <li class="fragment" data-step="1" data-shot="komp-blikkrom-trangt" data-label="Uten blikkrom">Uten luft virker hun stengt inne</li>
+      <li class="fragment" data-step="2" data-shot="komp-negativt-rom" data-label="Negativt rom"><span class="lbl">Negativt rom</span> tomrommet blir selve poenget</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>Begge begrepene handler om den tomme plassen i bildet. Blikkrommet er plassen foran personen. Negativt rom er alt det tomme rundt henne.</p>
+    <p><strong>Blikkrom</strong> (lead room eller look room) er plassen foran ansiktet i den retningen personen ser. <strong>Hoderom</strong> (headroom) er lufta over hodet. Med passe blikkrom virker bildet naturlig, og vi forstår at personen ser på noe.</p>
+    <p>Fjerner man blikkrommet, slik at personen ser rett ut av bildekanten, virker hun stengt inne eller presset. Det kan være en feil, men det kan også være et bevisst valg. Brytes regelen med vilje, blir bruddet et virkemiddel.</p>
+    <p><strong>Negativt rom</strong> (negative space) er de tomme flatene i bildet: himmel, vegg, gulv. Jo mer tomrom det er rundt en person, jo mindre og mer alene virker hun. Bildet kan også føles stille og ettertenksomt.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Kongens tale</em> (The King's Speech, 2010, Tom Hooper) – hovedpersonen plasseres ofte helt i kanten av bildet med «feil» luft, og det understreker hvor utilpass han er. <em>Ida</em> (2013, Paweł Pawlikowski) – personene plasseres helt nederst i bildet med store tomme flater over seg.</div>
+  </aside>
+  <aside class="notes">
+    <p>Trinn 1: er dette en feil, eller er det gjort med vilje? La elevene si hva bildet forteller om Ada.</p>
+    <p>Trinn 2 tar det tomme rommet et steg videre. Nå er tomrommet ikke luft foran ansiktet, men det bildet handler om. Begrepet trenger elevene i regissørstolen etter lysdelen.</p>
+  </aside>
+</section>
+
+<section class="slide" id="komp-symmetri" data-type="3d" data-part="komposisjon" data-level="kjerne" data-shot="komp-symmetri">
+  <header class="slide-head">
+    <p class="kicker">Komposisjon</p>
+    <h2>Symmetri</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Motivet midt i bildet, likt på begge sider</li>
+      <li class="effect"><span class="lbl">Virkning</span> orden og kontroll, eller uhygge</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>Et <strong>symmetrisk</strong> bilde er speilet om midtlinja: venstre og høyre side er nesten like. Symmetri bryter med tredjedelsregelen og legger motivet midt i bildet.</p>
+    <p>Det kan virke ryddig og høytidelig. Men fordi virkeligheten sjelden er så ordnet, kan symmetri også virke kunstig og urovekkende, som om noe er for perfekt.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>The Grand Budapest Hotel</em> (2014, Wes Anderson) – nesten hvert bilde er symmetrisk. <em>Ondskapens hotell</em> (1980, Stanley Kubrick) – de lange, symmetriske korridorene.</div>
+  </aside>
+  <aside class="notes">
+    <p>Filmboksen har to ytterpunkter: Wes Anderson bruker symmetri til komikk, Kubrick til uhygge. Les dem opp, og la elevene diskutere hva som gjør forskjellen.</p>
+  </aside>
+</section>
+
+<section class="slide" id="komp-linjer" data-type="3d" data-part="komposisjon" data-level="kjerne" data-shot="komp-linjer">
+  <header class="slide-head">
+    <p class="kicker">Komposisjon</p>
+    <h2>Ledende linjer</h2>
+  </header>
+  <div class="slide-body"></div>
+  <aside class="ref">
+    <p>Veier, gjerder, lyktestolper og korridorer danner <strong>ledende linjer</strong> (leading lines) som øyet følger. Linjene peker mot det viktige i bildet, og når de møtes ved motivet, blir det nesten umulig å se et annet sted. Linjer som går innover i bildet, gir også en sterk følelse av dybde.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Den tredje mann</em> (1949, Carol Reed) – sluttbildet: en lang allé der en person kommer gående mot kamera.</div>
+  </aside>
+  <aside class="notes">
+    <p>Be elevene følge lyktrekkene med fingeren i lufta. Hvor ender de?</p>
+  </aside>
+</section>
+
+<section class="slide" id="komp-dybde" data-type="3d" data-part="komposisjon" data-level="kjerne" data-shot="komp-dybde">
+  <header class="slide-head">
+    <p class="kicker">Komposisjon</p>
+    <h2>Forgrunn, mellomgrunn, bakgrunn</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Tre lag gir dybde</li>
+      <li>Et flatt bilde har bare ett</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>Et bilde kjennes dypt når det har noe nær kameraet (<strong>forgrunn</strong>), noe i midten (<strong>mellomgrunn</strong>) og noe langt bak (<strong>bakgrunn</strong>). Her er krukka forgrunnen, Ada mellomgrunnen og Bo bakgrunnen.</p>
+    <p>Lagene kan også fortelle noe. Den som står nærmest kameraet, virker størst og viktigst. Et barn som leker langt bak i bildet, kan virke lite og glemt av de voksne i forgrunnen.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Citizen Kane</em> (1941, Orson Welles) – scenen der moren skriver under papirene (ca. 0:20): voksne i forgrunnen, mens gutten som leker i snøen sees gjennom vinduet helt bakerst.</div>
+  </aside>
+  <aside class="notes">
+    <p>Hold hånden over krukka på lerretet, så elevene ser bildet uten forgrunn. Det blir flatere med en gang.</p>
+  </aside>
+</section>
+
+<section class="slide" id="komp-ramme" data-type="3d" data-part="komposisjon" data-level="fordypning" data-shot="komp-ramme">
+  <header class="slide-head">
+    <p class="kicker">Komposisjon · fordypning</p>
+    <h2>Ramme i rammen</h2>
+  </header>
+  <div class="slide-body">
+    <p class="line">Døråpningen blir en ramme inne i bildet.</p>
+  </div>
+  <aside class="ref">
+    <p>Når motivet sees gjennom en døråpning, et vindu eller mellom to trær, får bildet en ekstra ramme inne i selve bildet (frame within a frame). Rammen samler blikket mot motivet.</p>
+    <p>Den kan også gi følelsen av å kikke på noen i hemmelighet, eller av at personen er stengt inne eller ute. Her står kameraet i det mørke rommet bak døra, og Ada er lys i åpningen.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Forfølgeren</em> (The Searchers, 1956, John Ford) – filmen åpner og slutter med et bilde ut gjennom en mørk døråpning.</div>
+  </aside>
+  <aside class="notes">
+    <p>Kameraet står i mørket, og Ada står i lyset. La klassen avgjøre hvem som er inne og hvem som er ute, og hva det kan bety i en fortelling.</p>
+  </aside>
+</section>
+
+<section class="slide" id="komp-dybdeskarphet" data-type="3d" data-part="komposisjon" data-level="kjerne" data-shot="komp-dof-dyp" data-shot-label="Alt skarpt">
+  <header class="slide-head">
+    <p class="kicker">Komposisjon</p>
+    <h2>Dybdeskarphet</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Dypfokus</span> alt er skarpt</li>
+      <li class="fragment" data-step="1" data-shot="komp-dof-grunn" data-label="Ada skarp">Bare Ada er skarp</li>
+      <li class="fragment" data-step="2" data-shot="komp-dof-skift" data-label="Fokusskift til Bo">Fokusskift: nå er Bo skarp</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p><strong>Dybdeskarphet</strong> (depth of field) er hvor mye av bildet som er skarpt, fra nærmeste til fjerneste punkt. Med stor dybdeskarphet er alt skarpt. Med liten dybdeskarphet er bare ett plan skarpt, og personen skiller seg tydelig fra en uskarp bakgrunn.</p>
+    <p>Når fokus flyttes fra én person til en annen under opptak, kalles det <strong>fokusskift</strong> (rack focus). Det er en måte å styre blikket vårt på uten å klippe: vi ser dit det er skarpt.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Skam</em> (NRK, 2015–2017) – ansikter i skarp fokus mot en utflytende bakgrunn. <em>Citizen Kane</em> (1941) gjør det motsatte: alt er skarpt fra forgrunn til bakgrunn (dypfokus).</div>
+    <details class="fordypning">
+      <summary>Fordypning: blender, brennvidde og avstand</summary>
+      <p>Dybdeskarpheten blir mindre jo større blenderåpningen er (lavt f-tall, for eksempel f/1,8), jo lengre brennvidden er, og jo kortere avstanden til motivet er. Mobilkameraer har små sensorer og derfor stor dybdeskarphet; «portrettmodus» lager uskarpheten med programvare. Den som styrer fokus på et filmsett, kalles fokuspuller (1st AC).</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>Vis fokusplanet i oversikten. Ved trinn 2 flytter skarpheten seg til Bo, og da kan du spørre hvem som er viktig nå.</p>
+  </aside>
+</section>
+
+<!-- ===================== DEL 5 – LYS ===================== -->
+
+<section class="slide" id="lys-trepunkt" data-type="3d" data-part="lys" data-level="kjerne" data-shot="lys-hoved" data-shot-label="Bare hovedlys">
+  <header class="slide-head">
+    <p class="kicker">Lys</p>
+    <h2>Trepunktslys</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Hovedlys</span> former ansiktet</li>
+      <li class="fragment" data-step="1" data-shot="lys-hoved-fyll" data-label="+ fyllys"><span class="lbl">Fyllys</span> letter skyggene</li>
+      <li class="fragment" data-step="2" data-shot="lys-trepunkt" data-label="+ baklys"><span class="lbl">Baklys</span> løfter personen fra bakgrunnen</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p><strong>Trepunktslys</strong> (three-point lighting) er grunnoppsettet i film og foto. Det består av tre lamper med hver sin oppgave.</p>
+    <ul>
+      <li><strong>Hovedlyset</strong> (key light) er den sterkeste lampa. Det står skrått foran personen og former ansiktet med lys og skygge.</li>
+      <li><strong>Fyllyset</strong> (fill light) står på motsatt side og er svakere. Det letter skyggene fra hovedlyset uten å fjerne dem.</li>
+      <li><strong>Baklyset</strong> (back light, også kalt kantlys) står bak personen og gir en lys kant rundt hår og skuldre, slik at hun skiller seg fra bakgrunnen.</li>
+    </ul>
+    <p>Forholdet mellom hovedlys og fyllys bestemmer mye av stemningen. Liten forskjell gir et lyst, mykt bilde, stor forskjell gir dramatiske skygger.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>Casablanca</em> (1942, Michael Curtiz) – nærbildene av Ilsa er skoleeksempler på klassisk studiolys.</div>
+  </aside>
+  <aside class="notes">
+    <p>Ett spørsmål fra komposisjonen først: hva heter lufta foran en person i den retningen hun ser? (Blikkrom.)</p>
+    <p>Vis at forholdet mellom hovedlys og fyllys bestemmer stemningen. Det leder over til neste lysbilde.</p>
+  </aside>
+</section>
+
+<section class="slide" id="lys-high-low" data-type="3d" data-part="lys" data-level="kjerne" data-shot="lys-highkey" data-shot-label="High-key">
+  <header class="slide-head">
+    <p class="kicker">Lys</p>
+    <h2>High-key og low-key</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">High-key</span> lyst og trygt</li>
+      <li class="fragment" data-step="1" data-shot="lys-lowkey" data-label="Low-key"><span class="lbl">Low-key</span> mørkt og truende</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>I <strong>high-key-lys</strong> er hele bildet lyst og skyggene svake. Det virker trygt og lett, og er vanlig i komedier, familiefilmer og reklame.</p>
+    <p>I <strong>low-key-lys</strong> er det meste av bildet mørkt, og bare deler av ansiktet er opplyst. Skyggene er dype og harde. Det gir spenning og en følelse av fare, og er vanlig i krim, skrekk og film noir.</p>
+    <div class="film-ex"><strong>Film:</strong> High-key: <em>Barbie</em> (2023, Greta Gerwig). Low-key: <em>Gudfaren</em> (1972, Francis Ford Coppola) – åpningsscenen på kontoret, der øynene ligger i skygge.</div>
+  </aside>
+  <aside class="notes">
+    <p>La elevene finne en sjanger til hvert av de to bildene før du nevner filmene. Komedie og krim er vanlige svar.</p>
+  </aside>
+</section>
+
+<section class="slide" id="lys-hardt-mykt" data-type="3d" data-part="lys" data-level="fordypning" data-shot="lys-hardt" data-shot-label="Hardt lys">
+  <header class="slide-head">
+    <p class="kicker">Lys · fordypning</p>
+    <h2>Hardt og mykt lys</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Liten lyskilde</span> skarpe skygger</li>
+      <li class="fragment" data-step="1" data-shot="lys-mykt" data-label="Mykt lys"><span class="lbl">Stor lyskilde</span> myke overganger</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>En liten, direkte lyskilde (sol fra skyfri himmel, en naken lyspære) gir <strong>hardt lys</strong> med harde skygger og skarp kant. Ansiktet får tydelige former, og bildet kan virke strengt eller dramatisk.</p>
+    <p>En stor lyskilde (overskyet himmel, en lampe gjennom et laken eller en softboks) gir <strong>mykt lys</strong> som pakker seg rundt ansiktet. Overgangen mellom lys og skygge blir glidende, og bildet virker mildere og mer flatterende.</p>
+  </aside>
+  <aside class="notes">
+    <p>Pek på størrelsen på lampemodellen i oversikten og på skyggekanten i kamerabildet.</p>
+  </aside>
+</section>
+
+<section class="slide" id="lys-motlys" data-type="3d" data-part="lys" data-level="kjerne" data-shot="lys-motlys">
+  <header class="slide-head">
+    <p class="kicker">Lys</p>
+    <h2>Motlys og silhuett</h2>
+  </header>
+  <div class="slide-body">
+    <p class="line">Lyset kommer bakfra, og ansiktet forsvinner.</p>
+  </div>
+  <aside class="ref">
+    <p>Ved <strong>motlys</strong> står lyskilden bak personen, og ingenting lyser forfra. Personen blir en mørk <strong>silhuett</strong>: vi ser omrisset, men ikke ansiktet. Det kan virke mystisk, fordi vi ikke vet hvem det er, men det kan også være vakkert.</p>
+    <p>Legg merke til forskjellen fra baklyset i trepunktslys: der lyser hovedlyset fortsatt forfra, og baklyset gir bare en lys kant.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>E.T.</em> (1982, Steven Spielberg) – sykkelen foran månen. <em>Skyfall</em> (2012, Sam Mendes) – slåsskampen i silhuett mot lysreklamene i Shanghai.</div>
+  </aside>
+  <aside class="notes">
+    <p>Knytt til trepunktslyset: der ga baklyset bare en kant, mens her kommer alt lyset bakfra. Be elevene komme med grunner til at en regissør vil skjule ansiktet.</p>
+  </aside>
+</section>
+
+<section class="slide" id="lys-underlys" data-type="3d" data-part="lys" data-level="kjerne" data-shot="lys-underlys">
+  <header class="slide-head">
+    <p class="kicker">Lys</p>
+    <h2>Underlys</h2>
+  </header>
+  <div class="slide-body"></div>
+  <aside class="ref">
+    <p>Vi er vant til at lys kommer ovenfra, fra sola eller taklampa. <strong>Underlys</strong> snur skyggene i ansiktet opp ned: øyehulene blir lyse, og skyggene faller oppover over pannen. Det virker straks unaturlig og uhyggelig, som når noen holder en lommelykt under haka.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>The Blair Witch Project</em> (1999, Daniel Myrick og Eduardo Sánchez) – ansikter lyst opp av lommelykt i mørket.</div>
+  </aside>
+  <aside class="notes">
+    <p>Hold mobillykta under haka på deg selv mens klassen ser på, og sammenlign med Ada på lerretet.</p>
+  </aside>
+</section>
+
+<section class="slide" id="lys-farge" data-type="3d" data-part="lys" data-level="kjerne" data-shot="lys-varm" data-shot-label="Varmt lys">
+  <header class="slide-head">
+    <p class="kicker">Lys</p>
+    <h2>Fargetemperatur</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Varmt lys</span> trygt og nært</li>
+      <li class="fragment" data-step="1" data-shot="lys-kald" data-label="Kaldt lys"><span class="lbl">Kaldt lys</span> natt og ensomhet</li>
+    </ul>
+  </div>
+  <aside class="ref">
+    <p>Lys har farge. Stearinlys, glødepærer og kveldssol er gul-oransje (<strong>varmt lys</strong>). Skygge og overskyet himmel er blålig, og film framstiller som regel natt og måneskinn som blått (<strong>kaldt lys</strong>). Varmt lys forbinder vi gjerne med hjem og trygghet, kaldt lys med natt, ensomhet og sykehuskorridorer.</p>
+    <p>Filmskapere bruker fargen på lyset for å gi et sted eller en person en egen stemning, og noen ganger for å skille to verdener fra hverandre.</p>
+    <div class="film-ex"><strong>Film:</strong> <em>La den rette komme inn</em> (2008, Tomas Alfredson) – svensk film i kaldt, blåhvitt vinterlys. <em>The Matrix</em> (1999, Lana og Lilly Wachowski) – grønnskjær inne i Matrix, blått i den virkelige verden.</div>
+    <details class="fordypning">
+      <summary>Fordypning: kelvin og hvitbalanse</summary>
+      <p>Fargetemperatur måles i kelvin (K): stearinlys ca. 1900 K, glødelampe ca. 3200 K, dagslys ca. 5600 K, skygge en klar dag ca. 7500 K. Lavt tall er varmt, høyt tall er kaldt. Hvitbalansen i kameraet bestemmer hva som blir «nøytralt hvitt». Stiller du hvitbalansen på dagslys og filmer i glødelampelys, blir bildet oransje.</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>Gi elevene et halvt minutt: tenk på en film om ditt eget liv. Hvilken scene ville fått kaldt lys?</p>
+  </aside>
+</section>
+
+<section class="slide" id="lys-samspill" data-type="3d" data-part="lys" data-level="kjerne" data-shot="samspill-trygg" data-shot-label="Det trygge bildet">
+  <header class="slide-head">
+    <p class="kicker">Lys · alt sammen</p>
+    <h2>Alt virker sammen</h2>
+  </header>
+  <div class="slide-body">
+    <p class="question">Samme person på samme sted. Hva er endret?</p>
+    <span class="fragment" data-step="1" data-shot="samspill-truende" data-label="Det truende bildet" hidden></span>
+    <p class="fragment answer-list" data-step="2">utsnitt · vinkel · objektiv · lys · farge</p>
+  </div>
+  <aside class="ref">
+    <p>I en ferdig film virker virkemidlene alltid sammen. Ett valg alene kan være tvetydig, men når flere valg peker samme vei, blir virkningen sterk.</p>
+    <p><strong>Det trygge bildet:</strong> halvnært, kameraet i øyehøyde, mykt og varmt high-key-lys, rett horisont. Ada smiler. Alt tyder på at hun er trygg.</p>
+    <p><strong>Det truende bildet:</strong> nært med vidvinkel, froskeperspektiv, skjev horisont, hardt og kaldt low-key-lys nedenfra. Ada er sint. Hvert valg forsterker de andre.</p>
+    <p>Når du analyserer, se etter virkemidler som trekker i samme retning, og forklar hva de får til sammen.</p>
+  </aside>
+  <aside class="notes">
+    <p>La elevene liste forskjellene før trinn 2. Dette er generalprøven på analyse.</p>
+  </aside>
+</section>
+
+<!-- ===================== PAUSE 3 OG BEINSTREKK ===================== -->
+
+<section class="slide" id="pause-3-hukommelsen" data-type="pause" data-part="lys" data-level="kjerne" data-shot="hvile" data-timer="120,90">
+  <header class="slide-head">
+    <p class="kicker">Pause 3 · Fri gjenkalling</p>
+    <h2>Fra hukommelsen</h2>
+  </header>
+  <div class="slide-body">
+    <p class="task">Legg bort notatene. Skriv så mange fagbegreper fra timen som du klarer på to minutter. Sett en stjerne ved dem du kunne forklart for en medelev.</p>
+    <p class="fragment task-2" data-step="1">Bytt ark med sidemannen. Forklar ett begrep fra arket hans som du ikke hadde på ditt eget.</p>
+    <div class="timer" data-timer-ui></div>
+  </div>
+  <aside class="ref">
+    <p>Legg bort notatene, og skriv ned så mange fagbegreper fra gjennomgangen som du klarer på to minutter. Sett en stjerne ved dem du kunne forklart for en medelev. Bytt så ark med sidemannen, og forklar ett begrep han hadde som du manglet.</p>
+    <p>Når du henter fram kunnskap fra hukommelsen uten hjelp, fester den seg bedre enn om du leser den på nytt. Det kalles hentingsøving. Det er tyngre enn å lese, men det er derfor det virker. Bruk samme metode når du øver til prøven: lukk boka, skriv det du husker, og sjekk etterpå.</p>
+  </aside>
+  <aside class="notes">
+    <p>Ikke hjelp dem. Det er greit at det blir stille, og skjermen har med vilje ingen stikkord.</p>
+    <p>Gå rundt mens de bytter ark. Begreper som mangler på mange ark, eller som få har satt stjerne ved, bør du ta opp igjen etter pausen eller i neste time.</p>
+  </aside>
+</section>
+
+<section class="slide" id="pause-3-regissor" data-type="pause" data-part="lys" data-level="kjerne" data-shot="regi-start" data-shot-label="Startbilde: Bo">
+  <header class="slide-head">
+    <p class="kicker">Pause 3 · Anvendelse</p>
+    <h2>Regissørstolen</h2>
+  </header>
+  <div class="slide-body">
+    <ol class="missions">
+      <li><span class="lbl">Oppdrag 1</span> Få Bo til å virke farlig. Hva gjør du med kamera og lys?
+        <span class="fragment answer hint-line" data-step="1" data-shot="regi-farlig" data-label="Én løsning: farlig Bo">Froskeperspektiv · nært · vidvinkel · low-key</span></li>
+      <li class="fragment" data-step="2" data-shot="regi-start-ada" data-label="Startbilde: Ada"><span class="lbl">Oppdrag 2</span> Få Ada til å virke helt alene.
+        <span class="fragment answer hint-line" data-step="3" data-shot="regi-alene" data-label="Én løsning: Ada alene">Ultratotal · fugleperspektiv · negativt rom · kaldt lys</span></li>
+    </ol>
+  </div>
+  <aside class="ref">
+    <p>Du er regissør. Tenk ut hva du ville gjort med kamera og lys før du åpner løsningen.</p>
+    <div class="answer">
+      <p><strong>Oppdrag 1 – Bo skal virke farlig.</strong> Én løsning: kameraet går helt ned og tett inntil ham (froskeperspektiv, nærbilde) med vidvinkel, så han ruver og ansiktet blir litt forvrengt. Horisonten vippes litt. Lyset blir low-key: kaldt, hardt hovedlys nedenfra eller fra siden, uten fyllys.</p>
+      <p><strong>Oppdrag 2 – Ada skal virke helt alene.</strong> Én løsning: kameraet trekker seg langt opp og ut (ultratotal eller total i fugleperspektiv). Ada står liten nede i hjørnet med mye negativt rom rundt seg, og lyset er dempet skumringslys. Bo er borte.</p>
+      <p>Det finnes flere riktige svar. Et svar er godt når valgene er begrunnet med virkningen.</p>
+    </div>
+  </aside>
+  <aside class="notes">
+    <p>Ta forslag fra klassen før hvert fasittrinn. Skriv forslagene som fagbegreper på tavla. Vis så én mulig løsning.</p>
+  </aside>
+</section>
+
+<section class="slide" id="strekk" data-type="pause" data-part="lys" data-level="fordypning" data-shot="hvile" data-timer="180">
+  <header class="slide-head">
+    <p class="kicker">Pause · Beinstrekk</p>
+    <h2>Tre minutter</h2>
+  </header>
+  <div class="slide-body">
+    <p class="task">Reis deg og strekk på deg. Finn et sted i rommet der du ville satt kameraet for å filme læreren i froskeperspektiv.</p>
+    <div class="timer" data-timer-ui></div>
+  </div>
+  <aside class="ref">
+    <p>En kort pause med bevegelse. Reis deg, strekk på deg og finn et sted i rommet der du ville satt kameraet for å filme læreren i froskeperspektiv. Hvor lavt må du gå? Hva kommer med i bakgrunnen – taket, lampene?</p>
+  </aside>
+  <aside class="notes">
+    <p>Lysbildet er merket som fordypning og vises bare i fullt løp (ca. 110–120 minutter). Der er det pausen mellom lys og klipping. Kjerneløpet hopper over det.</p>
+  </aside>
+</section>
+
+<!-- ===================== DEL 6 – KLIPPING ===================== -->
+
+<section class="slide" id="klipp-intro" data-type="klipp" data-part="klipping" data-level="kjerne" data-edit="kontinuerlig-vs-klipp">
+  <header class="slide-head">
+    <p class="kicker">Klipping</p>
+    <h2>Et klipp er et valg</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Til nå har kameraet flyttet seg.</li>
+      <li>Nå hopper vi.</li>
+      <li class="effect">Et klipp bestemmer hva du ser, og når.</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>Et <strong>klipp</strong> (cut) er overgangen fra én innstilling til den neste. En <strong>innstilling</strong> (shot) er alt kameraet tar opp fra det starter til det stopper. En <strong>scene</strong> består av flere innstillinger på samme sted og i samme tid.</p>
+    <p>Klipperen velger hvilke biter vi får se, i hvilken rekkefølge og hvor lenge. Til nå har kameraet flyttet seg uten avbrudd. Nå begynner vi å klippe.</p>
+    <div class="demo-desc"><p><strong>Demo:</strong> A «Uten klipp»: én innstilling der kameraet kjører fra total til nærbilde av Ada (6 s). B «Med klipp»: total (2 s) – halvnær (2 s) – nær (2 s).</p></div>
+    <div class="film-ex"><strong>Film:</strong> <em>1917</em> (2019, Sam Mendes) ser ut som den nesten ikke har klipp. <em>Mad Max: Fury Road</em> (2015, George Miller) har flere tusen. Begge deler er valg.</div>
+  </aside>
+  <aside class="notes">
+    <p>Før klippingen: la to elever si hva som skjer med stemningen når lyset kommer nedenfra.</p>
+    <p>Spill variant A (tast 1, så P), så B (tast 2). Spør: «Hva er forskjellen i hvordan det føles?» (Kjøringen lar oss komme gradvis nærmere; klippene sier «se her – nå».)</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-kontinuitet" data-type="klipp" data-part="klipping" data-level="kjerne" data-edit="kontinuitet">
+  <header class="slide-head">
+    <p class="kicker">Klipping</p>
+    <h2>Usynlig klipping</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Klipp i bevegelsen</li>
+      <li>Hold retning, posisjon og tempo</li>
+      <li class="effect"><span class="lbl">Mål</span> at vi ikke merker klippet</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p><strong>Kontinuitetsklipping</strong> (continuity editing) skal få handlingen til å flyte, slik at vi glemmer at det klippes. De viktigste grepene er:</p>
+    <ul>
+      <li><strong>Klipp i bevegelsen</strong> (match on action): bevegelsen starter i én innstilling og fullføres i den neste.</li>
+      <li><strong>Hold retningen:</strong> en person som går mot høyre i bildet, skal fortsatt gå mot høyre etter klippet.</li>
+      <li><strong>Hold kontinuiteten:</strong> klær, rekvisitter, posisjon og lys skal være like fra innstilling til innstilling.</li>
+    </ul>
+    <div class="demo-desc"><p><strong>Demo:</strong> A «Flyter»: total der Ada går mot døra (2,5 s) – halvnær fra siden der skrittet fortsetter (2 s) – nærbilde av hånden på dørhåndtaket (1,5 s). B «Brudd»: samme, men i innstilling 2 står Ada to meter lenger bak og går motsatt vei i bildet.</p></div>
+  </aside>
+  <aside class="notes">
+    <p>Spill B først og spør hva som skurrer. Spill så A.</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-180" data-type="klipp" data-part="klipping" data-level="kjerne" data-edit="akse-180">
+  <header class="slide-head">
+    <p class="kicker">Klipping</p>
+    <h2>180-gradersregelen</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Tenk deg en linje mellom de to</li>
+      <li>Hold kameraet på én side av linja</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>Mellom to personer som snakker sammen, går det en tenkt linje: <strong>aksen</strong>. Så lenge alle kameraposisjonene ligger på samme side av aksen, ser den ene alltid mot høyre og den andre mot venstre i bildet. Da forstår vi at de ser på hverandre.</p>
+    <p>Krysser kameraet linja i et klipp, bytter personene plass i bildet, og det ser ut som de ser samme vei. Publikum mister orienteringen. Dette kalles et <strong>aksebrudd</strong>, og regelen heter <strong>180-gradersregelen</strong> (180-degree rule), fordi kameraet kan bevege seg i en halvsirkel på 180 grader på den ene siden.</p>
+    <div class="demo-desc"><p><strong>Demo (med plantegning):</strong> A «Riktig side»: K1 to-skudd (3 s) – K2 over Bos skulder på Ada (2,5 s) – K3 over Adas skulder på Bo (2,5 s) – K2 (2 s) – K3 (2 s). B «Bryter aksen»: K1 – K2 – K3x fra feil side – K2 – K3x. C «Kryss lovlig»: K2 (2 s) – en sammenhengende kjøring rundt bak Ada og over aksen (3 s) – K3x (2 s).</p></div>
+    <div class="film-ex"><strong>Film:</strong> <em>Heat</em> (1995, Michael Mann) – kafescenen holder aksen hele veien.</div>
+    <details class="fordypning">
+      <summary>Fordypning: å krysse aksen</summary>
+      <p>Aksen kan krysses med vilje for å skape uro, for eksempel når en samtale tar en dramatisk vending. Den kan også krysses «lovlig» på to måter: ved å kjøre kameraet over linja i en sammenhengende innstilling, slik at publikum ser at vi flytter oss (variant C), eller ved å klippe via et bilde tatt rett på aksen. Når en ny person kommer inn, eller personene beveger seg, kan aksen også flytte seg.</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>Bruk plantegningen. La to elever sitte mot hverandre og gå selv rundt dem som kamera.</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-skudd-motskudd" data-type="klipp" data-part="klipping" data-level="kjerne" data-edit="skudd-motskudd">
+  <header class="slide-head">
+    <p class="kicker">Klipping</p>
+    <h2>Skudd og motskudd</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Den som snakker – den som lytter</li>
+      <li>Reaksjonen er ofte viktigst</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p><strong>Skudd–motskudd</strong> (shot/reverse shot) er grunnmønsteret i dialog: først et bilde av den ene, så et bilde av den andre, gjerne i over-skulderen-bilder fra hver sin side, men alltid på samme side av aksen.</p>
+    <p>Klipperen trenger ikke vise den som snakker. Ofte er det mer interessant å se den som lytter, for da ser vi hvordan ordene treffer. Når samtalen blir alvorligere, strammes gjerne utsnittet fra halvnært til nært.</p>
+    <div class="demo-desc"><p><strong>Demo (med plantegning):</strong> to-skudd (2,5 s) – halvnær Ada (2 s) – halvnær Bo (2 s) – nær Ada (1,5 s) – nær Bo (1,5 s) – nær Ada som reagerer trist (2,5 s). En liten bølgeform viser hvem som snakker.</p></div>
+    <div class="film-ex"><strong>Film:</strong> <em>Heat</em> (1995) – kafescenen. Tell hvor ofte bildet viser den som lytter.</div>
+  </aside>
+  <aside class="notes">
+    <p>Stopp på det siste bildet. Scenen slutter på Ada, ikke på Bo som snakker. La elevene finne grunnen.</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-blikk" data-type="klipp" data-part="klipping" data-level="fordypning" data-edit="eyeline">
+  <header class="slide-head">
+    <p class="kicker">Klipping · fordypning</p>
+    <h2>Blikket binder bildene sammen</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Hun ser på noe</li>
+      <li>Klipp</li>
+      <li class="effect">Vi ser det hun ser</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>Når en person ser ut av bildet, og neste bilde viser en ting, forstår vi at det er dette hun ser på. Dette kalles <strong>blikkmatch</strong> (eyeline match). Tilskueren lager selv sammenhengen.</p>
+    <p>Blikkretningen må stemme. Ser hun opp mot høyre, må tingen ligge der. Ser hun ned mot venstre, og neste bilde viser klokka høyt oppe på fasaden, skurrer det, og vi tror ikke lenger at hun ser på klokka.</p>
+    <div class="demo-desc"><p><strong>Demo (med plantegning):</strong> A: halvnær av Ada som ser opp mot høyre (2 s) – klokka på fasaden (2 s) – nærbilde av Ada som blir redd (1,5 s). B «Feil blikk»: Ada ser ned mot venstre, deretter klokka.</p></div>
+    <div class="film-ex"><strong>Film:</strong> <em>Vindu mot bakgården</em> (Rear Window, 1954, Alfred Hitchcock) – hele filmen er bygd av mønsteret: han ser – det han ser – hvordan han reagerer.</div>
+  </aside>
+  <aside class="notes">
+    <p>Spill B og spør: «Ser hun på klokka?»</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-innklipp" data-type="klipp" data-part="klipping" data-level="fordypning" data-edit="innklipp-utklipp">
+  <header class="slide-head">
+    <p class="kicker">Klipping · fordypning</p>
+    <h2>Innklipp og utklipp</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Innklipp</span> en detalj i scenen</li>
+      <li><span class="lbl">Utklipp</span> noe utenfor</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>Et <strong>innklipp</strong> (insert) er et nærbilde av en detalj som hører til i scenen, for eksempel et brev som ligger på bordet mellom de to. Et <strong>utklipp</strong> (cutaway) viser noe som ikke var med i hovedbildet, for eksempel klokka på veggen eller noe som skjer et annet sted.</p>
+    <p>Begge gir informasjon og kan bygge spenning. De brukes også praktisk: klipperen kan skjule at en scene er kortet ned, eller at to opptak ikke passet helt sammen.</p>
+    <div class="demo-desc"><p><strong>Demo:</strong> to-skudd ved bordet (2,5 s) – innklipp: ultranært av brevet (1,5 s) – nær Ada (2 s) – utklipp: klokka på fasaden (1,5 s) – to-skudd (2 s).</p></div>
+  </aside>
+  <aside class="notes">
+    <p>Etter avspillingen: be halve klassen forklare hva brevet forteller, og den andre halvdelen hva klokka forteller.</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-kuleshov" data-type="klipp" data-part="klipping" data-level="kjerne" data-edit="kuleshov">
+  <header class="slide-head">
+    <p class="kicker">Klipping</p>
+    <h2>Kulesjov-effekten</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Hva føler hun?</li>
+      <li class="fragment" data-step="1">Ansiktet er nøyaktig det samme hver gang.</li>
+      <li class="fragment effect" data-step="2">Meningen oppstår mellom bildene.</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>Rundt 1920 gjorde den sovjetiske filmskaperen <strong>Lev Kulesjov</strong> et berømt forsøk. Han klippet det samme uttrykksløse nærbildet av en skuespiller sammen med ulike bilder: en tallerken suppe, en kiste og et barn. Publikum mente skuespilleren spilte sult, sorg og ømhet, og de roste hvor godt han spilte. Men ansiktet var det samme hver gang.</p>
+    <p>Forsøket viser at tilskueren selv lager sammenhengen mellom to bilder. Det er møtet mellom bildene som skaper meningen, og det bruker klippere hele tiden.</p>
+    <div class="demo-desc"><p><strong>Demo:</strong> A: nærbilde av Ada med nøytralt ansikt (2 s) – suppeskål (2 s) – samme nærbilde av Ada (2 s). B: samme, med bamse. C: samme, med gravlys. Ada-bildet er identisk i alle variantene.</p></div>
+    <div class="film-ex"><strong>Film:</strong> Alfred Hitchcock forklarer effekten i flere intervjuer med seg selv som eksempel (søk «Hitchcock Kuleshov»).</div>
+  </aside>
+  <aside class="notes">
+    <p>Spill A og spør «Hva føler hun?» Skriv svaret på tavla. Gjenta med B og C. Vis så trinn 1 og 2.</p>
+  </aside>
+</section>
+
+<section class="slide" id="pause-4-finn-feilen" data-type="pause" data-part="klipping" data-level="kjerne" data-edit="finn-feilen" data-edit-labels="off">
+  <header class="slide-head">
+    <p class="kicker">Pause 4 · Feilsøking</p>
+    <h2>Finn feilen</h2>
+  </header>
+  <div class="slide-body">
+    <p class="task">Bare én av sekvensene er riktig klippet. Finn den, og skriv hva som er galt med de andre.</p>
+    <ol class="quiz-list compact">
+      <li><span class="q-label">1</span> <span class="fragment answer" data-step="1" data-edit-variant="1" data-edit-labels="on">Aksebrudd</span></li>
+      <li><span class="q-label">2</span> <span class="fragment answer" data-step="2" data-edit-variant="2">Riktig</span></li>
+      <li><span class="q-label">3</span> <span class="fragment answer" data-step="3" data-edit-variant="3">Blikkfeil</span></li>
+    </ol>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>Spill hver av de tre sekvensene to ganger. Skriv «riktig», «aksebrudd» eller «blikkfeil» for hver, før du åpner svaret.</p>
+    <div class="answer">
+      <ul>
+        <li><strong>Sekvens 1 – aksebrudd.</strong> I tredje klipp har kameraet gått over på feil side av aksen. Bo ser plutselig samme vei som Ada, og det ser ikke lenger ut som de snakker sammen.</li>
+        <li><strong>Sekvens 2 – riktig.</strong> Et vanlig skudd–motskudd der alle kameraene står på samme side av aksen. Ada ser mot høyre, Bo mot venstre.</li>
+        <li><strong>Sekvens 3 – blikkfeil.</strong> Ada ser ned mot venstre, men neste bilde viser klokka høyt oppe. Blikkretningen stemmer ikke med det vi får se.</li>
+      </ul>
+    </div>
+    <div class="demo-desc"><p><strong>Demo:</strong> tre sekvenser uten etiketter. 1: aksebrudd (tre klipp). 2: korrekt skudd–motskudd (tre klipp). 3: blikkfeil. Plantegningen er skjult til fasiten vises.</p></div>
+  </aside>
+  <aside class="notes">
+    <p>Spill hver sekvens to ganger (tast 1–3, så P). Elevene skriver «riktig», «aksebrudd» eller «blikkfeil» før fasit.</p>
+    <p>Når du blar til fasit, velges sekvensen automatisk, så du kan spille den igjen med plantegning.</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-parallell" data-type="klipp" data-part="klipping" data-level="kjerne" data-edit="parallell">
+  <header class="slide-head">
+    <p class="kicker">Klipping</p>
+    <h2>Parallellklipping</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>To handlinger på to steder samtidig</li>
+      <li class="effect"><span class="lbl">Virkning</span> spenning: rekker hun det?</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>I <strong>parallellklipping</strong> (kryssklipping, cross-cutting) hopper filmen fram og tilbake mellom to handlinger som skjer på ulike steder samtidig. Vi forstår at de henger sammen, og venter på at de skal møtes.</p>
+    <p>Når klippene blir kortere og kortere, øker spenningen. Klippingen gir oss en oversikt som personene selv ikke har: vi vet at klokka tikker, men hun vet ikke om hun rekker fram.</p>
+    <div class="demo-desc"><p><strong>Demo (med plantegning):</strong> linje A: Ada løper gjennom alléen mot plassen. Linje B: Bo ved kafébordet og klokka som nærmer seg tolv. A (2,5 s) – B (2,5 s) – A (2 s) – B (2 s) – A (1,5 s) – B (1,5 s) – A (1 s) – B (1 s) – A (0,7 s) – B (0,7 s) – to-skudd: Ada er framme (3 s).</p></div>
+    <div class="film-ex"><strong>Film:</strong> <em>Bølgen</em> (2015, Roar Uthaug) – når varselet går, klippes det mellom familiemedlemmene på hvert sitt sted mens tiden renner ut. <em>Gudfaren</em> (1972, Francis Ford Coppola) – dåpsscenen (ca. 2:35–2:40).</div>
+    <details class="fordypning">
+      <summary>Fordypning: parallellklipping som lureri</summary>
+      <p><em>Nattsvermeren</em> (The Silence of the Lambs, 1991, Jonathan Demme) bruker parallellklipping til å lure oss (ca. 1:35–1:40): vi tror de to handlingene skjer i samme hus. Når vi oppdager feilen, blir spenningen enda større. Her brukes klippingen til å styre hva vi tror.</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>Pek på tidslinja mens demoen går. Klippene blir kortere og kortere, og det merker elevene på pulsen.</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-match" data-type="klipp" data-part="klipping" data-level="fordypning" data-edit="matchklipp">
+  <header class="slide-head">
+    <p class="kicker">Klipping · fordypning</p>
+    <h2>Matchklipp</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>To bilder som ligner i form, bevegelse eller plassering</li>
+      <li class="effect"><span class="lbl">Virkning</span> binder sammen tid og sted</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>I et <strong>matchklipp</strong> (match cut) ligner siste bilde i én innstilling på første bilde i den neste, i form, bevegelse eller plassering. Slik kan filmen hoppe langt i tid eller rom og likevel føles sammenhengende. Likheten får oss også til å se en forbindelse mellom de to tingene.</p>
+    <div class="demo-desc"><p><strong>Demo:</strong> A «Match»: ultranært av ballen i Adas hånd, en sirkel midt i bildet (2 s) – fullmånen i samme størrelse og på samme plass (2,5 s). B «Uten match»: ballen (2 s) – månen liten oppe i hjørnet (2,5 s).</p></div>
+    <div class="film-ex"><strong>Film:</strong> <em>2001: En romodyssé</em> (1968, Stanley Kubrick) – et bein kastet opp i lufta blir til et romskip (ca. 0:20). <em>Lawrence of Arabia</em> (1962, David Lean) – en fyrstikk blåses ut, og vi er i ørkenen ved soloppgang.</div>
+  </aside>
+  <aside class="notes">
+    <p>Spill A og B. Spør: «Hvilken overgang føles som én bevegelse?»</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-jump" data-type="klipp" data-part="klipping" data-level="kjerne" data-edit="jumpcut">
+  <header class="slide-head">
+    <p class="kicker">Klipping</p>
+    <h2>Jump cut</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Samme bilde, men tiden hopper</li>
+      <li class="effect"><span class="lbl">Virkning</span> rastløst, vi merker klippet</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>Et <strong>jump cut</strong> er et klipp mellom to nesten like bilder av samme motiv. Fordi kameraet står på samme sted, ser det ut som personen hopper i bildet. Klippet bryter med den usynlige klippingen og minner oss om at noen har klippet.</p>
+    <p>Jump cut kan virke rastløst, moderne eller humoristisk. Det er svært vanlig hos videobloggere, som klipper bort pauser og nøling i det de sier.</p>
+    <div class="demo-desc"><p><strong>Demo:</strong> A «Jump cut»: det samme halvnære bildet av Ada, seks klipp på 0,8 s der posisjon og positur endres litt hver gang. B «30-gradersregelen»: samme innhold, men annethvert bilde er et nærbilde fra 40 grader til siden.</p></div>
+    <div class="film-ex"><strong>Film:</strong> <em>Til siste åndedrag</em> (À bout de souffle, 1960, Jean-Luc Godard) – bilturen gjennom Paris.</div>
+    <details class="fordypning">
+      <summary>Fordypning: 30-gradersregelen</summary>
+      <p>For å unngå jump cut når man ikke ønsker det, flytter man kameraet minst 30 grader eller bytter utsnitt tydelig mellom to innstillinger av samme motiv (30-degree rule). Da oppleves klippet som et nytt blikk på situasjonen, ikke som et hopp.</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>Spør hvor elevene har sett jump cuts (YouTube, TikTok). Hvorfor brukes det der?</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-montasje" data-type="klipp" data-part="klipping" data-level="kjerne" data-edit="montasje">
+  <header class="slide-head">
+    <p class="kicker">Klipping</p>
+    <h2>Montasje</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li>Mange korte bilder</li>
+      <li class="effect">Lang tid på kort tid</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>En <strong>montasje</strong> (montage) er en serie korte innstillinger som sammen forteller at tid går, eller at noe utvikler seg: trening, en reise, et forhold. Det som ville tatt uker eller år, blir fortalt på et halvt minutt. Montasjer er ofte bundet sammen av musikk.</p>
+    <div class="demo-desc"><p><strong>Demo:</strong> «Ada øver»: sju innstillinger på 1,2 s på ulike steder og i lys fra dag via skumring til natt. Siste overgang er en overtoning (1 s) til en glad Ada.</p></div>
+    <div class="film-ex"><strong>Film:</strong> <em>Rocky</em> (1976, John G. Avildsen) – treningsmontasjen (ca. 1:30). <em>Se opp</em> (Up, 2009, Pete Docter) – et helt ekteskap på fire minutter (ca. 0:07–0:11).</div>
+    <details class="fordypning">
+      <summary>Fordypning: sovjetisk montasjeteori</summary>
+      <p>I sovjetisk montasjeteori (Sergej Eisenstein, 1920-årene) betyr montasje noe mer: to bilder som kolliderer, skaper en ny tanke som ingen av dem har alene. Se trappescenen i <em>Panserkrysseren Potemkin</em> (1925), der korte, kontrastfylte bilder bygger opp en voldsom virkning.</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>Demoen varer i under ti sekunder. La elevene anslå hvor lang tid som går i fortellingen.</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-rytme" data-type="klipp" data-part="klipping" data-level="kjerne" data-edit="rytme">
+  <header class="slide-head">
+    <p class="kicker">Klipping</p>
+    <h2>Rytme og tempo</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Lange innstillinger</span> ro, tid til å tenke</li>
+      <li><span class="lbl">Korte innstillinger</span> fart, stress</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>Hvor lenge hvert bilde varer, bestemmer pulsen i filmen. Actionscener kan ha et klipp hvert sekund eller oftere, mens rolige scener kan vare i minutter uten klipp. Lange innstillinger gir tid til å se og tenke; korte innstillinger gir fart, stress og spenning.</p>
+    <p>Gode klippere varierer tempoet, slik musikk veksler mellom sterkt og svakt. Et rolig parti gjør det neste hektiske partiet enda mer intenst.</p>
+    <div class="demo-desc"><p><strong>Demo:</strong> samme handling (Ada løper mot døra). A «Rolig»: tre innstillinger på 4 s. B «Hektisk»: tolv innstillinger på 0,5–1 s. Tidslinja viser forskjellen i klipptetthet.</p></div>
+    <div class="film-ex"><strong>Film:</strong> <em>Mad Max: Fury Road</em> (2015, George Miller) mot <em>1917</em> (2019, Sam Mendes).</div>
+  </aside>
+  <aside class="notes">
+    <p>Pek på tidslinja. Spør: «Hvilken versjon passer i en actionfilm? Hvilken i et drama?»</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-overganger" data-type="klipp" data-part="klipping" data-level="fordypning" data-edit="overganger">
+  <header class="slide-head">
+    <p class="kicker">Klipping · fordypning</p>
+    <h2>Overganger</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">Klipp</span> brått skifte</li>
+      <li><span class="lbl">Overtoning</span> tid går</li>
+      <li><span class="lbl">Ned- og opptoning</span> slutt og ny start</li>
+      <li><span class="lbl">Wipe</span> lekent, tydelig skifte</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>Det vanlige klippet er brått: ett bilde erstattes straks av det neste. Andre overganger er mykere eller mer synlige:</p>
+    <ul>
+      <li>I en <strong>overtoning</strong> (dissolve) glir ett bilde over i det neste. Den brukes ofte for å vise at tid går.</li>
+      <li><strong>Ned- og opptoning</strong> (fade out / fade in) går via svart. Den markerer en tydelig slutt og en ny start, som et kapittelskille.</li>
+      <li>I en <strong>wipe</strong> skyver ett bilde det andre ut av rammen. Den virker leken og tydelig, og minner om eventyr og serier.</li>
+    </ul>
+    <div class="demo-desc"><p><strong>Demo:</strong> fra Ada på plassen i dagslys til Bo ved kafeen om natta. Varianter: klipp – overtoning (1 s) – ned- og opptoning (0,6 + 0,6 s) – wipe (0,8 s).</p></div>
+    <div class="film-ex"><strong>Film:</strong> <em>Star Wars</em> (1977, George Lucas) – wipes mellom scenene.</div>
+  </aside>
+  <aside class="notes">
+    <p>Spill alle fire varianter. Spør hvilken som passer best når det har gått lang tid.</p>
+  </aside>
+</section>
+
+<section class="slide" id="klipp-lyd" data-type="klipp" data-part="klipping" data-level="fordypning" data-edit="j-l-klipp">
+  <header class="slide-head">
+    <p class="kicker">Klipping · fordypning</p>
+    <h2>Lyden klipper også</h2>
+  </header>
+  <div class="slide-body">
+    <ul class="points">
+      <li><span class="lbl">L-klipp</span> lyden fortsetter inn i neste bilde</li>
+      <li><span class="lbl">J-klipp</span> lyden kommer før bildet</li>
+    </ul>
+    <div class="edit-host" data-edit-host></div>
+  </div>
+  <aside class="ref">
+    <p>Bilde og lyd trenger ikke klippes på samme sted. I et <strong>L-klipp</strong> (L-cut) hører vi fortsatt den som snakket, mens vi allerede ser den som lytter. I et <strong>J-klipp</strong> (J-cut) hører vi neste scene eller neste person før vi ser dem.</p>
+    <p>Det gjør overgangene mykere og mer naturlige, omtrent slik vi selv ser bort på den som lytter i en samtale. Navnene kommer av formen klippet får på tidslinja i et klippeprogram, der lydsporet stikker ut som en L eller en J.</p>
+    <div class="demo-desc"><p><strong>Demo:</strong> dialog mellom Ada og Bo, med bildespor og lydspor (Ada oransje, Bo blå). Varianter: rett klipp – L-klipp (lyden varer 1 s lenger enn bildet) – J-klipp (lyden kommer 1 s før bildet). Lyd er av som standard.</p></div>
+  </aside>
+  <aside class="notes">
+    <p>Se på lydsporet på tidslinja. Slå eventuelt på lyden i spilleren.</p>
+  </aside>
+</section>
+
+<!-- ===================== DEL 7 – OPPSUMMERING ===================== -->
+
+<section class="slide" id="opps-tabell" data-type="oppsummering" data-part="oppsummering" data-level="kjerne">
+  <header class="slide-head">
+    <p class="kicker">Oppsummering</p>
+    <h2>Virkemiddel → virkning</h2>
+  </header>
+  <div class="slide-body">
+    <table class="summary">
+      <tbody>
+        <tr><th scope="row">Utsnitt</th><td>avstand ↔ følelse</td></tr>
+        <tr><th scope="row">Vinkel</th><td>makt og sårbarhet</td></tr>
+        <tr><th scope="row">Bevegelse</th><td>deltakelse og energi</td></tr>
+        <tr><th scope="row">Komposisjon</th><td>styrer blikket</td></tr>
+        <tr><th scope="row">Lys</th><td>stemning</td></tr>
+        <tr><th scope="row">Klipping</th><td>sammenheng, tempo, spenning</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="ref">
+    <p>Tabellen samler alle begrepene fra økta. Virkningene er typiske, ikke faste: sammenhengen avgjør alltid.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Virkemiddel</th><th scope="col">Begreper</th><th scope="col">Typisk virkning</th></tr></thead>
+        <tbody>
+          <tr><td>Utsnitt</td><td><a href="#utsnitt-ultratotal">ultratotal</a>, <a href="#utsnitt-total">total</a>, <a href="#utsnitt-halvtotal">halvtotal</a>, <a href="#utsnitt-halvnaer">halvnær</a>, <a href="#utsnitt-naer">nær</a>, <a href="#utsnitt-ultranaer">ultranær</a></td><td>Jo nærmere, jo mer følelse; jo lenger unna, jo mer oversikt</td></tr>
+          <tr><td>Vinkel</td><td><a href="#vinkel-normal">normalperspektiv</a>, <a href="#vinkel-fugl">fugleperspektiv</a>, <a href="#vinkel-frosk">froskeperspektiv</a>, <a href="#vinkel-overhead">rett ovenfra</a>, <a href="#vinkel-skraa">skråstilt</a>, <a href="#vinkel-ots">over skulderen</a>, <a href="#vinkel-pov">subjektivt kamera</a></td><td>Makt og sårbarhet, uro, hvem vi identifiserer oss med</td></tr>
+          <tr><td>Bevegelse</td><td><a href="#bev-panorering">panorering</a>, <a href="#bev-panorering">tilt</a>, <a href="#bev-kjoring">kjøring</a>, <a href="#bev-folge">følgekjøring</a>, <a href="#bev-kran">kran</a>, <a href="#bev-haandholdt">håndholdt</a>, <a href="#bev-zoom-vs-kjoring">zoom</a>, <a href="#bev-dollyzoom">dolly zoom</a></td><td>Deltakelse, energi, avsløring, uro</td></tr>
+          <tr><td>Komposisjon</td><td><a href="#komp-tredjedel">tredjedelsregelen</a>, <a href="#komp-blikkrom">blikkrom</a>, <a href="#komp-blikkrom">negativt rom</a>, <a href="#komp-symmetri">symmetri</a>, <a href="#komp-linjer">ledende linjer</a>, <a href="#komp-dybde">forgrunn/bakgrunn</a>, <a href="#komp-ramme">ramme i rammen</a>, <a href="#komp-dybdeskarphet">dybdeskarphet</a></td><td>Styrer blikket, balanse eller ubalanse, dybde</td></tr>
+          <tr><td>Lys</td><td><a href="#lys-trepunkt">trepunktslys</a>, <a href="#lys-high-low">high-key/low-key</a>, <a href="#lys-hardt-mykt">hardt/mykt</a>, <a href="#lys-motlys">motlys</a>, <a href="#lys-underlys">underlys</a>, <a href="#lys-farge">fargetemperatur</a></td><td>Stemning: trygt, truende, mystisk, varmt, kaldt</td></tr>
+          <tr><td>Klipping</td><td><a href="#klipp-kontinuitet">kontinuitet</a>, <a href="#klipp-180">180-gradersregelen</a>, <a href="#klipp-skudd-motskudd">skudd–motskudd</a>, <a href="#klipp-blikk">blikkmatch</a>, <a href="#klipp-innklipp">inn- og utklipp</a>, <a href="#klipp-kuleshov">Kulesjov-effekten</a>, <a href="#klipp-parallell">parallellklipping</a>, <a href="#klipp-match">matchklipp</a>, <a href="#klipp-jump">jump cut</a>, <a href="#klipp-montasje">montasje</a>, <a href="#klipp-rytme">rytme</a>, <a href="#klipp-overganger">overganger</a>, <a href="#klipp-lyd">J- og L-klipp</a></td><td>Sammenheng, tempo, spenning, mening mellom bildene</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </aside>
+  <aside class="notes">
+    <p>Begynn med Kulesjov: be en elev gjenfortelle forsøket med egne ord.</p>
+    <p>Les ikke tabellen. Be elevene peke ut den raden de er minst sikre på.</p>
+  </aside>
+</section>
+
+<section class="slide" id="opps-analyse" data-type="tekst" data-part="oppsummering" data-level="kjerne">
+  <header class="slide-head">
+    <p class="kicker">Oppsummering</p>
+    <h2>Slik skriver du om virkemidler</h2>
+  </header>
+  <div class="slide-body">
+    <ol class="questions numbered">
+      <li>Hva ser jeg?</li>
+      <li>Hvilket valg?</li>
+      <li>Hvilken virkning?</li>
+    </ol>
+    <blockquote class="model">«Scenen filmes i fugleperspektiv, slik at hun virker liten og alene i det store rommet.»</blockquote>
+  </div>
+  <aside class="ref">
+    <p>En god setning om virkemidler gjør tre ting: den sier hva vi ser, navngir valget med fagbegrep, og forklarer virkningen. Bindeord som <em>slik at</em>, <em>fordi</em> og <em>dermed</em> hjelper deg å koble valg og virkning.</p>
+    <p><strong>Setningsstartere:</strong></p>
+    <ul>
+      <li>«Regissøren bruker … for å …»</li>
+      <li>«Nærbildet gjør at vi …»</li>
+      <li>«Fordi kameraet står lavt, virker …»</li>
+      <li>«Lyset er …, og det skaper en stemning av …»</li>
+      <li>«Klippingen blir raskere, og dermed …»</li>
+    </ul>
+    <p><strong>Modelltekst:</strong></p>
+    <blockquote><p>Scenen åpner med en ultratotal av en tom plass i skumringen, der Ada står helt alene nede i hjørnet av bildet. Det store, tomme rommet rundt henne gjør at hun virker liten og forlatt. Kameraet står høyt og ser ned på henne, og fugleperspektivet forsterker inntrykket av at hun er sårbar. Lyset er kaldt og blått, noe som gir en trist og stille stemning. Så klippes det til et nærbilde av ansiktet hennes, og vi kommer plutselig tett på følelsene hun skjuler. Kontrasten mellom de to bildene får oss til å forstå at ensomheten er større på innsiden enn den ser ut utenfra.</p></blockquote>
+    <p><strong>Vanlige feil:</strong></p>
+    <ul>
+      <li><strong>Bare å navngi:</strong> «Det er et nærbilde.» Hva gjør nærbildet med oss?</li>
+      <li><strong>Å påstå fast betydning:</strong> «Froskeperspektiv betyr alltid at personen er ond.» Sammenhengen avgjør – si hva det betyr i akkurat denne scenen.</li>
+      <li><strong>Å beskrive handlingen i stedet for valgene:</strong> fortell ikke bare hva som skjer, men hvordan det er filmet.</li>
+    </ul>
+    <details class="fordypning">
+      <summary>Fordypning: virkemidler, sjanger og fortellerposisjon</summary>
+      <p>På vgs og i høyere utdanning bør analysen knytte virkemidlene til sjanger, tema og fortellerposisjon. Hvem ser vi med (subjektivt kamera, over skulderen)? Hvem vet mest – publikum eller personene (parallellklipping)? Sammenlign gjerne med litterære virkemidler: synsvinkel i film tilsvarer synsvinkel i prosa, klipperytme tilsvarer tempo og scenisk framstilling, og lys og farge kan fungere som symboler eller kontraster på samme måte som i et dikt.</p>
+    </details>
+  </aside>
+  <aside class="notes">
+    <p>La elevene lage én egen setning med samme oppbygning om et bilde de har sett i dag.</p>
+  </aside>
+</section>
+
+<section class="slide" id="pause-5-exit" data-type="pause" data-part="oppsummering" data-level="kjerne" data-timer="180">
+  <header class="slide-head">
+    <p class="kicker">Pause 5 · Utgangsbillett</p>
+    <h2>Til en som var borte</h2>
+  </header>
+  <div class="slide-body">
+    <p class="task">En medelev var syk i dag. Skriv en melding på høyst 50 ord som forklarer det viktigste fra timen. Bruk minst to fagbegreper.</p>
+    <p class="task-2">Under meldingen: skriv ett spørsmål du fortsatt har.</p>
+    <div class="timer" data-timer-ui></div>
+  </div>
+  <aside class="ref">
+    <p>Tenk deg at en medelev var syk i dag. Skriv en melding på høyst 50 ord der du forklarer det viktigste fra timen, og bruk minst to fagbegreper. Skriv under meldingen ett spørsmål du fortsatt har.</p>
+    <p>Når du må velge ut det viktigste og forklare det for en annen, ser du fort hva du har forstått. Læreren får samtidig vite hva som bør tas opp igjen.</p>
+  </aside>
+  <aside class="notes">
+    <p>Utgangsbillett på lapp. Les gjennom meldingene før neste time: hvilke begreper bruker elevene, og bruker de dem riktig? Åpne neste time med noen av spørsmålene.</p>
+  </aside>
+</section>
+
+<section class="slide" id="opps-prove" data-type="oppsummering" data-part="oppsummering" data-level="kjerne">
+  <header class="slide-head">
+    <p class="kicker">Videre</p>
+    <h2>Prøve og filmoppgave</h2>
+  </header>
+  <div class="slide-body">
+    <div class="cta-row">
+      <a class="btn btn-primary" href="prove.html">Ta prøven</a>
+      <a class="btn" href="index.html?modus=referanse" data-action="referanse">Åpne oppslagsmodus</a>
+    </div>
+    <p class="task">Film en scene på 30–60 sekunder med minst fem innstillinger.</p>
+  </div>
+  <aside class="ref">
+    <p><strong>Prøven</strong> har tre nivåer: grunnleggende, middels og avansert. Den retter seg selv der det går, og viser fasit og begrunnelse etterpå. Svarene lagres bare i nettleseren din.</p>
+    <p><strong>Praktisk oppdrag: «Fem innstillinger».</strong> I grupper på to–tre filmer dere en scene på 30–60 sekunder med mobilen. Velg en situasjon, for eksempel «en beskjed som endrer alt», «forsinket til avtalen» eller «noe er borte». Scenen skal ha</p>
+    <ul>
+      <li>minst fem innstillinger,</li>
+      <li>minst tre ulike utsnitt og minst to ulike vinkler,</li>
+      <li>én bevisst kamerabevegelse,</li>
+      <li>180-gradersregelen holdt i dialog eller møter,</li>
+      <li>ett bevisst valg med lys.</li>
+    </ul>
+    <p>Lever filmen, et enkelt bildemanus og en egenvurdering på 5–8 setninger der du forklarer valgene dine etter mønsteret valg → virkning. Film bare medelever som har sagt ja, og ikke publiser filmen.</p>
+    <p><a href="laererveiledning.html">For læreren: lærerveiledning med tidsplan, fasit og vurdering</a></p>
+  </aside>
+  <aside class="notes">
+    <p>Vis hvor prøven ligger. Avtal tidspunkt for prøve og praktisk oppgave. Se lærerveiledningen for vurderingskriterier.</p>
+  </aside>
+</section>
+
+<section class="slide" id="ordliste" data-type="tekst" data-part="oppsummering" data-level="referanse">
+  <header class="slide-head">
+    <p class="kicker">Oppslag</p>
+    <h2>Ordliste</h2>
+  </header>
+  <div class="slide-body"></div>
+  <aside class="ref">
+    <div class="table-wrap">
+      <table class="glossary">
+        <thead><tr><th scope="col">Norsk</th><th scope="col">Engelsk</th><th scope="col">Forklaring</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#klipp-180">180-gradersregelen</a></td><td>180-degree rule</td><td>Kameraet holdes på én side av aksen mellom to personer, så de beholder sin side i bildet.</td></tr>
+          <tr><td><a href="#klipp-jump">30-gradersregelen</a></td><td>30-degree rule</td><td>Flytt kameraet minst 30 grader eller bytt utsnitt mellom to innstillinger av samme motiv.</td></tr>
+          <tr><td><a href="#klipp-180">Akse</a></td><td>axis of action</td><td>Den tenkte linja mellom to personer som snakker eller ser på hverandre.</td></tr>
+          <tr><td><a href="#lys-trepunkt">Baklys</a></td><td>back light, rim light</td><td>Lampe bak personen som gir en lys kant og skiller henne fra bakgrunnen.</td></tr>
+          <tr><td><a href="#klipp-blikk">Blikkmatch</a></td><td>eyeline match</td><td>Klipp fra en person som ser til det hun ser; blikkretningen må stemme.</td></tr>
+          <tr><td><a href="#komp-blikkrom">Blikkrom</a></td><td>lead room, look room</td><td>Luft i bildet i den retningen personen ser.</td></tr>
+          <tr><td><a href="#utsnitt-oppsummert">Brennvidde</a></td><td>focal length</td><td>Objektivets «forstørrelse» i millimeter; lav = vidvinkel, høy = tele.</td></tr>
+          <tr><td><a href="#utsnitt-ultranaer">Detaljbilde</a></td><td>detail shot, insert</td><td>Ultranært bilde av en gjenstand.</td></tr>
+          <tr><td><a href="#bev-dollyzoom">Dolly zoom</a></td><td>dolly zoom, Vertigo effect</td><td>Kjøring og zoom i motsatt retning samtidig; motivet står, bakgrunnen vrir seg.</td></tr>
+          <tr><td><a href="#komp-dybdeskarphet">Dybdeskarphet</a></td><td>depth of field</td><td>Hvor mye av bildet som er skarpt i dybden.</td></tr>
+          <tr><td><a href="#utsnitt-ultratotal">Etableringsbilde</a></td><td>establishing shot</td><td>Første bilde i en scene, som viser hvor og når vi er.</td></tr>
+          <tr><td><a href="#lys-farge">Fargetemperatur</a></td><td>colour temperature</td><td>Fargen på lyset, fra varmt (oransje) til kaldt (blått), målt i kelvin.</td></tr>
+          <tr><td><a href="#komp-dybdeskarphet">Fokusskift</a></td><td>rack focus</td><td>Fokus flyttes fra ett plan til et annet under opptak.</td></tr>
+          <tr><td><a href="#komp-dybde">Forgrunn, mellomgrunn, bakgrunn</a></td><td>foreground, middle ground, background</td><td>De tre lagene i dybden av et bilde.</td></tr>
+          <tr><td><a href="#vinkel-frosk">Froskeperspektiv</a></td><td>low angle</td><td>Kameraet ser opp på motivet.</td></tr>
+          <tr><td><a href="#vinkel-fugl">Fugleperspektiv</a></td><td>high angle</td><td>Kameraet ser ned på motivet.</td></tr>
+          <tr><td><a href="#lys-trepunkt">Fyllys</a></td><td>fill light</td><td>Svakere lampe som letter skyggene fra hovedlyset.</td></tr>
+          <tr><td><a href="#bev-folge">Følgekjøring</a></td><td>tracking shot</td><td>Kameraet beveger seg sammen med personen.</td></tr>
+          <tr><td><a href="#utsnitt-halvnaer">Halvnær</a></td><td>medium shot</td><td>Personen fra livet og opp.</td></tr>
+          <tr><td><a href="#utsnitt-halvtotal">Halvtotal</a></td><td>medium long shot, American shot</td><td>Personen fra knærne og opp.</td></tr>
+          <tr><td><a href="#lys-hardt-mykt">Hardt og mykt lys</a></td><td>hard and soft light</td><td>Liten lyskilde gir skarpe skygger; stor lyskilde gir myke overganger.</td></tr>
+          <tr><td><a href="#lys-high-low">High-key</a></td><td>high-key lighting</td><td>Lyst bilde med svake skygger.</td></tr>
+          <tr><td><a href="#komp-blikkrom">Hoderom</a></td><td>headroom</td><td>Luft over hodet i bildet.</td></tr>
+          <tr><td><a href="#lys-trepunkt">Hovedlys</a></td><td>key light</td><td>Den sterkeste lampa, som former ansiktet.</td></tr>
+          <tr><td><a href="#bev-haandholdt">Håndholdt kamera</a></td><td>handheld camera</td><td>Kameraet holdes i hånden og beveger seg litt hele tiden.</td></tr>
+          <tr><td><a href="#klipp-innklipp">Innklipp</a></td><td>insert</td><td>Nærbilde av en detalj som hører til i scenen.</td></tr>
+          <tr><td><a href="#klipp-intro">Innstilling</a></td><td>shot</td><td>Alt kameraet tar opp fra det starter til det stopper.</td></tr>
+          <tr><td><a href="#klipp-lyd">J-klipp</a></td><td>J-cut</td><td>Lyden fra neste bilde kommer før bildet.</td></tr>
+          <tr><td><a href="#klipp-jump">Jump cut</a></td><td>jump cut</td><td>Klipp mellom to nesten like bilder; personen ser ut til å hoppe.</td></tr>
+          <tr><td><a href="#bev-kjoring">Kjøring</a></td><td>dolly, tracking in/out</td><td>Hele kameraet flytter seg inn mot eller ut fra motivet.</td></tr>
+          <tr><td><a href="#klipp-intro">Klipp</a></td><td>cut</td><td>Overgangen fra én innstilling til den neste.</td></tr>
+          <tr><td><a href="#klipp-kontinuitet">Kontinuitetsklipping</a></td><td>continuity editing</td><td>Klipping som skal være usynlig, blant annet ved å klippe i bevegelsen.</td></tr>
+          <tr><td><a href="#bev-kran">Kran</a></td><td>crane, jib</td><td>Arm som løfter og senker kameraet.</td></tr>
+          <tr><td><a href="#klipp-kuleshov">Kulesjov-effekten</a></td><td>Kuleshov effect</td><td>Vi tolker et bilde ut fra bildet det klippes sammen med.</td></tr>
+          <tr><td><a href="#klipp-lyd">L-klipp</a></td><td>L-cut</td><td>Lyden fra forrige bilde fortsetter inn i neste.</td></tr>
+          <tr><td><a href="#komp-linjer">Ledende linjer</a></td><td>leading lines</td><td>Linjer i bildet som leder blikket mot motivet.</td></tr>
+          <tr><td><a href="#lys-high-low">Low-key</a></td><td>low-key lighting</td><td>Mørkt bilde med dype, harde skygger.</td></tr>
+          <tr><td><a href="#klipp-match">Matchklipp</a></td><td>match cut</td><td>Klipp mellom to bilder som ligner i form, bevegelse eller plassering.</td></tr>
+          <tr><td><a href="#klipp-montasje">Montasje</a></td><td>montage</td><td>Serie korte innstillinger som viser at tid går.</td></tr>
+          <tr><td><a href="#lys-motlys">Motlys</a></td><td>backlighting, silhouette</td><td>Lyset kommer bakfra, og personen blir en silhuett.</td></tr>
+          <tr><td><a href="#klipp-overganger">Ned- og opptoning</a></td><td>fade out / fade in</td><td>Bildet går til svart og kommer tilbake.</td></tr>
+          <tr><td><a href="#komp-blikkrom">Negativt rom</a></td><td>negative space</td><td>Tomme flater rundt motivet.</td></tr>
+          <tr><td><a href="#vinkel-normal">Normalperspektiv</a></td><td>eye level</td><td>Kameraet i øyehøyde med personen.</td></tr>
+          <tr><td><a href="#utsnitt-naer">Nærbilde</a></td><td>close-up</td><td>Hode og skuldre.</td></tr>
+          <tr><td><a href="#vinkel-ots">Over skulderen</a></td><td>over the shoulder (OTS)</td><td>Bilde forbi skulderen til én person, på en annen.</td></tr>
+          <tr><td><a href="#klipp-overganger">Overtoning</a></td><td>dissolve</td><td>Ett bilde glir over i det neste.</td></tr>
+          <tr><td><a href="#bev-panorering">Panorering</a></td><td>pan</td><td>Kameraet svinger sidelengs fra samme sted.</td></tr>
+          <tr><td><a href="#klipp-parallell">Parallellklipping</a></td><td>cross-cutting, parallel editing</td><td>Klipping fram og tilbake mellom to handlinger som skjer samtidig.</td></tr>
+          <tr><td><a href="#komp-ramme">Ramme i rammen</a></td><td>frame within a frame</td><td>Motivet sees gjennom en dør, et vindu eller lignende.</td></tr>
+          <tr><td><a href="#vinkel-overhead">Rett ovenfra</a></td><td>overhead shot, top shot</td><td>Kameraet ser loddrett ned.</td></tr>
+          <tr><td><a href="#klipp-rytme">Rytme og tempo</a></td><td>pacing</td><td>Hvor lenge innstillingene varer, og hvor ofte det klippes.</td></tr>
+          <tr><td><a href="#klipp-intro">Scene</a></td><td>scene</td><td>Flere innstillinger på samme sted og i samme tid.</td></tr>
+          <tr><td><a href="#vinkel-skraa">Skråstilt kamera</a></td><td>Dutch angle</td><td>Kameraet vippes sidelengs, så horisonten heller.</td></tr>
+          <tr><td><a href="#klipp-skudd-motskudd">Skudd–motskudd</a></td><td>shot/reverse shot</td><td>Annenhver innstilling av to personer i samtale.</td></tr>
+          <tr><td><a href="#vinkel-pov">Subjektivt kamera</a></td><td>point of view (POV)</td><td>Kameraet viser det en person ser.</td></tr>
+          <tr><td><a href="#bev-panorering">Sveip</a></td><td>whip pan</td><td>Svært rask panorering.</td></tr>
+          <tr><td><a href="#komp-symmetri">Symmetri</a></td><td>symmetry</td><td>Bildet er likt på begge sider av midtlinja.</td></tr>
+          <tr><td><a href="#bev-panorering">Tilt</a></td><td>tilt</td><td>Kameraet vipper opp eller ned fra samme sted.</td></tr>
+          <tr><td><a href="#klipp-skudd-motskudd">To-skudd</a></td><td>two-shot</td><td>To personer i samme bilde.</td></tr>
+          <tr><td><a href="#utsnitt-total">Total</a></td><td>long shot</td><td>Hele personen og omgivelsene.</td></tr>
+          <tr><td><a href="#komp-tredjedel">Tredjedelsregelen</a></td><td>rule of thirds</td><td>Det viktige plasseres på linjene som deler bildet i tre.</td></tr>
+          <tr><td><a href="#lys-trepunkt">Trepunktslys</a></td><td>three-point lighting</td><td>Hovedlys, fyllys og baklys.</td></tr>
+          <tr><td><a href="#utsnitt-ultranaer">Ultranær</a></td><td>extreme close-up</td><td>Én detalj fyller bildet.</td></tr>
+          <tr><td><a href="#utsnitt-ultratotal">Ultratotal</a></td><td>extreme long shot</td><td>Landskap eller by; mennesket er lite.</td></tr>
+          <tr><td><a href="#lys-underlys">Underlys</a></td><td>underlighting</td><td>Lys nedenfra, som virker unaturlig og skummelt.</td></tr>
+          <tr><td><a href="#klipp-innklipp">Utklipp</a></td><td>cutaway</td><td>Bilde av noe utenfor hovedhandlingen.</td></tr>
+          <tr><td><a href="#klipp-overganger">Wipe</a></td><td>wipe</td><td>Ett bilde skyver det andre ut av rammen.</td></tr>
+          <tr><td><a href="#bev-zoom-vs-kjoring">Zoom</a></td><td>zoom</td><td>Brennvidden endres mens kameraet står stille.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </aside>
+  <aside class="notes">
+    <p>Ordlisten vises bare i oppslagsmodus.</p>
+  </aside>
+</section>
+
+<section class="slide" id="kilder" data-type="tekst" data-part="oppsummering" data-level="referanse">
+  <header class="slide-head">
+    <p class="kicker">Oppslag</p>
+    <h2>Filmer og kilder</h2>
+  </header>
+  <div class="slide-body"></div>
+  <aside class="ref">
+    <p><strong>Tidspunktene er omtrentlige.</strong> Læreren bør kontrollere dem før visning. Utdrag må vises fra lovlig kilde innenfor skolens avtaler. Presentasjonen inneholder ingen bilder eller klipp fra filmene; alle bilder er egne 3D-gjengivelser av prinsippet.</p>
+    <div class="table-wrap">
+      <table class="films">
+        <thead><tr><th scope="col">Film</th><th scope="col">År</th><th scope="col">Regi</th><th scope="col">Brukt ved</th></tr></thead>
+        <tbody>
+          <tr><td><em>1917</em></td><td>2019</td><td>Sam Mendes</td><td><a href="#bev-folge">Følgekjøring</a>, <a href="#klipp-intro">Et klipp er et valg</a>, <a href="#klipp-rytme">Rytme</a></td></tr>
+          <tr><td><em>2001: En romodyssé</em></td><td>1968</td><td>Stanley Kubrick</td><td><a href="#klipp-match">Matchklipp</a></td></tr>
+          <tr><td><em>Barbie</em></td><td>2023</td><td>Greta Gerwig</td><td><a href="#lys-high-low">High-key</a></td></tr>
+          <tr><td><em>Barry Lyndon</em></td><td>1975</td><td>Stanley Kubrick</td><td><a href="#bev-zoom-vs-kjoring">Zoom</a></td></tr>
+          <tr><td><em>Bølgen</em></td><td>2015</td><td>Roar Uthaug</td><td><a href="#utsnitt-ultratotal">Ultratotal</a>, <a href="#klipp-parallell">Parallellklipping</a></td></tr>
+          <tr><td><em>Casablanca</em></td><td>1942</td><td>Michael Curtiz</td><td><a href="#lys-trepunkt">Trepunktslys</a></td></tr>
+          <tr><td><em>Citizen Kane</em></td><td>1941</td><td>Orson Welles</td><td><a href="#vinkel-frosk">Froskeperspektiv</a>, <a href="#komp-dybde">Dybde</a>, <a href="#komp-dybdeskarphet">Dypfokus</a></td></tr>
+          <tr><td><em>Den gode, den onde og den grusomme</em></td><td>1966</td><td>Sergio Leone</td><td><a href="#utsnitt-halvtotal">Halvtotal</a>, <a href="#utsnitt-ultranaer">Ultranær</a></td></tr>
+          <tr><td><em>Den tredje mann</em></td><td>1949</td><td>Carol Reed</td><td><a href="#vinkel-skraa">Skråstilt kamera</a>, <a href="#komp-linjer">Ledende linjer</a></td></tr>
+          <tr><td><em>E.T.</em></td><td>1982</td><td>Steven Spielberg</td><td><a href="#vinkel-normal">Normalperspektiv</a>, <a href="#lys-motlys">Motlys</a></td></tr>
+          <tr><td><em>Festen</em></td><td>1998</td><td>Thomas Vinterberg</td><td><a href="#bev-haandholdt">Håndholdt</a></td></tr>
+          <tr><td><em>Forfølgeren</em> (The Searchers)</td><td>1956</td><td>John Ford</td><td><a href="#komp-ramme">Ramme i rammen</a></td></tr>
+          <tr><td><em>Frihetens regn</em> (The Shawshank Redemption)</td><td>1994</td><td>Frank Darabont</td><td><a href="#vinkel-fugl">Fugleperspektiv</a></td></tr>
+          <tr><td><em>Gudfaren</em></td><td>1972</td><td>Francis Ford Coppola</td><td><a href="#lys-high-low">Low-key</a>, <a href="#klipp-parallell">Parallellklipping</a></td></tr>
+          <tr><td><em>Haisommer</em> (Jaws)</td><td>1975</td><td>Steven Spielberg</td><td><a href="#vinkel-pov">Subjektivt kamera</a>, <a href="#bev-dollyzoom">Dolly zoom</a></td></tr>
+          <tr><td><em>Heat</em></td><td>1995</td><td>Michael Mann</td><td><a href="#vinkel-ots">Over skulderen</a>, <a href="#klipp-180">180-gradersregelen</a>, <a href="#klipp-skudd-motskudd">Skudd–motskudd</a></td></tr>
+          <tr><td><em>Ida</em></td><td>2013</td><td>Paweł Pawlikowski</td><td><a href="#komp-blikkrom">Negativt rom</a></td></tr>
+          <tr><td><em>Jeanne d'Arcs lidelse og død</em></td><td>1928</td><td>Carl Th. Dreyer</td><td><a href="#utsnitt-naer">Nærbilde</a></td></tr>
+          <tr><td><em>Jurassic Park</em></td><td>1993</td><td>Steven Spielberg</td><td><a href="#bev-panorering">Tilt</a>, <a href="#bev-kjoring">Kjøring</a>, <a href="#bev-zoom-vs-kjoring">Zoom og kjøring</a></td></tr>
+          <tr><td><em>Kongens tale</em> (The King's Speech)</td><td>2010</td><td>Tom Hooper</td><td><a href="#komp-blikkrom">Blikkrom</a></td></tr>
+          <tr><td><em>Kon-Tiki</em></td><td>2012</td><td>Joachim Rønning og Espen Sandberg</td><td><a href="#bev-kran">Kran og drone</a></td></tr>
+          <tr><td><em>La den rette komme inn</em></td><td>2008</td><td>Tomas Alfredson</td><td><a href="#lys-farge">Fargetemperatur</a></td></tr>
+          <tr><td><em>Lawrence of Arabia</em></td><td>1962</td><td>David Lean</td><td><a href="#utsnitt-ultratotal">Ultratotal</a>, <a href="#klipp-match">Matchklipp</a></td></tr>
+          <tr><td><em>Mad Max: Fury Road</em></td><td>2015</td><td>George Miller</td><td><a href="#klipp-intro">Et klipp er et valg</a>, <a href="#klipp-rytme">Rytme</a></td></tr>
+          <tr><td><em>Nattsvermeren</em> (The Silence of the Lambs)</td><td>1991</td><td>Jonathan Demme</td><td><a href="#klipp-parallell">Parallellklipping</a> (fordypning)</td></tr>
+          <tr><td><em>Ondskapens hotell</em> (The Shining)</td><td>1980</td><td>Stanley Kubrick</td><td><a href="#bev-folge">Følgekjøring</a>, <a href="#komp-symmetri">Symmetri</a></td></tr>
+          <tr><td><em>Panserkrysseren Potemkin</em></td><td>1925</td><td>Sergej Eisenstein</td><td><a href="#klipp-montasje">Montasje</a> (fordypning)</td></tr>
+          <tr><td><em>Psycho</em></td><td>1960</td><td>Alfred Hitchcock</td><td><a href="#vinkel-overhead">Rett ovenfra</a></td></tr>
+          <tr><td><em>Rocky</em></td><td>1976</td><td>John G. Avildsen</td><td><a href="#klipp-montasje">Montasje</a></td></tr>
+          <tr><td><em>Se opp</em> (Up)</td><td>2009</td><td>Pete Docter</td><td><a href="#klipp-montasje">Montasje</a></td></tr>
+          <tr><td><em>Skam</em> (TV-serie, NRK)</td><td>2015–2017</td><td>Julie Andem</td><td><a href="#utsnitt-naer">Nærbilde</a>, <a href="#komp-dybdeskarphet">Dybdeskarphet</a></td></tr>
+          <tr><td><em>Skyfall</em></td><td>2012</td><td>Sam Mendes</td><td><a href="#vinkel-normal">Normalperspektiv</a>, <a href="#lys-motlys">Motlys</a></td></tr>
+          <tr><td><em>Star Wars</em></td><td>1977</td><td>George Lucas</td><td><a href="#klipp-overganger">Overganger</a></td></tr>
+          <tr><td><em>Tatt av vinden</em></td><td>1939</td><td>Victor Fleming</td><td><a href="#bev-kran">Kran og drone</a></td></tr>
+          <tr><td><em>The Blair Witch Project</em></td><td>1999</td><td>Daniel Myrick og Eduardo Sánchez</td><td><a href="#lys-underlys">Underlys</a></td></tr>
+          <tr><td><em>The Grand Budapest Hotel</em></td><td>2014</td><td>Wes Anderson</td><td><a href="#bev-panorering">Panorering</a>, <a href="#komp-symmetri">Symmetri</a></td></tr>
+          <tr><td><em>The Matrix</em></td><td>1999</td><td>Lana og Lilly Wachowski</td><td><a href="#lys-farge">Fargetemperatur</a></td></tr>
+          <tr><td><em>Til siste åndedrag</em> (À bout de souffle)</td><td>1960</td><td>Jean-Luc Godard</td><td><a href="#klipp-jump">Jump cut</a></td></tr>
+          <tr><td><em>Trolljegeren</em></td><td>2010</td><td>André Øvredal</td><td><a href="#utsnitt-total">Total</a>, <a href="#vinkel-pov">Subjektivt kamera</a>, <a href="#bev-haandholdt">Håndholdt</a></td></tr>
+          <tr><td><em>Utøya 22. juli</em></td><td>2018</td><td>Erik Poppe</td><td><a href="#bev-haandholdt">Håndholdt</a> (fordypning; sterkt innhold)</td></tr>
+          <tr><td><em>Vertigo</em></td><td>1958</td><td>Alfred Hitchcock</td><td><a href="#bev-dollyzoom">Dolly zoom</a></td></tr>
+          <tr><td><em>Vindu mot bakgården</em> (Rear Window)</td><td>1954</td><td>Alfred Hitchcock</td><td><a href="#klipp-blikk">Blikkmatch</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Lisens.</strong> 3D-visningen bruker three.js (r170), © three.js-forfatterne, MIT-lisens. Lisensteksten ligger i <code>vendor/three-LICENSE.txt</code>.</p>
+  </aside>
+  <aside class="notes">
+    <p>Kildelisten vises bare i oppslagsmodus.</p>
+  </aside>
+</section>
+
+</main>
+
+<!-- ===================== KROM (styres av deck.js) ===================== -->
+
+<nav class="chrome" id="chrome" aria-label="Navigasjon i presentasjonen">
+  <div class="progress" id="progress" role="group" aria-label="Deler"></div>
+  <span class="counter mono" id="counter" aria-live="off">1 / 1</span>
+  <div class="nav-buttons">
+    <button type="button" class="nav-btn" id="btn-prev" aria-label="Forrige">&#8592;</button>
+    <button type="button" class="nav-btn" id="btn-next" aria-label="Neste">&#8594;</button>
+  </div>
+</nav>
+
+<div class="ref-bar" id="ref-bar">
+  <button type="button" class="btn btn-small" id="btn-toc" aria-expanded="false" aria-controls="toc">Innhold</button>
+  <label class="sr-only" for="ref-search">Søk etter begrep</label>
+  <input type="search" id="ref-search" placeholder="Søk etter begrep …" autocomplete="off">
+  <span class="ref-count mono" id="ref-count" aria-live="polite"></span>
+  <span class="ref-bar-spacer"></span>
+  <button type="button" class="btn btn-small" id="btn-to-deck">Til presentasjonen</button>
+  <a class="btn btn-small btn-primary" href="prove.html">Ta prøven</a>
+</div>
+<nav class="toc" id="toc" aria-label="Innholdsfortegnelse" hidden></nav>
+
+<aside class="notes-drawer" id="notes-drawer" aria-label="Talenotater" hidden>
+  <div class="notes-head"><span class="kicker">Talenotat</span> <span id="notes-title"></span></div>
+  <div class="notes-content" id="notes-content"></div>
+</aside>
+
+<div class="overlay" id="overview" role="dialog" aria-modal="true" aria-label="Oversikt over lysbildene" hidden>
+  <div class="overlay-inner">
+    <div class="overlay-head"><h2>Oversikt</h2><button type="button" class="btn btn-small" data-close>Lukk (Esc)</button></div>
+    <div id="overview-grid"></div>
+  </div>
+</div>
+
+<div class="overlay" id="help" role="dialog" aria-modal="true" aria-label="Hjelp" hidden>
+  <div class="overlay-inner narrow">
+    <div class="overlay-head"><h2>Taster</h2><button type="button" class="btn btn-small" data-close>Lukk (Esc)</button></div>
+    <table class="keys">
+      <tbody>
+        <tr><th scope="row"><kbd>→</kbd> <kbd>Mellomrom</kbd></th><td>Neste trinn eller lysbilde</td></tr>
+        <tr><th scope="row"><kbd>←</kbd></th><td>Forrige</td></tr>
+        <tr><th scope="row"><kbd>Home</kbd> / <kbd>End</kbd></th><td>Første / siste lysbilde</td></tr>
+        <tr><th scope="row"><kbd>O</kbd></th><td>Oversikt over alle lysbilder</td></tr>
+        <tr><th scope="row"><kbd>R</kbd></th><td>Oppslagsmodus av/på</td></tr>
+        <tr><th scope="row"><kbd>N</kbd> / <kbd>Shift</kbd>+<kbd>N</kbd></th><td>Talenotater / eget notatvindu</td></tr>
+        <tr><th scope="row"><kbd>D</kbd></th><td>Fordypningslysbilder av/på</td></tr>
+        <tr><th scope="row"><kbd>T</kbd> / <kbd>Shift</kbd>+<kbd>T</kbd></th><td>Start/pause tidtaker / nullstill</td></tr>
+        <tr><th scope="row"><kbd>V</kbd></th><td>Bytt 3D-visning: delt, kamera, oversikt</td></tr>
+        <tr><th scope="row"><kbd>G</kbd></th><td>Hjelpelinjer i bildet av/på</td></tr>
+        <tr><th scope="row"><kbd>M</kbd></th><td>Spill kamerabevegelsen på nytt</td></tr>
+        <tr><th scope="row"><kbd>P</kbd> · <kbd>Enter</kbd> · <kbd>1</kbd>–<kbd>9</kbd> · <kbd>L</kbd></th><td>Klippedemo: spill/pause · fra start · variant · sløyfe</td></tr>
+        <tr><th scope="row"><kbd>B</kbd></th><td>Svart skjerm</td></tr>
+        <tr><th scope="row"><kbd>F</kbd></th><td>Fullskjerm</td></tr>
+        <tr><th scope="row"><kbd>?</kbd> / <kbd>H</kbd></th><td>Denne hjelpen</td></tr>
+        <tr><th scope="row"><kbd>Esc</kbd></th><td>Lukk</td></tr>
+      </tbody>
+    </table>
+    <div class="help-settings">
+      <label><input type="checkbox" id="opt-sound" checked> Lydsignal når tidtakeren er ferdig</label>
+      <p class="help-level">Løp: <span id="help-level"></span></p>
+    </div>
+  </div>
+</div>
+
+<div class="speaker" id="speaker" hidden>
+  <header class="speaker-head">
+    <span class="mono" id="sp-clock">--:--</span>
+    <span class="mono" id="sp-pos">–</span>
+    <span class="mono" id="sp-timer"></span>
+  </header>
+  <h1 id="sp-title">Venter på presentasjonen …</h1>
+  <p class="sp-step mono" id="sp-step"></p>
+  <div class="sp-notes" id="sp-notes"></div>
+  <p class="sp-next">Neste: <span id="sp-next">–</span></p>
+  <div class="sp-buttons">
+    <button type="button" class="btn" id="sp-prev">&#8592; Forrige</button>
+    <button type="button" class="btn btn-primary" id="sp-nextbtn">Neste &#8594;</button>
+  </div>
+</div>
+
+<div class="blackout" id="blackout" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="announce" aria-live="polite"></div>
+
+</body>
+</html>
