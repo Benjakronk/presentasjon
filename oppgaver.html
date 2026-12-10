@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Fotooppgaver: utsnitt, vinkler og komposisjon</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Praktiske fotooppgaver der elevene øver på utsnitt, perspektiv, vinkler og komposisjon med mobilkamera.">
+<link rel="stylesheet" href="css/prove.css">
+<style>
+  /* Bygger på tokenene i css/prove.css. */
+  .task-list { display: grid; gap: 1.25rem; }
+  .q h3 { font-size: 1.35rem; }
+  .q-num { font-family: var(--font-mono); color: var(--accent); font-size: 0.95rem; }
+  .chip.fordypning { border-color: var(--accent-2); color: var(--accent-2); }
+  .q ol, .q ul, .info ul, .info ol { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.35rem; }
+  .q h4 { font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.35rem; }
+  .shots.three { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .shot figcaption { font-size: var(--fs-small); color: var(--muted); }
+  .shoot-list { list-style: none; padding: 0 !important; display: grid; gap: 0.4rem; }
+  .shoot-list label {
+    display: flex; gap: 0.7rem; align-items: flex-start;
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface-2); padding: 0.55rem 0.8rem; cursor: pointer;
+  }
+  .shoot-list input { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; accent-color: var(--accent); flex: none; }
+  .shoot-list label:has(input:checked) { border-color: var(--ok); background: var(--ok-bg); }
+  .shoot-list b { font-family: var(--font-display); font-weight: 600; }
+  .think { border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 0.9rem; }
+  .think p + p { margin-top: 0.3rem; }
+  .q .ref-link { font-size: var(--fs-small); }
+  .info { display: grid; gap: 1rem; }
+  .info-grid { display: grid; gap: 1rem; }
+  @media (min-width: 720px) { .info-grid { grid-template-columns: 1fr 1fr; } }
+  .callout-warn { border-left: 3px solid var(--accent); }
+  .missions { display: grid; gap: 0.5rem; }
+  @media (min-width: 620px) { .missions { grid-template-columns: 1fr 1fr; } }
+  .mission { border: 1px dashed var(--line); border-radius: var(--radius); padding: 0.6rem 0.8rem; }
+  .mission b { font-family: var(--font-display); color: var(--accent); }
+  .status-text b { font-family: var(--font-mono); }
+  .logg td { height: 3rem; }
+  .logg td:first-child { width: 2.5rem; font-family: var(--font-mono); }
+  @media print {
+    .shoot-list label { background: #fff; }
+    .shoot-list input { accent-color: #000; }
+    .q { break-inside: auto; page-break-inside: auto; }
+    .shot, .think, .shoot-list li { break-inside: avoid; }
+    .print-break { break-before: page; page-break-before: always; }
+    .logg td { height: 2.2cm; }
+  }
+</style>
+<script defer src="vendor/three.global.js"></script>
+<script defer src="js/look.js"></script>
+<script defer src="js/figures.js"></script>
+<script defer src="js/world.js"></script>
+<script defer src="js/shots.js"></script>
+<script defer src="js/stage3d.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#innhold">Hopp til oppgavene</a>
+<div class="topbar no-print">
+  <div class="wrap">
+    <span class="brand"><span class="rec" aria-hidden="true"></span>Filmens virkemidler</span>
+    <nav aria-label="Lenker">
+      <a href="index.html">← Til presentasjonen</a>
+      <a href="index.html?modus=referanse">Oppslagsmodus</a>
+      <a href="prove.html">Prøven</a>
+      <a href="laererveiledning.html">For læreren</a>
+    </nav>
+  </div>
+</div>
+
+<div class="statusbar no-print">
+  <div class="wrap">
+    <span class="status-text" id="status">Du har tatt <b id="done">0</b> av <b id="total">0</b> bilder</span>
+    <div class="progress" style="flex:1 1 10rem" aria-hidden="true"><span id="bar" style="width:0%"></span></div>
+    <button type="button" class="btn btn-small btn-ghost" id="reset">Nullstill avkrysningen</button>
+  </div>
+</div>
+
+<main id="innhold">
+  <div class="wrap">
+    <header class="hero">
+      <p class="kicker">Fotooppgaver · Filmens virkemidler</p>
+      <h1>Se gjennom kameraet</h1>
+      <p class="lead">Her øver du på utsnitt, perspektiv, vinkler og komposisjon med mobilkameraet. Hvert bilde er et valg. Du skal både ta bildene og forklare hva valgene gjør med bildet.</p>
+      <p class="hint" id="img-status">Eksempelbildene lages fra 3D-scenen i presentasjonen …</p>
+    </header>
+
+    <section class="info" aria-labelledby="h-for">
+      <h2 id="h-for">Før du begynner</h2>
+      <div class="info-grid">
+        <div class="note-box">
+          <strong>Slik jobber dere</strong>
+          <ul>
+            <li>Jobb to og to. Dere bytter på å være fotograf og modell.</li>
+            <li>Kryss av for hvert bilde dere har tatt. Avkrysningen lagres bare i nettleseren din.</li>
+            <li>Oppgaver merket <span class="chip">Kjerne</span> skal alle gjøre. Oppgaver merket <span class="chip fordypning">Fordypning</span> er ekstra.</li>
+            <li>Legg bildene i en egen mappe eller et eget album, slik at de er lette å finne til fotologgen.</li>
+          </ul>
+        </div>
+        <div class="note-box">
+          <strong>Tips til mobilkameraet</strong>
+          <ul>
+            <li><b>Slå på rutenettet</b> i kamerainnstillingene. Det hjelper deg med tredjedelsregelen.</li>
+            <li><b>Gå nærmere i stedet for å zoome.</b> Zoom gir dårligere bildekvalitet.</li>
+            <li>Hold mobilen <b>liggende</b>, slik som et filmbilde.</li>
+            <li><b>Trykk på skjermen</b> der du vil ha fokus. Hold fingeren inne for å låse fokus og lys.</li>
+            <li>Slå av blitsen. Bruk dagslys fra et vindu.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note-box callout-warn">
+        <strong>Personvern</strong>
+        <p>Ta bare bilder av medelever som har sagt ja. Ikke ta bilder av andre elever, lærere eller folk som går forbi. Bildene skal ikke legges ut på sosiale medier. De leveres bare i skolens læringsplattform. Slett bildene fra mobilen når oppgaven er levert.</p>
+      </div>
+    </section>
+
+    <!-- ============================ DEL A ============================ -->
+    <section aria-labelledby="h-a">
+      <div class="part-head">
+        <p class="kicker">Del A</p>
+        <h2 id="h-a">Utsnitt</h2>
+        <p>Utsnittet bestemmer hvor mye vi ser. Jo nærmere, jo mer følelse. Jo lenger unna, jo mer sted og situasjon.</p>
+      </div>
+      <div class="task-list">
+
+        <article class="q" id="oppgave-1">
+          <div class="q-head"><span class="q-num">Oppgave 1</span><span class="chip">Kjerne</span></div>
+          <h3>Utsnittstigen</h3>
+          <div class="shots two">
+            <figure class="shot"><div class="frame" data-shot="utsnitt-total" data-desc="Total: hele personen og mye av rommet rundt."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Total</figcaption></figure>
+            <figure class="shot"><div class="frame" data-shot="utsnitt-naer" data-desc="Nærbilde: ansiktet fyller nesten hele bildet."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Nærbilde</figcaption></figure>
+          </div>
+          <p>Ta seks bilder av samme person på samme sted. Personen står stille. Det er du som flytter deg nærmere for hvert bilde.</p>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="1-ultratotal"><span><b>Ultratotal:</b> personen er liten, og stedet dominerer.</span></label></li>
+            <li><label><input type="checkbox" data-id="1-total"><span><b>Total:</b> hele personen fra topp til tå, med litt omgivelser.</span></label></li>
+            <li><label><input type="checkbox" data-id="1-halvtotal"><span><b>Halvtotal:</b> fra knærne og opp.</span></label></li>
+            <li><label><input type="checkbox" data-id="1-halvnaer"><span><b>Halvnær:</b> fra midjen og opp.</span></label></li>
+            <li><label><input type="checkbox" data-id="1-naer"><span><b>Nærbilde:</b> ansiktet og skuldrene.</span></label></li>
+            <li><label><input type="checkbox" data-id="1-ultranaer"><span><b>Ultranær:</b> en detalj, for eksempel øynene eller munnen.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Tenk etter</h4>
+            <p>Hvilket bilde forteller mest om <em>stedet</em>? Hvilket forteller mest om hva personen <em>føler</em>?</p>
+          </div>
+          <a class="ref-link" href="index.html?modus=referanse#utsnitt-oppsummert">Repeter utsnittene i presentasjonen</a>
+        </article>
+
+        <article class="q" id="oppgave-2">
+          <div class="q-head"><span class="q-num">Oppgave 2</span><span class="chip">Kjerne</span></div>
+          <h3>Samme øyeblikk, to historier</h3>
+          <p>Modellen ser på mobilen sin og får en dårlig beskjed. Spill situasjonen flere ganger, og ta tre bilder av det samme øyeblikket:</p>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="2-total"><span><b>Total:</b> vi ser hvor personen er, og hva som skjer rundt henne eller ham.</span></label></li>
+            <li><label><input type="checkbox" data-id="2-naer"><span><b>Nærbilde:</b> vi ser reaksjonen i ansiktet.</span></label></li>
+            <li><label><input type="checkbox" data-id="2-detalj"><span><b>Ultranær:</b> en detalj som forteller noe, for eksempel en hånd som klemmer mobilen.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Tenk etter</h4>
+            <p>Skriv én setning om hvert bilde: Hva forstår eller føler seeren når hun eller han ser akkurat dette bildet?</p>
+            <p>Hvilken rekkefølge ville du brukt i en film? Hvorfor?</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============================ DEL B ============================ -->
+    <section aria-labelledby="h-b">
+      <div class="part-head">
+        <p class="kicker">Del B</p>
+        <h2 id="h-b">Perspektiv og vinkler</h2>
+        <p>Hvor høyt kameraet står, og hvordan det er vinklet, påvirker hvordan vi oppfatter det vi ser.</p>
+      </div>
+      <div class="task-list">
+
+        <article class="q" id="oppgave-3">
+          <div class="q-head"><span class="q-num">Oppgave 3</span><span class="chip">Kjerne</span></div>
+          <h3>Mektig eller liten?</h3>
+          <div class="shots two">
+            <figure class="shot"><div class="frame" data-shot="vinkel-frosk" data-desc="Froskeperspektiv: kameraet er lavt og ser opp på personen."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Froskeperspektiv</figcaption></figure>
+            <figure class="shot"><div class="frame" data-shot="vinkel-fugl" data-desc="Fugleperspektiv: kameraet er høyt og ser ned på personen."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Fugleperspektiv</figcaption></figure>
+          </div>
+          <p>Ta tre bilder av samme person i samme utsnitt (for eksempel halvtotal). Bare høyden og vinkelen på kameraet skal endre seg.</p>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="3-normal"><span><b>Normalperspektiv:</b> kameraet er i øyehøyde.</span></label></li>
+            <li><label><input type="checkbox" data-id="3-frosk"><span><b>Froskeperspektiv:</b> sitt på huk eller legg mobilen nesten på bakken, og se opp.</span></label></li>
+            <li><label><input type="checkbox" data-id="3-fugl"><span><b>Fugleperspektiv:</b> stå på en stol eller i en trapp, og se ned.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Tenk etter</h4>
+            <p>Hvem virker sterk, og hvem virker svak? Hvordan kunne modellen stått eller sett ut for å forsterke virkningen?</p>
+          </div>
+          <a class="ref-link" href="index.html?modus=referanse#vinkel-normal">Repeter vinklene i presentasjonen</a>
+        </article>
+
+        <article class="q" id="oppgave-4">
+          <div class="q-head"><span class="q-num">Oppgave 4</span><span class="chip">Kjerne</span></div>
+          <h3>Vinkeljakt</h3>
+          <div class="shots two">
+            <figure class="shot"><div class="frame" data-shot="vinkel-ots" data-desc="Over skulderen: vi ser én person bakfra ved skulderen og den andre personen forfra."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Over skulderen</figcaption></figure>
+            <figure class="shot"><div class="frame" data-shot="vinkel-skraa" data-desc="Skråstilt kamera: horisonten heller, og bildet virker ustabilt."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Skråstilt kamera</figcaption></figure>
+          </div>
+          <p>Finn et sted på skolen, og ta disse fire bildene:</p>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="4-ovenfra"><span><b>Rett ovenfra:</b> hold mobilen rett over et bord med hender og ting på, for eksempel en matpakke, bøker eller et spill.</span></label></li>
+            <li><label><input type="checkbox" data-id="4-skraa"><span><b>Skråstilt kamera:</b> vipp mobilen slik at bildet heller. Prøv å få bildet til å virke urolig eller utrygt.</span></label></li>
+            <li><label><input type="checkbox" data-id="4-ots"><span><b>Over skulderen:</b> to personer snakker sammen. Ta bildet over skulderen til den ene, slik at vi ser ansiktet til den andre.</span></label></li>
+            <li><label><input type="checkbox" data-id="4-pov"><span><b>Subjektivt kamera:</b> ta bildet slik personen selv ser det, for eksempel ned på sine egne hender eller ut gjennom et vindu.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Tenk etter</h4>
+            <p>Hvilket av de fire bildene får seeren til å føle seg mest som en del av situasjonen? Hvorfor?</p>
+          </div>
+        </article>
+
+        <article class="q" id="oppgave-5">
+          <div class="q-head"><span class="q-num">Oppgave 5</span><span class="chip fordypning">Fordypning</span></div>
+          <h3>Gi en ting personlighet</h3>
+          <p>Velg en vanlig ting, for eksempel en sekk, en sko, en kopp eller en stol. Bruk vinkel og utsnitt til å gi den to helt ulike roller.</p>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="5-mektig"><span><b>Mektig eller truende:</b> lavt kamera, tett på.</span></label></li>
+            <li><label><input type="checkbox" data-id="5-ensom"><span><b>Liten eller ensom:</b> høyt kamera, langt unna, mye tomt rom rundt.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Tenk etter</h4>
+            <p>Vis bildene til noen som ikke har lest oppgaven. Hvilke ord bruker de om tingen?</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============================ DEL C ============================ -->
+    <section aria-labelledby="h-c">
+      <div class="part-head">
+        <p class="kicker">Del C</p>
+        <h2 id="h-c">Komposisjon</h2>
+        <p>Komposisjon handler om hvor du plasserer ting i bildet. Den styrer hvor seeren ser først, og hvilken stemning bildet får.</p>
+      </div>
+      <div class="task-list">
+
+        <article class="q" id="oppgave-6">
+          <div class="q-head"><span class="q-num">Oppgave 6</span><span class="chip">Kjerne</span></div>
+          <h3>Midten eller tredjedelen?</h3>
+          <div class="shots two">
+            <figure class="shot"><div class="frame" data-shot="komp-sentrert" data-desc="Personen står midt i bildet."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Sentrert</figcaption></figure>
+            <figure class="shot"><div class="frame" data-shot="komp-tredjedel" data-desc="Personen står på en av de loddrette tredjedelslinjene."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>På tredjedelen</figcaption></figure>
+          </div>
+          <p>Slå på rutenettet i kameraet. Ta to bilder av samme person med samme utsnitt:</p>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="6-midt"><span><b>Sentrert:</b> personen står midt i bildet.</span></label></li>
+            <li><label><input type="checkbox" data-id="6-tredjedel"><span><b>Tredjedelsregelen:</b> personen står på en av linjene, og øynene ligger nær den øverste linjen.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Tenk etter</h4>
+            <p>Hvilket bilde virker mest levende? Kan du tenke deg en situasjon der det sentrerte bildet er det beste valget?</p>
+          </div>
+          <a class="ref-link" href="index.html?modus=referanse#komp-tredjedel">Repeter tredjedelsregelen</a>
+        </article>
+
+        <article class="q" id="oppgave-7">
+          <div class="q-head"><span class="q-num">Oppgave 7</span><span class="chip">Kjerne</span></div>
+          <h3>Blikkrom og negativt rom</h3>
+          <div class="shots three">
+            <figure class="shot"><div class="frame" data-shot="komp-blikkrom" data-desc="Personen ser ut av bildet med god plass foran seg."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Med blikkrom</figcaption></figure>
+            <figure class="shot"><div class="frame" data-shot="komp-blikkrom-trangt" data-desc="Personen ser rett mot kanten av bildet uten plass foran seg."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Uten blikkrom</figcaption></figure>
+            <figure class="shot"><div class="frame" data-shot="komp-negativt-rom" data-desc="Personen er liten i den ene kanten av bildet, og resten er tomt."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Negativt rom</figcaption></figure>
+          </div>
+          <p>Modellen ser til siden, ut av bildet. Ta tre bilder:</p>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="7-med"><span><b>Med blikkrom:</b> god plass i bildet på den siden personen ser mot.</span></label></li>
+            <li><label><input type="checkbox" data-id="7-uten"><span><b>Uten blikkrom:</b> personen ser rett mot kanten av bildet.</span></label></li>
+            <li><label><input type="checkbox" data-id="7-negativt"><span><b>Negativt rom:</b> personen er liten i én kant, og resten av bildet er en tom flate, for eksempel en vegg, himmel eller gulv.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Tenk etter</h4>
+            <p>Hvordan virker personen i bildet uten blikkrom? Hva kan det tomme rommet i det siste bildet fortelle om personen?</p>
+          </div>
+        </article>
+
+        <article class="q" id="oppgave-8">
+          <div class="q-head"><span class="q-num">Oppgave 8</span><span class="chip">Kjerne</span></div>
+          <h3>Linjer og symmetri på skolen</h3>
+          <div class="shots two">
+            <figure class="shot"><div class="frame" data-shot="komp-linjer" data-desc="Linjer i omgivelsene leder blikket inn mot personen."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Ledende linjer</figcaption></figure>
+            <figure class="shot"><div class="frame" data-shot="komp-symmetri" data-desc="Bildet er likt på begge sider av en loddrett midtlinje."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Symmetri</figcaption></figure>
+          </div>
+          <p>Gå på jakt etter linjer og former på skolen, for eksempel i en gang, en trapp, et rekkverk, en hylle eller i fliser.</p>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="8-linjer"><span><b>Ledende linjer:</b> linjene i bildet leder blikket mot en person eller en ting.</span></label></li>
+            <li><label><input type="checkbox" data-id="8-symmetri"><span><b>Symmetri:</b> bildet er nesten likt på venstre og høyre side. Stå midt i, og hold mobilen rett.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Tenk etter</h4>
+            <p>Symmetri kan virke rolig og ordnet, men også stivt og kaldt. Hvordan virker ditt bilde?</p>
+          </div>
+        </article>
+
+        <article class="q" id="oppgave-9">
+          <div class="q-head"><span class="q-num">Oppgave 9</span><span class="chip">Kjerne</span></div>
+          <h3>Dybde i bildet</h3>
+          <div class="shots three">
+            <figure class="shot"><div class="frame" data-shot="komp-dybde" data-desc="Det er noe i forgrunnen, en person i mellomgrunnen og et rom i bakgrunnen."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Forgrunn, mellomgrunn, bakgrunn</figcaption></figure>
+            <figure class="shot"><div class="frame" data-shot="komp-ramme" data-desc="Personen er rammet inn av en åpning, for eksempel en dør."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Ramme i rammen</figcaption></figure>
+            <figure class="shot"><div class="frame" data-shot="komp-dof-grunn" data-desc="Bare én person er skarp. Resten av bildet er uskarpt."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Liten dybdeskarphet</figcaption></figure>
+          </div>
+          <p>Et flatt bilde kan få dybde. Ta disse bildene:</p>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="9-lag"><span><b>Forgrunn, mellomgrunn og bakgrunn:</b> ha noe nær kameraet (for eksempel en skulder, en plante eller en stolrygg), personen i midten og rommet bak.</span></label></li>
+            <li><label><input type="checkbox" data-id="9-skarphet"><span><b>Liten dybdeskarphet:</b> bruk portrettmodus, eller trykk på noe nært kameraet, slik at bare det er skarpt. Ta så samme bilde med fokus på bakgrunnen.</span></label></li>
+            <li><label><input type="checkbox" data-id="9-ramme"><span><b>Ramme i rammen</b> <span class="chip fordypning">Fordypning</span>: ta bildet gjennom en døråpning, et vindu eller mellom to ting, slik at personen blir rammet inn.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Tenk etter</h4>
+            <p>Når du flytter fokus fra én ting til en annen, flytter du også oppmerksomheten til seeren. Hva er viktigst i hvert av de to fokusbildene?</p>
+          </div>
+          <a class="ref-link" href="index.html?modus=referanse#komp-dybde">Repeter dybde og dybdeskarphet</a>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============================ DEL D ============================ -->
+    <section aria-labelledby="h-d">
+      <div class="part-head">
+        <p class="kicker">Del D</p>
+        <h2 id="h-d">Sett det sammen</h2>
+        <p>Nå skal du kombinere utsnitt, vinkel og komposisjon for å skape en bestemt virkning.</p>
+      </div>
+      <div class="task-list">
+
+        <article class="q" id="oppgave-10">
+          <div class="q-head"><span class="q-num">Oppgave 10</span><span class="chip">Kjerne</span></div>
+          <h3>Regissørstolen</h3>
+          <div class="shots two">
+            <figure class="shot"><div class="frame" data-shot="regi-farlig" data-desc="Bo sett nedenfra, tett på og i mørkt lys. Han virker farlig."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Farlig: froskeperspektiv, nært, mørkt</figcaption></figure>
+            <figure class="shot"><div class="frame" data-shot="regi-alene" data-desc="Ada sett ovenfra, langt unna og med mye tomt rom rundt seg. Hun virker ensom."><span class="rec-label" aria-hidden="true">EKSEMPEL</span></div><figcaption>Alene: ultratotal, fugleperspektiv, negativt rom</figcaption></figure>
+          </div>
+          <p>Velg <strong>to</strong> av oppdragene under. Ta ett bilde for hvert oppdrag. Modellen kan gjerne spille med, men det er kameraet som skal gjøre mest av jobben.</p>
+          <div class="missions">
+            <div class="mission"><b>A</b> Få personen til å virke farlig.</div>
+            <div class="mission"><b>B</b> Få personen til å virke helt alene.</div>
+            <div class="mission"><b>C</b> Få personen til å virke trygg og glad.</div>
+            <div class="mission"><b>D</b> Få personen til å virke stresset eller fanget.</div>
+            <div class="mission"><b>E</b> Få personen til å virke viktig, som en sjef.</div>
+            <div class="mission"><b>F</b> Få seeren til å lure på hva personen skjuler.</div>
+          </div>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="10-oppdrag1"><span><b>Oppdrag 1</b> er tatt.</span></label></li>
+            <li><label><input type="checkbox" data-id="10-oppdrag2"><span><b>Oppdrag 2</b> er tatt.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Skriv</h4>
+            <p>For hvert bilde: nevn utsnittet, vinkelen og minst ett komposisjonsvalg, og forklar hvorfor de gir akkurat denne virkningen.</p>
+            <p>Test: Vis bildet til en annen gruppe. Klarer de å gjette oppdraget?</p>
+          </div>
+          <a class="ref-link" href="index.html?modus=referanse#pause-3-regissor">Se regissørstolen i presentasjonen</a>
+        </article>
+
+        <article class="q" id="oppgave-11">
+          <div class="q-head"><span class="q-num">Oppgave 11</span><span class="chip fordypning">Fordypning</span></div>
+          <h3>Fotofortelling i fem bilder</h3>
+          <p>Fortell en kort historie i fem bilder uten tekst. Velg en situasjon: <em>«Noe er borte»</em>, <em>«Forsinket»</em> eller <em>«En beskjed som endrer alt»</em>.</p>
+          <ul>
+            <li>Det første bildet er et <b>etableringsbilde</b> (total eller ultratotal) som viser hvor vi er.</li>
+            <li>Bruk minst <b>tre ulike utsnitt</b> og minst <b>to ulike vinkler</b>.</li>
+            <li>Ta med minst ett bilde der <b>komposisjonen</b> er et tydelig valg, for eksempel negativt rom, ledende linjer eller ramme i rammen.</li>
+            <li>Planlegg bildene med en enkel skisse før dere tar dem.</li>
+          </ul>
+          <ul class="shoot-list">
+            <li><label><input type="checkbox" data-id="11-plan"><span><b>Skissen</b> er ferdig.</span></label></li>
+            <li><label><input type="checkbox" data-id="11-bilder"><span><b>Alle fem bildene</b> er tatt.</span></label></li>
+            <li><label><input type="checkbox" data-id="11-test"><span><b>Testet:</b> en annen gruppe har gjettet historien.</span></label></li>
+          </ul>
+          <div class="think">
+            <h4>Tenk etter</h4>
+            <p>Forsto den andre gruppen historien? Hvilket bilde måtte de se for å forstå den?</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============================ LEVERING ============================ -->
+    <section class="info" aria-labelledby="h-lever">
+      <div class="part-head">
+        <p class="kicker">Innlevering</p>
+        <h2 id="h-lever">Fotologg</h2>
+        <p>Lag en fotologg i et dokument eller en presentasjon. Velg ut minst <b>åtte</b> bilder: minst to fra hver del (A, B, C og D).</p>
+      </div>
+      <div class="note-box">
+        <strong>Til hvert bilde skriver du</strong>
+        <ol>
+          <li><b>Virkemiddel:</b> fagbegrepene for utsnitt, vinkel eller komposisjon.</li>
+          <li><b>Virkning:</b> én eller to setninger etter mønsteret <em>valg → virkning</em>.</li>
+        </ol>
+        <p class="hint">Eksempel: «Jeg tok bildet i froskeperspektiv og halvtotal. Fordi kameraet ser opp på Sara, virker hun stor og selvsikker, nesten litt skummel.»</p>
+      </div>
+      <div class="note-box">
+        <strong>Sjekk før du leverer</strong>
+        <ul>
+          <li>Har jeg brukt riktige fagbegreper?</li>
+          <li>Har jeg forklart <em>hvorfor</em>, ikke bare <em>hva</em>?</li>
+          <li>Er alle personene på bildene med på at bildene leveres?</li>
+        </ul>
+      </div>
+      <p class="no-print"><button type="button" class="btn" onclick="window.print()">Skriv ut oppgavene og fotologgen</button></p>
+
+      <div class="print-break">
+        <h3>Fotologg – mal til utskrift</h3>
+        <p class="hint" style="margin-block:0.4rem 0.8rem">Navn: ______________________________ Dato: ______________</p>
+        <div class="table-wrap">
+          <table class="logg">
+            <thead><tr><th scope="col">Nr.</th><th scope="col">Oppgave</th><th scope="col">Virkemiddel (fagbegrep)</th><th scope="col">Virkning: hvorfor valgte jeg dette?</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td></td><td></td><td></td></tr>
+              <tr><td>2</td><td></td><td></td><td></td></tr>
+              <tr><td>3</td><td></td><td></td><td></td></tr>
+              <tr><td>4</td><td></td><td></td><td></td></tr>
+              <tr><td>5</td><td></td><td></td><td></td></tr>
+              <tr><td>6</td><td></td><td></td><td></td></tr>
+              <tr><td>7</td><td></td><td></td><td></td></tr>
+              <tr><td>8</td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint" style="margin-top:0.6rem">Utsnitt: ultratotal · total · halvtotal · halvnær · nær · ultranær. Vinkel: normalperspektiv · fugleperspektiv · froskeperspektiv · rett ovenfra · skråstilt · over skulderen · subjektivt kamera. Komposisjon: tredjedelsregelen · blikkrom · negativt rom · symmetri · ledende linjer · forgrunn/mellomgrunn/bakgrunn · ramme i rammen · dybdeskarphet.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Avkrysning, lagres i nettleseren ---------- */
+  var KEY = 'film-fotooppgaver-v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.shoot-list input[type="checkbox"]'));
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* privat modus */ } }
+  function update() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById('done').textContent = done;
+    document.getElementById('total').textContent = boxes.length;
+    document.getElementById('bar').style.width = (boxes.length ? Math.round(done / boxes.length * 100) : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state[b.dataset.id];
+    b.addEventListener('change', function () {
+      if (b.checked) state[b.dataset.id] = 1; else delete state[b.dataset.id];
+      save(); update();
+    });
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    if (!window.confirm('Vil du fjerne alle avkrysningene?')) return;
+    state = {}; save();
+    boxes.forEach(function (b) { b.checked = false; });
+    update();
+  });
+  update();
+
+  /* ---------- Bildebeskrivelser som reserve ---------- */
+  var frames = Array.prototype.slice.call(document.querySelectorAll('.frame[data-shot]'));
+  frames.forEach(function (fr) {
+    var fb = document.createElement('div');
+    fb.className = 'img-fallback';
+    fb.setAttribute('data-fallback', '');
+    var s = document.createElement('strong'); s.textContent = 'Bildebeskrivelse';
+    var t = document.createElement('span'); t.textContent = fr.getAttribute('data-desc');
+    fb.appendChild(s); fb.appendChild(t);
+    fr.appendChild(fb);
+  });
+
+  /* ---------- Eksempelbilder fra 3D-scenen ---------- */
+  var statusEl = document.getElementById('img-status');
+  function done(got) {
+    statusEl.textContent = got ? '' : 'Eksempelbildene vises som tekstbeskrivelser fordi 3D-visningen ikke kunne startes på denne maskinen.';
+    statusEl.hidden = !!got;
+  }
+
+  function makeImages() {
+    var F = window.Film || {};
+    var S = F.stage3d;
+    if (!S || typeof S.initStage !== 'function') return done(0);
+    try { if (typeof S.isSupported === 'function' && !S.isSupported()) return done(0); } catch (e) { return done(0); }
+
+    var host = document.createElement('div');
+    host.className = 'snap-host';
+    host.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(host);
+    var st = null;
+    try { st = S.initStage(host, { mode: 'cut', view: 'camera', ui: 'none', labels: false }); } catch (e) { st = null; }
+    if (!st) { host.remove(); return done(0); }
+
+    var ids = [];
+    frames.forEach(function (fr) { var id = fr.getAttribute('data-shot'); if (ids.indexOf(id) < 0) ids.push(id); });
+    var got = 0, i = 0;
+
+    function next() {
+      if (i >= ids.length) {
+        try { st.dispose(); } catch (e) { /* ignorer */ }
+        host.remove();
+        return done(got);
+      }
+      var id = ids[i++];
+      try {
+        if (!(F.shots && typeof F.shots.has === 'function' && !F.shots.has(id))) {
+          var url = st.snapshot(id, { width: 960, height: 540, labels: false, overlay: false });
+          if (typeof url === 'string' && url.indexOf('data:image') === 0 && url.length > 200) {
+            got++;
+            frames.forEach(function (fr) {
+              if (fr.getAttribute('data-shot') !== id || fr.querySelector('img')) return;
+              var img = document.createElement('img');
+              img.src = url; img.alt = fr.getAttribute('data-desc'); img.width = 960; img.height = 540;
+              fr.appendChild(img);
+              var fb = fr.querySelector('[data-fallback]'); if (fb) fb.hidden = true;
+            });
+          }
+        }
+      } catch (e) { /* bildet hoppes over, beskrivelsen står */ }
+      setTimeout(next, 0);
+    }
+    next();
+  }
+
+  window.addEventListener('load', function () { setTimeout(makeImages, 50); });
+})();
+</script>
+</body>
+</html>
