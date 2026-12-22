@@ -255,9 +255,12 @@ window.Film = window.Film || {};
       actors: { A: KAFE_A, B: { pos: [0.5, 0, 5.0], rotY: 0, pose: 'staa', look: 'kamera', mood: 'sint' } },
       props: { lykt1: { visible: false }, krukke: { visible: false } } }),
     quiz({ id: 'quiz-c',
-      // Ada løfter koppen (figures.js H_ITEMS.kopp): sett skrått forfra på håndryggen (ca. ¾) i kopphøyde, slik at
-      // fingrene gjennom hanken og tommelen oppå synes. Grunn skarphet demper bakgrunnen.
-      camera: { pos: [-6.11, 1.08, 2.73], target: [-6.5, 0.9, 2.2], focal: 100, dof: { focus: 0.68, blur: 0.7 } },
+      // Ada løfter koppen (figures.js H_ITEMS.kopp): sett skrått fra hankesida i kopphøyde, slik at
+      // hankebuen, fingrene rundt den og tommelen oppå synes. Grunn skarphet demper bakgrunnen.
+      camera: { pos: [-5.846, 1.036, 2.567], target: [-6.362, 0.8700, 2.173], focal: 101, dof: { focus: 0.67, blur: 1.5 } },
+      // sola står høyt til venstre: hånda og koppen får lys- og skyggeside, og genseren bak ligger i skygge.
+      // varmt baklys gir glød langs tommelen og håndkanten; fyllyset står lavt så glasuren får en myk stripe
+      light: { ambient: 0.46, sun: { pos: [-3, 9, 10], intensity: 4.0 }, fill: { on: true, pos: [-4.7, 0.55, 3.3], intensity: 0.12, color: '#ffeedd', soft: 1, target: [-6.45, 0.82, 2.1] }, back: { on: true, pos: [-8.1, 2.1, 0.7], intensity: 0.40, color: '#ffd9a8', soft: 0.3, target: 'A' } },
       actors: { A: merge(KAFE_A, { hold: 'kopp', look: 'B' }, ''), B: KAFE_B },
       props: { kopp: { visible: false } } }),
     quiz({ id: 'quiz-d',

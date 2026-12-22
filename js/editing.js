@@ -779,7 +779,7 @@ window.Film = window.Film || {};
       shared.tried = true;
       try {
         if (stageApi && typeof stageApi.initStage === 'function' && (typeof stageApi.isSupported !== 'function' || stageApi.isSupported())) {
-          shared.stage = stageApi.initStage(shared.wrap, { mode: 'cut', view: 'camera', ui: 'none' }) || null;
+          shared.stage = stageApi.initStage(shared.wrap, { mode: 'cut', view: 'camera', ui: 'none', acting: true }) || null;
         }
       } catch (e) { warn('initStage feilet', e); shared.stage = null; }
       if (!shared.stage) warn('ingen 3D-scene – viser tekst per klipp');
@@ -833,7 +833,8 @@ window.Film = window.Film || {};
     ['A', 'B'].forEach(function (k) {
       var on = who === k;
       // stavelsesrytme: amplitude og tonehøyde varierer, så det minner om tale
-      var syl = 0.55 + 0.45 * Math.sin(t * (k === 'A' ? 29 : 23)) * Math.sin(t * 7.3 + (k === 'A' ? 0 : 1.7));
+      var fig = window.FilmFigures, tk = fig && fig.talk ? fig.talk(k, t, {}) : null;   // samme stavelser som munnen
+      var syl = tk ? 1.1 * Math.min(1, tk.open * 1.3 + 0.25 * tk.env) : 0.55 + 0.45 * Math.sin(t * (k === 'A' ? 29 : 23)) * Math.sin(t * 7.3 + (k === 'A' ? 0 : 1.7));
       var target = on ? (k === 'A' ? 0.10 : 0.07) * Math.max(0, syl) : 0;
       try {
         n[k].g.gain.setTargetAtTime(target, now, 0.03);
@@ -1102,11 +1103,11 @@ window.Film = window.Film || {};
     var seg = prevSegs[prevSegs.length - 1];
     if (!seg) return '';
     var at = seg.at + (seg.end - seg.start);
-    var key = seg.shot + '@' + at.toFixed(2);
+    var act = this.actTime(seg, seg.end), key = seg.shot + '@' + at.toFixed(2) + '@' + act.toFixed(2);
     if (this.snapCache[key] != null) return this.snapCache[key];
     var url = '';
     if (shared.stage && typeof shared.stage.snapshot === 'function') {
-      try { url = shared.stage.snapshot(seg.shot, { width: 960, height: 540, labels: false, overlay: false, at: at }) || ''; }
+      try { url = shared.stage.snapshot(seg.shot, { width: 960, height: 540, labels: false, overlay: false, at: at, act: act }) || ''; }
       catch (e) { warn('snapshot feilet', e); url = ''; }
     }
     this.snapCache[key] = url;
@@ -1124,12 +1125,11 @@ window.Film = window.Film || {};
     t = clamp(t, 0, this.duration);
     this.time = t;
     var si = this.segAt(t), seg = this.segs[si];
-    var moving = hasMove(seg.shot);
     if (si !== this.segIndex || force) {
       this.segIndex = si;
       this.cutTo(seg, t);
-    } else if (moving && (!this.playing || this.speed !== 1)) {
-      // sakte avspilling / skrubbing: still bevegelsen til riktig tidspunkt
+    } else if (!this.playing || this.speed !== 1) {
+      // sakte avspilling / skrubbing: still bevegelse og figurer til riktig tidspunkt
       var now = performance.now();
       if (!this.playing || now - this.lastScrub > 33) { this.lastScrub = now; this.cutTo(seg, t); }
     }
@@ -1146,10 +1146,14 @@ window.Film = window.Film || {};
     if (!this.playing || nowp - this.lastPlan > 50) { this.lastPlan = nowp; this.drawPlanDynamic(); }
   };
 
+  /* Spilletid for figurene: filmens egen tid, så pust, vekt og tale går videre over klippene.
+     Kulesjov-bildet av Ada er unntaket: det skal være nøyaktig det samme klippet hver gang. */
+  Editor.prototype.actTime = function (seg, t) { return seg.shot === 'ed-kul-ada' ? t - seg.start : t; };
+
   Editor.prototype.cutTo = function (seg, t) {
     if (!shared.stage) return;
     var at = seg.at + (t - seg.start);
-    stageCall('cut', seg.shot, { at: at });
+    stageCall('cut', seg.shot, { at: at, act: this.actTime(seg, t) });
     stageCall('pauseMove', !(this.playing && this.speed === 1));
   };
 
@@ -1297,7 +1301,7 @@ window.Film = window.Film || {};
     stageCall('pauseMove', this.speed !== 1);
     // sørg for at bevegelsen starter fra riktig sted
     var seg = this.segs[this.segIndex];
-    if (seg && hasMove(seg.shot)) this.cutTo(seg, this.time);
+    if (seg) this.cutTo(seg, this.time);
     this.refreshButtons();
     if (this.ui) this.ui.sr.textContent = '';
     cancelAnimationFrame(this.raf);
@@ -1309,7 +1313,7 @@ window.Film = window.Film || {};
     cancelAnimationFrame(this.raf); this.raf = 0;
     stageCall('pauseMove', true);
     var seg = this.segs[this.segIndex];
-    if (seg && hasMove(seg.shot)) this.cutTo(seg, this.time);   // frys på nøyaktig tidspunkt
+    if (seg) this.cutTo(seg, this.time);   // frys på nøyaktig tidspunkt
     this.voice.silence();
     this.refreshButtons();
   };
@@ -1365,7 +1369,7 @@ window.Film = window.Film || {};
     if (this.playing) {
       stageCall('pauseMove', this.speed !== 1);
       var seg = this.segs[this.segIndex];
-      if (seg && hasMove(seg.shot)) this.cutTo(seg, this.time);
+      if (seg) this.cutTo(seg, this.time);
     }
     this.refreshButtons();
   };

@@ -140,6 +140,7 @@
   var DIRECT_GLSL = `
 vec3 filmHairT = vec3( 0.0, 1.0, 0.0 );
 float filmHairShift = 0.0;
+float filmHaand = 0.0;   // 1 på hendene (settes i COLOR_SKIN)
 void RE_Direct_Physical( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
 	if ( directLight.color.r + directLight.color.g + directLight.color.b < 1e-6 ) return;   // lys med styrke 0 (se lysoppsettene i stage3d)
 	float fNL = dot( geometryNormal, directLight.direction );
@@ -155,7 +156,7 @@ void RE_Direct_Physical( const in IncidentLight directLight, const in vec3 geome
 		float fBk = smoothstep( -0.97, -0.80, dot( directLight.direction, geometryViewDir ) );   // rent motlys: ren silhuett
 		#if defined( FILM_SKIN )
 			// spredning under huden: rødt lys når lenger rundt formen enn grønt og blått
-			vec3 fW = vec3( 0.42, 0.17, 0.10 ) * fBk;
+			vec3 fW = ( vec3( 0.42, 0.17, 0.10 ) + vec3( 0.24, 0.02, - 0.03 ) * filmHaand ) * fBk;
 			vec3 fD = pow( saturate( ( fNL + fW ) / ( 1.0 + fW ) ), 1.0 + fW );
 			reflectedLight.directDiffuse += directLight.color * fD * BRDF_Lambert( material.diffuseColor );
 			reflectedLight.directSpecular += irradiance * fBk * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );
@@ -165,7 +166,7 @@ void RE_Direct_Physical( const in IncidentLight directLight, const in vec3 geome
 			float fWr = saturate( ( fNL + 0.12 ) / 1.12 );
 			reflectedLight.directDiffuse += directLight.color * fWr * BRDF_Lambert( material.diffuseColor );
 			// lo i stoffet lyser opp mot kanten
-			reflectedLight.directDiffuse += directLight.color * saturate( fNL * 0.85 + 0.15 ) * pow( 1.0 - fNV, 3.0 ) * 0.16 * sqrt( material.diffuseColor );
+			reflectedLight.directDiffuse += directLight.color * saturate( fNL * 0.85 + 0.15 ) * pow( 1.0 - fNV, 3.0 ) * 0.16 * sqrt( max( material.diffuseColor, vec3( 0.0 ) ) );   // hjørnefargen kan bli negativ i kanten (MSAA)
 		#elif defined( FILM_HAIR )
 			float fWh = saturate( ( fNL + 0.25 ) / 1.25 );
 			reflectedLight.directDiffuse += directLight.color * fWh * BRDF_Lambert( material.diffuseColor );
@@ -206,12 +207,12 @@ float filmKnit( vec2 q ) {
 	vec2 c = vec2( q.x / 0.0105, q.y / 0.0088 );
 	float fx = fract( c.x ) - 0.5, l = abs( fx ) * 2.0;
 	float fy = fract( c.y + l * 0.62 ) - 0.5;
-	float leg = sqrt( max( 0.0, sin( 3.14159 * clamp( l * 0.92 + 0.04, 0.0, 1.0 ) ) ) );
+	float leg = sin( 3.14159 * clamp( l * 0.94 + 0.03, 0.0, 1.0 ) ); leg *= 1.75 - 0.75 * leg;   // rund garntråd uten skarp kant
 	return leg * ( 0.62 + 0.38 * cos( 6.28318 * fy ) );
 }
 float filmCloth( vec2 q, float k ) {
 	if ( k < 1.5 ) return filmKnit( q );
-	if ( k < 2.5 ) { float r = 0.5 + 0.5 * cos( 6.28318 * q.x / 0.0115 ); return pow( r, 0.7 ) * ( 0.86 + 0.14 * cos( 6.28318 * q.y / 0.0065 ) ); }
+	if ( k < 2.5 ) { float r = 0.5 + 0.5 * cos( 6.28318 * q.x / 0.0115 ); return r * ( 1.5 - 0.5 * r ) * ( 0.94 + 0.06 * cos( 6.28318 * ( q.y / 0.0050 + abs( fract( q.x / 0.0115 + 0.5 ) - 0.5 ) * 1.3 ) ) ); }
 	if ( k < 3.5 ) return 0.5 + 0.35 * sin( 6.28318 * ( q.x + q.y * 0.8 ) / 0.0034 ) + 0.3 * ( filmN( q * vec2( 260.0, 60.0 ) ) - 0.5 );
 	if ( k < 4.5 ) return 0.5 + 0.4 * ( filmN( q * 340.0 ) - 0.5 );
 	if ( k < 5.5 ) return 0.5 + 0.5 * ( filmN( q * 190.0 ) - 0.5 );
@@ -219,7 +220,7 @@ float filmCloth( vec2 q, float k ) {
 	return filmN( q * 420.0 ) * 0.6 + filmN( q * 900.0 ) * 0.4;
 }
 vec2 filmAmp( float k ) { // x = høyde i meter, y = minste mønstermål i meter
-	if ( k < 1.5 ) return vec2( 0.00135, 0.0088 );
+	if ( k < 1.5 ) return vec2( 0.00115, 0.0088 );
 	if ( k < 2.5 ) return vec2( 0.0019, 0.0115 );
 	if ( k < 3.5 ) return vec2( 0.00022, 0.0040 );
 	if ( k < 4.5 ) return vec2( 0.00014, 0.0040 );
@@ -231,7 +232,21 @@ vec3 filmBump( vec3 sp, vec3 N, vec2 dH ) {
 	vec3 sx = dFdx( sp ), sy = dFdy( sp );
 	vec3 R1 = cross( sy, N ), R2 = cross( N, sx );
 	float det = dot( sx, R1 );
-	return normalize( abs( det ) * N - sign( det ) * ( dH.x * R1 + dH.y * R2 ) );
+	vec3 g = abs( det ) * N - sign( det ) * ( dH.x * R1 + dH.y * R2 );
+	return dot( g, g ) > 0.0 ? normalize( g ) : ( dot( N, N ) > 0.0 ? N : vec3( 0.0, 0.0, 1.0 ) );   // flater sett rett fra kanten: aldri NaN
+}
+// hender: x = u langs fingeren (0 knoke, 1 PIP, 2 DIP, 3 tupp), y = sidelengs (−1…1), w = 20 + rygg (−1) / underside (+1)
+float filmNegl = 0.0;
+float filmNailD( vec4 h ) { vec2 q = abs( vec2( ( h.x - 2.60 ) / 0.33, h.y / 0.70 ) ); return pow( pow( q.x, 2.7 ) + pow( q.y, 2.7 ), 1.0 / 2.7 ); }
+float filmNail( vec4 h ) { float d = filmNailD( h ), a = max( fwidth( d ), 0.05 ); return ( 1.0 - smoothstep( 1.0 - a, 1.0 + a, d ) ) * smoothstep( 20.05, 19.80, h.w ); }
+float filmFold( float x, float b ) { x /= b; return exp( - x * x ); }
+float filmHand( vec4 h ) {   // høyde i meter: folder ved leddene, neglevoll
+	float pl = smoothstep( 0.05, 0.6, h.w - 20.0 ), bk = smoothstep( 0.35, 0.85, 20.0 - h.w ), y2 = h.y * h.y;
+	float s = - 0.00042 * pl * ( filmFold( h.x - 2.0, 0.045 ) + filmFold( h.x - 1.0, 0.04 ) + 0.5 * filmFold( h.x - 1.13, 0.03 ) );
+	// oversida: én–to korte, myke buer per ledd som toner ut mot sidene
+	s -= 0.00016 * bk * ( 1.0 - smoothstep( 0.15, 0.75, y2 ) ) * ( filmFold( h.x - 0.96 - 0.14 * y2, 0.034 ) + 0.6 * filmFold( h.x - 1.07 - 0.20 * y2, 0.030 ) + 0.8 * filmFold( h.x - 1.98 - 0.16 * y2, 0.034 ) );
+	float d = filmNailD( h ), n = smoothstep( 20.05, 19.70, h.w );
+	return s + n * ( - 0.00022 * exp( - pow( ( d - 1.02 ) / 0.13, 2.0 ) ) + 0.00010 * ( 1.0 - smoothstep( 0.70, 1.02, d ) ) );
 }
 float filmHv = 1.0;
 float filmFade = 0.0;
@@ -245,7 +260,7 @@ float filmFade = 0.0;
 	if ( fk > 0.5 ) {
 		vec2 am = filmAmp( fk );
 		vec2 fw = fwidth( fq );
-		filmFade = 1.0 - smoothstep( 0.30, 0.75, max( fw.x, fw.y ) / am.y );
+		filmFade = ( 1.0 - smoothstep( 0.30, 0.75, max( fw.x, fw.y ) / am.y ) ) * min( 1.0, fk * 2.0 - 1.0 );
 		#ifdef FILM_HAIRMAT
 			filmFade = 1.0 - smoothstep( 0.6, 1.8, fw.x / am.y );
 		#endif
@@ -262,7 +277,7 @@ float filmFade = 0.0;
 	float fk = vFilm.w;
 	if ( fk > 0.5 && filmFade > 0.0 ) {
 		vec2 fq = vFilm.xy;
-		float a = filmAmp( fk ).x * filmFade;
+		float a = filmAmp( fk ).x * filmFade * smoothstep( 0.0, 0.4, dot( normal, normalize( vViewPosition ) ) );   // roligere der flaten vender seg bort
 		vec2 dH = vec2( filmCloth( fq + dFdx( fq ), fk ), filmCloth( fq + dFdy( fq ), fk ) ) - filmHv;
 		normal = filmBump( - vViewPosition, normal, dH * a );
 	}
@@ -279,7 +294,15 @@ float filmFade = 0.0;
 	#endif
 }`;
   var COLOR_SKIN = `
-if ( vFilm.w > 5.0 ) {
+if ( vFilm.w > 15.0 ) {
+	filmNegl = filmNail( vFilm );
+	float hh0 = filmHand( vFilm );
+	filmHaand = 1.0;
+	diffuseColor.rgb = max( diffuseColor.rgb, vec3( 0.0 ) );
+	diffuseColor.rgb *= 1.0 + vec3( 0.16, 0.34, 0.38 ) * clamp( hh0 * 1500.0, - 0.55, 0.0 );   // varm skygge i foldene
+	diffuseColor.rgb = mix( diffuseColor.rgb, uFilmBlush.rgb * vec3( 1.05, 1.02, 1.04 ) * 0.48 + diffuseColor.rgb * vec3( 0.62, 0.74, 0.80 ) + vec3( 0.08, 0.07, 0.07 ), filmNegl );
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0, 0.90, 0.82 ) * max( diffuseColor.r, 0.4 ), filmNegl * 0.40 * smoothstep( 2.82, 2.90, vFilm.x + 0.05 * vFilm.y * vFilm.y ) );
+} else if ( vFilm.w > 5.0 ) {
 	vec3 hp = vFilm.xyz; float ax = abs( hp.x );
 	float fr = smoothstep( 0.02, 0.09, hp.z );
 	vec3 bl = uFilmBlush.rgb;
@@ -297,6 +320,12 @@ if ( vFilm.w > 5.0 ) {
 		diffuseColor.rgb *= 1.0 - vec3( 0.16, 0.30, 0.36 ) * sp * zn * uFilmBlush.a * ( 1.0 - smoothstep( 0.4, 1.2, fwidth( fp.x ) ) );
 	}
 	diffuseColor.rgb *= 0.975 + 0.05 * filmN( hp.xy * 60.0 + hp.z * 40.0 );
+}`;
+  var NORMAL_SKIN = `
+if ( vFilm.w > 15.0 ) {
+	float h0 = filmHand( vFilm );
+	normal = filmBump( - vViewPosition, normal, vec2( filmHand( vFilm + dFdx( vFilm ) ), filmHand( vFilm + dFdy( vFilm ) ) ) - h0 );
+	roughnessFactor = mix( roughnessFactor, 0.26, filmNegl );
 }`;
   /* Øyet: iris med stråler, mørk ytterring, lys bue nederst, pupill; hornhinna er selve glansen. */
   var COLOR_EYE = `
@@ -324,6 +353,9 @@ if ( vFilm.w > 0.5 ) {
 	{ // spredt lys fra himmelen blir varmt på vei gjennom huden
 		float fA = dot( reflectedLight.indirectDiffuse, vec3( 0.2126, 0.7152, 0.0722 ) );
 		reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, fA * vec3( 1.16, 0.95, 0.84 ), 0.6 );
+		#ifdef FILM_DETAIL
+		reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, fA * vec3( 1.70, 0.94, 0.70 ), 0.85 * filmHaand );   // tynne fingre: rødere skygge
+		#endif
 	}
 	#endif
 	#ifndef FILM_LOW
@@ -333,6 +365,25 @@ if ( vFilm.w > 0.5 ) {
 	reflectedLight.directDiffuse += uFilmRimCol * fRim * mix( diffuseColor.rgb, vec3( 0.75 ), FILM_RIM_MIX );
 	#endif
 }`;
+
+  /* Glasur (koppen og kaffen): et stort vindu med sprosse speiler seg mykt i den blanke flata og bøyer seg med
+     formen, et svakt himmelskjær på skyggesida, og varmt gjenskinn fra bord og hånd i skyggen. */
+  var GLASUR_CODE = `
+#ifndef FILM_LOW
+{
+	vec3 gV = normalize( vViewPosition ), gR = inverseTransformDirection( reflect( - gV, normal ), viewMatrix );
+	float gA = atan( gR.x, gR.z ), gE = asin( clamp( gR.y, - 1.0, 1.0 ) ), gF = 0.05 + 0.95 * pow( 1.0 - saturate( dot( normal, gV ) ), 5.0 );
+	vec2 gq = vec2( abs( gA + 0.16 ), gE );
+	float gw = ( 1.0 - smoothstep( 0.27, 0.40, gq.x ) ) * smoothstep( 0.012, 0.055, gq.x ) * smoothstep( - 0.325, - 0.265, gE ) * ( 1.0 - smoothstep( 0.9, 1.2, gE ) );
+	gw *= 1.0 - 0.75 * ( 1.0 - smoothstep( 0.004, 0.012, abs( gE + 0.232 ) ) );
+	float gk = smoothstep( 0.75, 0.15, abs( abs( gA ) - 2.75 ) );
+	vec3 gL = uFilmEnvSky + vec3( 0.02 );
+	float gM = smoothstep( 0.15, 0.6, diffuseColor.r );
+	reflectedLight.indirectSpecular *= mix( 0.38, 1.0, gM ); reflectedLight.directSpecular *= mix( 0.22, 1.0, gM );   // kaffen forblir dyp og mørk
+	reflectedLight.indirectSpecular += ( gw * vec3( 1.10, 1.0, 0.88 ) * 9.0 + gk * vec3( 0.85, 0.95, 1.10 ) * 1.3 * ( 1.0 - gw ) * smoothstep( 0.15, 0.6, diffuseColor.r ) ) * gF * dot( gL, vec3( 0.333 ) );
+	reflectedLight.indirectDiffuse *= vec3( 1.10, 1.0, 0.88 );
+}
+#endif`;
 
   /* Felles onBeforeCompile for alle fysiske materialer */
   function filmCompile(shader) {
@@ -349,18 +400,20 @@ if ( vFilm.w > 0.5 ) {
       vs = VERT_DECL + vs.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFilm = aFilm;');
       var col = d.FILM_EYE !== undefined ? COLOR_EYE : (d.FILM_SKIN !== undefined ? COLOR_SKIN : COLOR_CLOTH);
       fs = fs.replace('#include <color_fragment>', '#include <color_fragment>\n' + col);
+      if (d.FILM_SKIN !== undefined) fs = fs.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#ifndef FILM_LOW\n' + NORMAL_SKIN + '\n#endif');
       if (d.FILM_EYE === undefined && d.FILM_SKIN === undefined) {
         fs = fs.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#ifndef FILM_LOW\n' + NORMAL_CLOTH + '\n#endif');
       }
     }
     if (fig) fs = fs.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + FIG_CODE);
+    if (d.FILM_GLASUR !== undefined) fs = fs.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GLASUR_CODE);
     // øyehviten holdes lesbar i opplyste oppsett, 0 i silhuett/low-key
     if (d.FILM_EYE !== undefined) fs = fs.replace('#include <opaque_fragment>', 'outgoingLight = max( outgoingLight, diffuseColor.rgb * uFilmEyeMin );\n#include <opaque_fragment>');
     // filmHairT m.m. deklareres i lyschunken; stoffdetaljene må komme etter den
     if (decl) fs = fs.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + decl);
     shader.fragmentShader = fs; shader.vertexShader = vs;
   }
-  function filmKey() { var d = this.defines || {}, a = []; for (var k in d) if (k.indexOf('FILM') === 0) a.push(k + d[k]); return 'film2|' + a.sort().join('|'); }
+  function filmKey() { var d = this.defines || {}, a = []; for (var k in d) if (k.indexOf('FILM') === 0) a.push(k + d[k]); return 'film3|' + a.sort().join('|'); }
 
   /* ---------------------------------------------------------------------
    * Kvalitetstabell (ART §5.6)
@@ -506,6 +559,7 @@ if ( vFilm.w > 0.5 ) {
       d.FILM_FIG = ''; d.FILM_RIM_MIX = role === 'hair' ? '0.55' : '0.25';
       u.uFilmRimPos = fu.pos; u.uFilmRimCol = fu.col; u.uFilmAmbK = fu.amb; u.uFilmEyeMin = fu.eyeMin;
     }
+    if (opts.glasur) d.FILM_GLASUR = '';
     if (!this._q.rich) d.FILM_LOW = '';
     else if (this._env) m.envMap = this._env;
     m.userData.filmU = u;
@@ -1120,11 +1174,11 @@ void main() {
 	if ( uBlur > 0.001 ) {
 		float c0 = coc( vUv ), r0 = c0 * uMaxR;
 		if ( r0 > 0.5 ) {
-			vec3 acc = col; float wsum = 1.0;
+			vec3 acc = col; float wsum = 1.0, rot = 6.28318 * fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) );   // dreid mønster per piksel: ingen ekko av kantene
 			for ( int i = 0; i < 40; i ++ ) {
-				float fi = float( i ) + 0.5, rr = sqrt( fi / 40.0 ) * r0, a = fi * 2.39996;
+				float fi = float( i ) + 0.5, rr = sqrt( fi / 40.0 ) * r0, a = fi * 2.39996 + rot;
 				vec2 uv = vUv + vec2( cos( a ), sin( a ) ) * rr * uTexel;
-				float w = clamp( coc( uv ) * uMaxR - rr + 1.0, 0.0, 1.0 );
+				float cs = min( coc( uv ), coc( uv + vec2( cos( a ), sin( a ) ) * 1.5 * uTexel ) ) * uMaxR, w = clamp( cs - rr + 1.0, 0.0, 1.0 ) * smoothstep( 0.2, 0.6, cs / r0 );   // skarpe naboer smitter ikke ut i det uskarpe
 				vec3 t = colAt( uv );
 				w *= 1.0 + 1.5 * smoothstep( 0.8, 2.0, max( t.r, max( t.g, t.b ) ) );   // lyspunkter holder seg som bokeh
 				acc += t * w; wsum += w;

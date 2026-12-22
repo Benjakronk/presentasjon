@@ -1130,7 +1130,7 @@ window.Film = window.Film || {};
       if (e < ta || e > tb || tb <= ta) continue;
       var pa = a.pose === 'gaa' || a.pose === 'lope' ? 'staa' : a.pose, pb = b.pose === 'gaa' || b.pose === 'lope' ? 'staa' : b.pose;
       if (pa === pb || !MIX_POSES[pa] || !MIX_POSES[pb] || a.pose === 'lope' || b.pose === 'lope') return null;
-      return { a: pa, b: pb, u: smooth((e - ta) / (tb - ta)) };
+      return { a: pa, b: pb, u: (e - ta) / (tb - ta) };
     }
     return null;
   }
@@ -1145,6 +1145,13 @@ window.Film = window.Film || {};
       if (e >= tb) upto += l; else if (e > ta) upto += l * (e - ta) / Math.max(1e-6, tb - ta);
     }
     return { total: total, upto: upto };
+  }
+
+  /* Akselerasjon langs ganglinja (m/s²): figuren lener seg inn i starten og bremser med kroppen. */
+  function moveAcc(mv, keys, lp, total, dur) {
+    var h = 0.02, a = clamp(lp.f - h, 0, 1), b = clamp(lp.f + h, 0, 1);
+    if (b - a < 1e-6 || (mv.loop || 'none') === 'loop') return 0;
+    return clamp((moveEaseD(mv, b) - moveEaseD(mv, a)) / (b - a) * total / (dur * dur), -3, 3);
   }
 
   /* Aktørens bevegelse i en shot ved tid t: posisjon, retning og positur (uten gangplan).
@@ -1170,6 +1177,7 @@ window.Film = window.Film || {};
       var running = A.pose === 'lope' || speed > 2.3;
       var amt = clamp(speed / 0.7, 0, 1);
       A.run = running ? amt : 0; A.walk = running ? 0 : amt;
+      A.acc = moveAcc(mv, keys, lp, pl.total, dur);
       A.phase = cum / (running ? STRIDE_RUN : STRIDE_WALK) * Math.PI * 2;
       A.moving = true; A.forceRun = A.pose === 'lope';
       if (A.pose === 'gaa' || A.pose === 'lope') A.pose = 'staa';
@@ -1324,7 +1332,18 @@ window.Film = window.Film || {};
       var dc = sim.C[i2] - sim.C[i1];
       if (dc > 0.3) sim = simulate(Math.max(1, Math.round(dc)) / dc);
     }
-    var C = sim.C, RF = sim.RF, GG = sim.GG;
+    // armsving og løpsandel glir inn og ut over ca. 0,3 s (føttene har sin egen plan og påvirkes ikke)
+    function soft(A) {
+      var h = Math.max(1, Math.round(0.15 / dt)), i, r;
+      for (r = 0; r < 2; r++) {
+        var P = new Float64Array(N + 2), O = new Float32Array(N + 1);
+        for (i = 0; i <= N; i++) P[i + 1] = P[i] + A[i];
+        for (i = 0; i <= N; i++) { var a = Math.max(0, i - h), b = Math.min(N, i + h); O[i] = (P[b + 1] - P[a]) / (b - a + 1); }
+        A = O;
+      }
+      return A;
+    }
+    var C = sim.C, RF = soft(sim.RF), GG = soft(sim.GG);
     function find(segs, t) {
       var lo = 0, hi = segs.length - 1;
       while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (segs[mid].t0 <= t) lo = mid; else hi = mid - 1; }
@@ -1388,7 +1407,7 @@ window.Film = window.Film || {};
       var g0 = a.gait && a.gait.w > 0.5 ? a.gait : null;
       tr.gaitTab = buildGait(function (t) {
         var p = clamp(t / Math.max(0.05, tr.T), 0, 1);
-        var o = lerpActor(a, b, p, p, tr, true);
+        var o = lerpActor(a, b, p, p, tr, true, tr.T);
         return { x: o.pos[0], z: o.pos[2], h: o.rotY, run: o.run > o.walk };
       }, { S: figScale(tr.kind), t0: 0, t1: Math.max(0.05, tr.T), periodic: 0,
            feet0: g0 ? [[g0.f0.x, g0.f0.z, g0.f0.yaw], [g0.f1.x, g0.f1.z, g0.f1.yaw]] : null });
@@ -1425,6 +1444,12 @@ window.Film = window.Film || {};
     else { tp = actors.A.eye.slice(); tp[1] -= 0.12; }
     var rim = (tgt === 'A' || tgt === 'B' || tgt == null) ? 1 : 0;     // kantlys: baklys rettet mot en figur
     return { i: on * (l.intensity == null ? 1 : l.intensity), pos: (l.pos || [0, 2, 2]).slice(), col: lin(l.color || '#ffffff'), soft: l.soft == null ? 0.3 : l.soft, tgt: tp, rim: rim };
+  }
+
+  /* Hører etter: den andre snakker, og figuren ser på den som snakker. */
+  function listens(shot, k) {
+    var o = k === 'A' ? 'B' : 'A', me = shot.actors[k], ot = shot.actors[o];
+    return !!(ot && ot.speaking && ot.visible !== false && !me.speaking && me.look === o);
   }
 
   /* Full numerisk tilstand for en shot ved bevegelsestid t (s). */
@@ -1476,7 +1501,7 @@ window.Film = window.Film || {};
     // aktørers øyepunkt (for blikk mellom figurene)
     ['A', 'B'].forEach(function (k) {
       var pm = acts[k].poseMix;
-      acts[k].P = pm ? lerpObj(poseParams(pm.a), poseParams(pm.b), pm.u, POSE_KEYS) : poseParams(acts[k].pose);
+      acts[k].P = pm ? blendPose(poseParams(pm.a), poseParams(pm.b), pm.u) : poseParams(acts[k].pose);
       acts[k].eye = [acts[k].pos[0], acts[k].pos[1] + eyeHeight(k, acts[k].P), acts[k].pos[2]]; });
     ['A', 'B'].forEach(function (k) {
       var a = shot.actors[k], A = acts[k];
@@ -1488,7 +1513,8 @@ window.Film = window.Film || {};
       out[k] = {
         pos: A.pos, rotY: A.rotY, P: A.P, pose: A.pose, walk: A.walk, run: A.run, phase: A.phase, turn: A.turn, eye: A.eye, gait: A.gait || null,
         M: moodParams(a.mood), lookPt: lp2, lookW: lw,
-        vis: a.visible === false ? 0 : 1, hidden: !!a.hideInCamera, hold: a.hold || null, speak: a.speaking ? 1 : 0,
+        vis: a.visible === false ? 0 : 1, hidden: !!a.hideInCamera, hold: a.hold || null, speak: a.speaking ? 1 : 0, acc: A.acc || 0,
+        listen: listens(shot, k) ? 1 : 0,
         noIdle: a.idle === false
       };
     });
@@ -1505,12 +1531,12 @@ window.Film = window.Film || {};
       out.props.sokkel.vis = sv;
     }
     // lys
-    var L = shot.light || {}, env = ENVS[L.env] || ENVS.dag;
+    var L = shot.light || {}, env = ENVS[L.env] || ENVS.dag, sol = L.sun || {};   // sun: utsnittet kan flytte og dempe sola
     var amb = (L.ambient == null) ? env.amb : L.ambient;
     var sky = lin(env.sky), ground = lin(env.ground);
     if (L.ambientColor) { sky = lin(L.ambientColor); ground = sky.map(function (x) { return x * 0.55; }); }
     out.L = {
-      sunPos: env.sunPos.slice(), sunCol: lin(env.sunCol), sunI: env.sunI,
+      sunPos: (sol.pos || env.sunPos).slice(), sunCol: lin(sol.color || env.sunCol), sunI: sol.intensity == null ? env.sunI : sol.intensity,
       sky: sky, ground: ground, amb: amb,
       bg: lin(env.bg), fog: lin(env.fog), fogNear: env.fogNear, fogFar: env.fogFar,
       lamps: env.lamps, windows: env.windows, night: env.night, studio: env.studio,
@@ -1624,21 +1650,40 @@ window.Film = window.Film || {};
   /* sitter på en stol (ikke huk): sitte-posen */
   function isSeated(P) { return !!P && P.hip > 0.5 && P.hip < 0.75 && P.thighL < -1.0 && (P.sit == null || P.sit > 0.5); }
   function isStanding(P) { return !!P && P.hip > 0.86; }
-  /* Poseblanding med smoothstep. Sitte ↔ stå går via «reise» i to segmenter (hofta fram før den løftes). */
-  function blendPose(Pa, Pb, u) {
-    var e = smooth(u), R = POSES.reise;
-    if (R && ((isSeated(Pa) && isStanding(Pb)) || (isStanding(Pa) && isSeated(Pb)))) {
-      return e < 0.5 ? lerpObj(Pa, R, e * 2, POSE_KEYS) : lerpObj(R, Pb, e * 2 - 1, POSE_KEYS);
-    }
-    return lerpObj(Pa, Pb, e, POSE_KEYS);
+  /* Ettersving: tar litt fart bakover, går litt forbi og faller til ro. 0 → 0, 1 → 1, stille i begge ender. */
+  function swing(u, back, over) {
+    u = clamp(u, 0, 1);
+    var q = Math.sin(Math.PI * u); q *= q;
+    return smooth(u) - back * q * (1 - u) * (1 - u) + over * q * u * u;
   }
-  /* Uttrykk: bryn/lokk lineært (de leder), munnen følger med forsinket ease (fra 25 % av blandingen). */
-  var MOUTH_KEYS = { curve: 1, open: 1, width: 1 };
-  function blendMood(Ma, Mb, u) {
-    var um = smooth((u - 0.25) / 0.75), o = {};
-    for (var i = 0; i < MOOD_KEYS.length; i++) { var k = MOOD_KEYS[i]; o[k] = lerp(Ma[k], Mb[k], MOUTH_KEYS[k] ? um : u); }
+  /* Poseblanding i overlappende ledd: hofte, rygg og bein leder, så overarm, albue og til slutt hånda.
+     Sitte ↔ stå går via «reise» i to segmenter (hofta fram før den løftes). */
+  var POSE_LAG = { armL: 1, armR: 1, outL: 1, outR: 1, twistL: 1, twistR: 1, elbowL: 2, elbowR: 2, wristL: 3, wristR: 3, handL: 3, handR: 3, pointR: 3 };
+  function blendPose(Pa, Pb, u) {
+    var R = POSES.reise, via = R && ((isSeated(Pa) && isStanding(Pb)) || (isStanding(Pa) && isSeated(Pb))), o = {};
+    var E = [smooth(u), swing((u - 0.04) / 0.90, 0.22, 0.28), swing((u - 0.10) / 0.90, 0.10, 0.32), smooth((u - 0.22) / 0.72)];
+    for (var i = 0; i < POSE_KEYS.length; i++) {
+      var k = POSE_KEYS[i], e = E[POSE_LAG[k] || 0];
+      o[k] = !via ? lerp(Pa[k], Pb[k], e) : e < 0.5 ? lerp(Pa[k], R[k], e * 2) : lerp(R[k], Pb[k], e * 2 - 1);
+    }
     return o;
   }
+  /* Uttrykk: brynene og lokkene leder og går litt for langt, kroppen følger, munnen kommer sist. */
+  var MOOD_LAG = { curve: 2, open: 2, width: 2, cheek: 2, pep: 1, slump: 1, fear: 1, fury: 1, headDown: 1 };
+  function blendMood(Ma, Mb, u) {
+    var E = [swing(u / 0.62, 0, 0.45), smooth((u - 0.10) / 0.75), swing((u - 0.20) / 0.72, 0, 0.30)], o = {};
+    for (var i = 0; i < MOOD_KEYS.length; i++) { var k = MOOD_KEYS[i]; o[k] = lerp(Ma[k], Mb[k], E[MOOD_LAG[k] || 0]); }
+    return o;
+  }
+  /* Hvor stor er forandringen i uttrykk og blikk? (0–1) Styrer blunk og reaksjon i kroppen. */
+  function moodGap(Ma, Mb) { return clamp(Math.abs(Ma.brow - Mb.brow) * 1.6 + Math.abs(Ma.curve - Mb.curve) * 0.7 + Math.abs(Ma.open - Mb.open) * 0.6, 0, 1); }
+  function lookGap(a, b) {
+    var ax = a.lookPt[0] - a.eye[0], az = a.lookPt[2] - a.eye[2], bx = b.lookPt[0] - b.eye[0], bz = b.lookPt[2] - b.eye[2];
+    var d = Math.atan2(ax * bz - az * bx, ax * bx + az * bz) / DEG;
+    return Math.abs(d);
+  }
+  function bell(t, c, w) { var x = Math.abs(t - c) / w; return x >= 1 ? 0 : smooth(1 - x); }
+
   /* Dreieretning for tripp på stedet: −1…1 (positiv = rotY øker), 0 ved små vinkler */
   function turnAmount(fromDeg, toDeg, w) {
     var d = ((((toDeg - fromDeg) % 360) + 540) % 360) - 180;
@@ -1646,10 +1691,14 @@ window.Film = window.Film || {};
     return (d > 0 ? 1 : -1) * Math.min(1, Math.abs(d) / 45) * w;
   }
 
-  function lerpActor(a, b, u, p, tr, noGait) {
-    var e = smooth(u);
+  function lerpActor(a, b, u, p, tr, noGait, T) {
+    var e = smooth((u - 0.10) / 0.84), sec = p * (T || 1.5), rest = (1 - p) * (T || 1.5), eyeE = smooth(sec / Math.min(0.5, 0.35 * (T || 1.5)));
+    var mg = moodGap(a.M, b.M), lg = Math.max(lookGap(a, b), Math.abs(a.lookW - b.lookW) * 40);
+    // blunk idet blikket flytter seg eller uttrykket skifter
+    var blinkW = lg > 22 ? bell(sec, 0.2, 0.13) : mg > 0.3 ? bell(sec, 0.22 * (T || 1.5), 0.13) : 0;
     var o = {
-      M: blendMood(a.M, b.M, u), lookPt: lerp3(a.lookPt, b.lookPt, e), lookW: lerp(a.lookW, b.lookW, e),
+      M: blendMood(a.M, b.M, u), lookPt: lerp3(a.lookPt, b.lookPt, e), eyePt: lerp3(a.lookPt, b.lookPt, eyeE), blinkW: blinkW, turning: smooth(Math.min(sec, rest) / 0.4),
+      take: mg * (bell(u, 0.42, 0.24) - bell(u, 0.16, 0.16)), acc: lerp(a.acc || 0, b.acc || 0, u), listen: lerp(a.listen || 0, b.listen || 0, u), lookW: lerp(a.lookW, b.lookW, e),
       vis: lerp(a.vis, b.vis, u), hidden: u < 0.5 ? a.hidden : b.hidden, hold: u < 0.5 ? a.hold : b.hold, speak: lerp(a.speak, b.speak, u),
       eye: lerp3(a.eye, b.eye, u), pose: u < 0.5 ? a.pose : b.pose, noIdle: u < 0.5 ? a.noIdle : b.noIdle, turn: 0, gait: null
     };
@@ -1702,6 +1751,8 @@ window.Film = window.Film || {};
       o.rotY = (dx * dx + dz * dz > 1e-6) ? headingDeg(dx, dz) : h0;
       o.P = Object.assign({}, STAND);
       var vel = path.len / Math.max(0.1, (pb - pa) * tr.T) * easeRampD(q2, WALK_RAMP);
+      var tw = (pb - pa) * tr.T, edge = q2 < WALK_RAMP ? Math.sin(Math.PI * q2 / WALK_RAMP) : q2 > 1 - WALK_RAMP ? -Math.sin(Math.PI * (1 - q2) / WALK_RAMP) : 0;
+      o.acc = edge * clamp(path.len / Math.max(0.1, WALK_RAMP * tw * tw), 0, 2.5);
       var running = vel > 2.4;
       var amt = clamp(vel / 0.8, 0.25, 1);
       o.run = running ? clamp((vel - 2.0) / 1.0, 0, 1) * amt : 0;
@@ -1735,7 +1786,13 @@ window.Film = window.Film || {};
         var w = 1;
         if (tr.sitA && p < pa) w = clamp(o.walk / 0.25, 0, 1);
         if (tr.sitB && p > pb) w = clamp(o.walk / 0.25, 0, 1);
-        gs.w = w; gs.g *= w;
+        gs.w = w; gs.g *= w * (a.gait ? 1 : smooth(p * tr.T / 0.3)) * (b.gait ? 1 : smooth((1 - p) * tr.T / 0.3));
+        // går figuren allerede før eller etter overgangen, glir armsvinget inn i takten derfra
+        var sB = b.gait ? smooth(1 - (1 - p) * tr.T / 0.7) : 0, sA = a.gait ? smooth(1 - p * tr.T / 0.7) : 0;
+        if (sB > 0) { gs.ph += wrapRad(b.gait.ph - gt.at(tr.T).ph) * sB; gs.g = lerp(gs.g, b.gait.g, sB); gs.rf = lerp(gs.rf, b.gait.rf, sB); }
+        var sF = b.gait ? smooth(1 - (1 - p) * tr.T / 0.4) : 0;
+        if (sF > 0) ['f0', 'f1'].forEach(function (n) { var F = gs[n], G = b.gait[n]; F.x = lerp(F.x, G.x, sF); F.z = lerp(F.z, G.z, sF); F.y = lerp(F.y, G.y, sF); F.yaw += wrapRad(G.yaw - F.yaw) * sF; });
+        if (sA > 0) { gs.ph += wrapRad(a.gait.ph - gt.at(0).ph) * sA; gs.g = lerp(gs.g, a.gait.g, sA); gs.rf = lerp(gs.rf, a.gait.rf, sA); }
         o.gait = gs; o.turn *= (1 - w);
         if (w > 0.01) o.phase = gs.ph;
       }
@@ -1772,8 +1829,8 @@ window.Film = window.Film || {};
       pivot: lerp3(a.cam.pivot, b.cam.pivot, u)
     };
     var out = { cam: cam, props: {}, L: null };
-    out.A = lerpActor(a.A, b.A, u, p, tr.walk.A);
-    out.B = lerpActor(a.B, b.B, u, p, tr.walk.B);
+    out.A = lerpActor(a.A, b.A, u, p, tr.walk.A, false, tr.T);
+    out.B = lerpActor(a.B, b.B, u, p, tr.walk.B, false, tr.T);
     holdBlend(out.A, a.A, b.A, p, tr.T, a.props, b.props);
     holdBlend(out.B, a.B, b.B, p, tr.T, a.props, b.props);
     for (var id in b.props) {
@@ -1825,7 +1882,7 @@ window.Film = window.Film || {};
     '        vec2 o = vec2(cos(a), sin(a)) * rr;',
     '        vec2 uv = vUv + o * uTexel;',
     '        float cs = coc(uv) * uMaxR;',
-    '        float w = clamp(cs - rr + 1.0, 0.0, 1.0);',
+    '        float w = clamp(cs - rr + 1.0, 0.0, 1.0) * smoothstep(0.2, 0.6, cs / r0);',   // skarpe naboer smitter ikke ut i det uskarpe (ingen spøkelseskant)
     '        acc += texture2D(tColor, uv).rgb * w; wsum += w;',
     '      }',
     '      col = acc / wsum;',
@@ -1872,7 +1929,8 @@ window.Film = window.Film || {};
       ui: opts.ui || 'minimal',
       labels: opts.labels !== false,
       interactive: !!opts.interactive,
-      quality: opts.quality || 'auto'
+      quality: opts.quality || 'auto',
+      acting: !!opts.acting          // klippemodus der figurene lever mens filmen går
     };
     // kvalitetsnivå: 'high' | 'medium' | 'low'. 'auto' starter høyt (eller på nivået en tidligere
     // instans måtte skalere ned til) og skalerer selv ned i to trinn ved for lang bildetid.
@@ -2243,6 +2301,7 @@ window.Film = window.Film || {};
 
     if (immediate) {
       this.live = target;
+      this._actT = typeof o.act === 'number' ? o.act : at;     // spilletid for figurene (klippespilleren)
       this.move = shot.move ? { t: at, paused: false, ended: false, cycles: Math.floor(at / Math.max(0.05, shot.move.duration || 1)) } : null;
       this._snapOverlays(); this._snapLayout(); this.ov.init = false;
       this.dirty = true; this._kick();
@@ -2297,7 +2356,7 @@ window.Film = window.Film || {};
     return tr.promise;
   };
 
-  SP.cut = function (shotId, o) { this.goTo(shotId, { immediate: true, at: o && o.at }); };
+  SP.cut = function (shotId, o) { this.goTo(shotId, { immediate: true, at: o && o.at, act: o && o.act }); };
 
   SP._setShotMeta = function (shot, immediate) {
     var d = this.dom, lab = shot.label, self = this;
@@ -2341,7 +2400,9 @@ window.Film = window.Film || {};
     this.move = { t: 0, paused: false, ended: false, cycles: 0 };
     this.dirty = true; this._kick();
   };
-  SP.pauseMove = function (b) { if (this.move) { this.move.paused = (b === undefined) ? !this.move.paused : !!b; this.dirty = true; this._kick(); } };
+  /* Klippespilleren (opts.acting): figurene lever mens filmen går og fryser når den står. */
+  SP._cutActs = function () { return this.opts.mode === 'cut' && !!this.opts.acting; };
+  SP.pauseMove = function (b) { if (this._cutActs()) { this._actStop = (b === undefined) ? !this._actStop : !!b; this._kick(); } if (this.move) { this.move.paused = (b === undefined) ? !this.move.paused : !!b; this.dirty = true; this._kick(); } };
   SP.resize = function () {
     if (this.disposed) return;
     var r = this.container.getBoundingClientRect();
@@ -2372,14 +2433,25 @@ window.Film = window.Film || {};
     var self = this, r = this.renderer, T = this.T;
     if (!r.compileAsync || typeof Promise === 'undefined' || !r.extensions.has('KHR_parallel_shader_compile')) return;
     var rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType });
-    var steps = [[0, rt], [1, rt], [0, null], [1, null]];
+    // tredje ledd: varianten der figurer og ting tones inn og ut (gjennomsiktig = eget program i three r170)
+    var steps = [[0, rt], [1, rt], [0, rt, true], [1, rt, true], [0, null], [1, null]];
+    function fades() {
+      var a = [], seen = {}, add = function (o) {
+        (o.material ? [].concat(o.material) : []).forEach(function (m) { if (!m.transparent && !seen[m.uuid]) { seen[m.uuid] = 1; a.push(m); } });
+      };
+      for (var k in self.W.props) self.W.props[k].obj.traverse(add);
+      for (var f in self.fig) self.fig[f].root.traverse(add);
+      return a;
+    }
     function run(i) {
       if (i >= steps.length || self.disposed || self.contextLost) { rt.dispose(); setTimeout(function () { self._warmBg = false; }, 400); return; }
-      var on = self.lamps.key.visible, old = r.getRenderTarget(), p;
+      var on = self.lamps.key.visible, old = r.getRenderTarget(), p, fm = steps[i][2] ? fades() : [];
       try {
         self._lightCfg(steps[i][0]); r.setRenderTarget(steps[i][1]);
+        fm.forEach(function (m) { m.transparent = true; });
         p = r.compileAsync(self.scene, self.cam);
       } catch (e) { p = Promise.resolve(); warnOnce('warm', 'forhåndskompilering feilet: ' + e.message); }
+      fm.forEach(function (m) { m.transparent = false; m.needsUpdate = true; });
       self._lightCfg(on); r.setRenderTarget(old);
       self._warmP = p;
       p.then(next, next);
@@ -2395,6 +2467,7 @@ window.Film = window.Film || {};
     var dt = this._last == null ? 1 / 60 : clamp((now - this._last) / 1000, 0, 0.25);
     this._last = now;
     if (raw > 0 && raw < 1500 && this._renderedLast && this.qAuto && !this._warmBg && !Q.forced && this.qLevel !== 'low') this._measure(raw);
+    if (this._warming) return;
     var busy = this._update(dt);
     this._dtAcc = (this._dtAcc || 0) + dt;
     var render = busy || this.dirty || this._settling;
@@ -2416,7 +2489,8 @@ window.Film = window.Film || {};
   SP._reduced = function () { try { return !!(this._rmq && this._rmq.matches); } catch (e) { return false; } };
   /* Skal idle-animasjonen holde tegneløkka i gang? (ART §6.5 punkt 4) */
   SP._idleLive = function () {
-    if (this.opts.mode !== 'continuous' || !this.active || !this.live || this._reduced()) return false;
+    if (this.opts.mode !== 'continuous' && !(this._cutActs() && !this._actStop)) return false;
+    if (!this.active || !this.live || this._reduced()) return false;
     if (typeof document !== 'undefined' && document.hidden) return false;
     var r = this.rects && this.rects.cam;
     if (!r || r.w < 8 || r.h < 8) return false;
@@ -2458,7 +2532,8 @@ window.Film = window.Film || {};
     if (this.rt) { if (this.rt.depthTexture) this.rt.depthTexture.dispose(); this.rt.dispose(); this.rt = null; }
     if (this._snapRT) { this._snapRT.depthTexture.dispose(); this._snapRT.dispose(); this._snapOut.dispose(); this._snapRT = null; }
     this._envKey = null; this._shadowForce = true;
-    if (!silent) { this.dirty = true; this._kick(); }
+    // nytt nivå = nye shadere: bygg dem i bakgrunnen, så siden ikke fryser mens det skjer
+    if (!silent) { this.dirty = true; this._warm(); this._kick(); }
   };
   SP._blurFor = function (shotId, blur) {
     if (!this.lowQ) return blur;
@@ -2475,6 +2550,7 @@ window.Film = window.Film || {};
   /* Oppdaterer this.live. Returnerer true hvis noe animerer. */
   SP._update = function (dt) {
     this.clock += dt;
+    if (!this._actStop) this._actT = (this._actT || 0) + dt;
     if (!this.live) return false;
     var busy = false;
     if (this.trans) {
@@ -2509,7 +2585,7 @@ window.Film = window.Film || {};
       }
     }
     if (this.live.cam.handheld > 0.001) busy = true;
-    if (this.live.A.speak > 0.01 || this.live.B.speak > 0.01) busy = true;
+    if ((this.live.A.speak > 0.01 || this.live.B.speak > 0.01) && !this._actStop) busy = true;
     if (this.W.props.gravlys && this.live.props.gravlys && this.live.props.gravlys.vis > 0.01) busy = true;
     this._busyNow = busy;
     return busy;
@@ -2642,16 +2718,23 @@ window.Film = window.Film || {};
     }
   };
 
-  SP._applyState = function (st, time, forSnapshot, dt) {
+  /* Jo tettere utsnitt, jo mindre rører hodet seg: i ultranært skal øyet bli i bildet (0,12–1). */
+  function calmFor(cam, act) {
+    var h = 0.3 / (2 * Math.max(0.1, dist3(cam.pos, act.eye)) * Math.tan(fovFromFocal(cam.focal) * DEG / 2));      // hodets andel av bildehøyden
+    return 1 - 0.88 * smooth((h - 0.6) / 0.9);
+  }
+  SP._figTime = function () { return this._cutActs() ? (this._actT || 0) : this.clock; };
+  SP._applyState = function (st, time, forSnapshot, dt, act) {
     var T = this.T, W = this.W, L = st.L, look = this.look;
     // figurer: levende (deck) = idle, blunk og dempet etterslep; klipp og snapshot = ren funksjon av (shot, at)
     var still = forSnapshot || this.opts.mode === 'cut';
     var rm = this._reduced();
+    var alive = !rm && (!still || !!act || (!forSnapshot && this._cutActs()));     // spiller figurene?
     var ctx = this._fctx || (this._fctx = { time: 0, dt: 0, idle: 0, blink: false, snap: true, T: T });
-    ctx.time = time; ctx.dt = still ? 0 : (dt || 0); ctx.snap = still; ctx.blink = !still && !rm;
-    ctx.idle = (still || rm || st.A.noIdle) ? 0 : 1;
+    ctx.time = time; ctx.dt = still ? 0 : (dt || 0); ctx.snap = still; ctx.blink = alive;
+    ctx.calm = calmFor(st.cam, st.A); ctx.idle = (!alive || st.A.noIdle) ? 0 : 1;
     this.fig.A.update(st.A, ctx);
-    ctx.idle = (still || rm || st.B.noIdle) ? 0 : 1;
+    ctx.calm = calmFor(st.cam, st.B); ctx.idle = (!alive || st.B.noIdle) ? 0 : 1;
     this.fig.B.update(st.B, ctx);
     // rekvisitter (materialer med lavere grunn-opasitet – glass, glød – beholder forholdet)
     for (var id in W.props) {
@@ -2760,7 +2843,7 @@ window.Film = window.Film || {};
       }
     }
     if (typeof W.update === 'function') {
-      try { W.update(time, { idle: still || rm ? 0 : 1 }); } catch (e2) { warnOnce('wupdate', 'W.update feilet: ' + e2.message); }
+      try { W.update(time, { idle: alive ? 1 : 0 }); } catch (e2) { warnOnce('wupdate', 'W.update feilet: ' + e2.message); }
     }
     // kontaktskygger av i mørkt studio (ellers svever mørke ovaler på et svart gulv)
     look.setBlobStrength((L.studio || 0) > 0.5 && L.amb <= 0.051 ? 0 : 1);
@@ -3310,7 +3393,7 @@ window.Film = window.Film || {};
     if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) shKeyAdd(a, v[i]); return; }
     for (var k in v) if (hasOwn(v, k)) shKeyAdd(a, v[k]);
   }
-  var SH_ACTOR = ['pos', 'rotY', 'P', 'walk', 'run', 'phase', 'turn', 'vis', 'hidden', 'hold', 'holdW', 'lookPt', 'lookW', 'gait'];
+  var SH_ACTOR = ['pos', 'rotY', 'P', 'take', 'walk', 'run', 'phase', 'turn', 'vis', 'hidden', 'hold', 'holdW', 'lookPt', 'lookW', 'gait'];
   SP._shadowKey = function (st) {
     var a = [];
     ['A', 'B'].forEach(function (w) { var X = st[w]; for (var i = 0; i < SH_ACTOR.length; i++) shKeyAdd(a, X[SH_ACTOR[i]]); a.push('|'); });
@@ -3372,14 +3455,14 @@ window.Film = window.Film || {};
     var rects = this._computeRects();
     if (this._pathShot !== this.shotId) { this._pathShot = this.shotId; this._buildPath(); }
 
-    this._applyState(st, this.clock, false, dt);
+    this._applyState(st, this._figTime(), false, dt);
     var camInfo = this._applyCamera(this.cam, st.cam, this.clock, true);
     this._figView(this.cam);
     var mOv = this._stepOv(st, dt, !this.ov.init);
     this._settling = mLayout || mOvl || mOv;
 
     // Skyggekart bare ved reell endring: ny tilstand (overgang, move, gange, lys, rekvisitter, nytt shot)
-    // – ved ren idle/tale/flamme høyst 10 ganger i sekundet, og aldri når alt står stille.
+    // – ved ren idle/tale/flamme høyst 15 ganger i sekundet (30 når noen snakker med hendene), og aldri når alt står stille.
     // Ren kamerabevegelse (hvile, kjøring, kran …) gir ny tilstand hvert bilde, men endrer ikke skyggene:
     // sammenlign derfor bare det som kaster eller former skygge (figurer, rekvisitter, lys, solas utsnitt).
     var needSh = !!this._shadowForce;
@@ -3388,7 +3471,7 @@ window.Film = window.Film || {};
       var shk = this._shadowKey(st);
       if (shk !== this._shadowK) { this._shadowK = shk; needSh = true; }
     }
-    if (!needSh && (this._idleNow || this._busyNow) && (this._shadowT == null || this.clock - this._shadowT >= 0.1)) needSh = true;
+    if (!needSh && (this._idleNow || this._busyNow) && (this._shadowT == null || this.clock - this._shadowT >= (st.A.speak + st.B.speak > 0.01 ? 0.033 : 0.066))) needSh = true;
     if (needSh) { r.shadowMap.needsUpdate = true; this._shadowT = this.clock; this._shadowForce = false; this._shadowCount = (this._shadowCount || 0) + 1; }
     r.setRenderTarget(null);
     r.setScissorTest(true);
@@ -3461,7 +3544,9 @@ window.Film = window.Film || {};
     try {
       var st = evalShot(shot, typeof o.at === 'number' ? o.at : 0);
       var saveLive = this.live;
-      this._applyState(st, typeof o.at === 'number' ? o.at : 0, true);
+      // o.act: spilletid for levende figurer (overgangene i klippespilleren). Uten act: stillbilde i ro.
+      var acts = typeof o.act === 'number';
+      this._applyState(st, acts ? o.act : typeof o.at === 'number' ? o.at : 0, true, 0, acts);
       var cam = this._snapCam || (this._snapCam = new T.PerspectiveCamera(30, ASPECT, 0.04, 400));
       cam.layers.set(0); cam.layers.enable(3);
       var info = this._applyCamera(cam, st.cam, typeof o.at === 'number' ? o.at : 0, false);
@@ -3508,14 +3593,14 @@ window.Film = window.Film || {};
       }
       var url = cv.toDataURL('image/png');
       // tilbake til det som vises (skyggekartet må tegnes på nytt for det levende bildet)
-      if (saveLive) this._applyState(saveLive, this.clock, false, 0);
+      if (saveLive) this._applyState(saveLive, this._figTime(), false, 0);
       this._shadowForce = true;
       this.dirty = true; this._kick();
       return url;
     } catch (e) {
       warn('snapshot feilet: ' + e.message);
       try { this.renderer.setRenderTarget(null); } catch (e2) { /* */ }
-      if (this.live) { try { this._applyState(this.live, this.clock, false, 0); } catch (e3) { /* */ } }
+      if (this.live) { try { this._applyState(this.live, this._figTime(), false, 0); } catch (e3) { /* */ } }
       this._shadowForce = true;
       return '';
     }

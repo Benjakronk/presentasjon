@@ -623,11 +623,19 @@
     var LEAF_DECL = 'attribute vec4 iPos;\nattribute vec4 iF;\nattribute vec4 iT;\nattribute vec4 iN;\nattribute vec4 iCol;\n';
     var LEAF_POS = 'vec3 lf = normalize( iF.xyz ), lt = normalize( iT.xyz ), lb = cross( lf, lt );\n' +
       'vec3 transformed = iPos.xyz + iPos.w * ( lb * position.x * iT.w + lt * position.y - lf * position.z * iF.w * 0.5 );\n';
+    // vind: kronene vaier samlet i kast, og hvert blad dirrer litt. Styrke 0 i stillbilder og ved redusert bevegelse.
+    var windU = { value: new T.Vector2(0, 0) };            // tid, styrke
+    var LEAF_WIND = 'float wA = uWind.y * ( 0.004 + 0.034 * smoothstep( 0.3, 5.0, iPos.y ) ), wT = uWind.x;\n' +
+      'float wG = 0.45 + 0.55 * sin( wT * 0.41 - iPos.x * 0.16 + sin( wT * 0.23 ) );\n' +
+      'float wP = wT * 1.55 - iPos.x * 0.5 + iPos.z * 0.35;\n' +
+      'transformed += wA * ( 0.35 + wG ) * vec3( sin( wP ) + 0.5, 0.3 * sin( wP * 1.3 + iPos.y ), 0.6 * cos( wP * 0.8 + iPos.z ) );\n' +
+      'transformed += lf * uWind.y * iPos.w * ( position.y + 0.5 ) * 0.16 * ( 0.3 + wG ) * sin( wT * 5.2 + fract( iPos.x * 7.3 + iPos.y * 3.1 + iPos.z * 5.7 ) * 6.283 );\n';
     function leafMat(m) { // materiale fra look.mat('foliage', …, vertexColors) → instansierte blad
       var prev = m.onBeforeCompile, pk = m.customProgramCacheKey;
       m.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r);
-        sh.vertexShader = LEAF_DECL + sh.vertexShader.replace('#include <color_vertex>', 'vColor = iCol.rgb * iCol.rgb * 1.6 * ( position.y < - 0.4 ? 0.82 : position.y > 0.4 ? 1.1 : 1.0 );').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize( iN.xyz );').replace('#include <begin_vertex>', LEAF_POS); };
-      m.customProgramCacheKey = function () { return (pk ? pk.call(this) : '') + '|blad1'; };
+        sh.uniforms.uWind = windU;
+        sh.vertexShader = LEAF_DECL + 'uniform vec2 uWind;\n' + sh.vertexShader.replace('#include <color_vertex>', 'vColor = iCol.rgb * iCol.rgb * 1.6 * ( position.y < - 0.4 ? 0.82 : position.y > 0.4 ? 1.1 : 1.0 );').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize( iN.xyz );').replace('#include <begin_vertex>', LEAF_POS + LEAF_WIND); };
+      m.customProgramCacheKey = function () { return (pk ? pk.call(this) : '') + '|blad2'; };
       return m;
     }
     var leafDepth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
@@ -1305,6 +1313,18 @@
     dust = Billboards(DUST_N, dustMat, root, 3);
     dust.mesh.name = 'stov'; dust.mesh.renderOrder = 6;
     (function () { var R = rng(66); for (var i = 0; i < DUST_N; i++) { dustSeed.push([R(), R(), R(), R(), R(), R()]); dust.s[i] = 0.025 + R() * 0.025; } })();
+    /* 6b. Løvfall (plass og bane regnes ut i W.update) */
+    var FALL_N = 16, fallSeed = [], _fe = new T.Euler(), _fq = new T.Quaternion(), _fp = V3(0, 0, 0), _fs = V3(1, 1, 1), _fm = new T.Matrix4();
+    function frac1(v) { return v - Math.floor(v); }
+    var fall = (function () {
+      var g = new T.BufferGeometry(), R = rng(91), col = new T.Color(), cs = ['#c9d24a', '#8fb63a', '#e2b53c', '#6f9f34'];
+      g.setAttribute('position', new T.BufferAttribute(new Float32Array([0, 0, -0.085, 0.042, 0.014, 0.0, 0, 0, 0.1, -0.042, 0.014, 0.0]), 3));
+      g.setAttribute('normal', new T.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 2, 1, 0, 3, 2]);
+      var me = new T.InstancedMesh(look.geo(g), look.mat('foliage', '#ffffff', { own: true, side: 'double', rough: 0.6 }), FALL_N);
+      for (var i = 0; i < FALL_N; i++) { fallSeed.push([R(), R(), R(), R(), R(), R()]); me.setColorAt(i, col.set(cs[i % cs.length])); }
+      me.name = 'lovfall'; me.frustumCulled = false; me.castShadow = false; me.receiveShadow = false; root.add(me); return me;
+    })();
+
     /* =================================================================
      * 7. Studiovegg med hulkil (W.wall 10 × 5,2; plan fra y 0,6 og opp)
      * ================================================================= */
@@ -1439,11 +1459,16 @@
       var P = new Parts(), w = '#fbf3e4', t = '#2f8f88', n = sg(30, 16);
       P.add(lathe([[0, 0], [0.045, 0], [0.05, 0.004], [0.07, 0.008], [0.081, 0.014], [0.083, 0.018], [0.079, 0.0195], [0.05, 0.0125], [0.03, 0.0105], [0, 0.0105]], n), w);
       P.add(torus(0.0775, 0.0016, 6, n), t, mtx(0, 0.0185, 0, PI / 2, 0, 0));
-      P.add(lathe([[0, 0.0105], [0.022, 0.0105], [0.026, 0.013], [0.028, 0.018], [0.036, 0.028], [0.0415, 0.045], [0.0435, 0.065], [0.0435, 0.088], [0.044, 0.099], [0.0425, 0.1028], [0.0395, 0.1015], [0.0385, 0.092], [0.038, 0.065], [0.034, 0.045], [0, 0.036]], n), w);
-      P.add(lathe([[0.0437, 0.068], [0.0442, 0.0695], [0.0442, 0.0785], [0.0437, 0.08]], n), t);
-      P.add(limb([[0.039, 0.083, 0], [0.058, 0.09, 0], [0.072, 0.079, 0], [0.071, 0.056, 0], [0.056, 0.04, 0], [0.039, 0.041, 0]], function () { return 0.0062; }, sg(14, 8), sg(8, 6)), w);
+      // samme krus som figures.js legger i hånda (samme mål, 0,056 høyere)
+      var kr = [[0.0250, 0.0105], [0.0285, 0.0087]], q, ka = [];
+      for (q = 1; q <= 6; q++) kr.push([0.0275 + 0.012 * Math.sin(q / 6 * PI / 2), 0.0215 - 0.0128 * Math.cos(q / 6 * PI / 2)]);
+      P.add(lathe(kr.concat([[0.0395, 0.05], [0.0395, 0.0905]]), n), w);
+      P.add(lathe([[0.0395, 0.0905], [0.0396, 0.0930], [0.0397, 0.0965]], n), t);
+      for (q = 0; q <= 6; q++) ka.push([0.0378 + 0.0025 * Math.cos(q / 6 * PI), 0.1006 + 0.0025 * Math.sin(q / 6 * PI)]);
+      P.add(lathe([[0.0397, 0.0965], [0.0400, 0.0985]].concat(ka, [[0.0351, 0.0990], [0.0350, 0.0920]]), n), w);
+      P.add(limb([[0.0360, 0.0815, 0], [0.0420, 0.0818, 0], [0.0500, 0.0822, 0], [0.0576, 0.0782, 0], [0.0615, 0.0680, 0], [0.0618, 0.0550, 0], [0.0592, 0.0428, 0], [0.0537, 0.0345, 0], [0.0467, 0.0304, 0], [0.0360, 0.0293, 0]], function (s) { var e = Math.abs(s * 2 - 1); return 0.0038 + 0.0036 * Math.pow(e, 14); }, sg(24, 10), sg(10, 6)), w);
       // kaffe med lys krem langs kanten
-      P.add(lathe([[0, 0.0925], [0.026, 0.0925], [0.0345, 0.0928], [0.0385, 0.0945]].reverse(), n), '#5a2f16'); P.add(torus(0.0345, 0.0021, 5, n), '#c98a4e', mtx(0, 0.0928, 0, PI / 2, 0, 0, 1, 1, 0.5));
+      P.add(lathe([[0.0312, 0.0951], [0, 0.0951]], n), '#4e1f08'); P.add(lathe([[0.0353, 0.0960], [0.0337, 0.0952], [0.0312, 0.0951]], n), '#c07a36');
       P.add(limb([[0.05, 0.0225, 0.052], [0.0, 0.022, 0.066], [-0.045, 0.021, 0.056]], function (s) { return 0.0024 + 0.001 * s; }, 8, 6), '#d9d6cc'); P.add(sph(1, 12, 8), '#d9d6cc', mtx(-0.055, 0.0205, 0.05, 0, 0.6, 0, 0.014, 0.0035, 0.009));
       pm(P.build(), mat('glossy', '#ffffff', { vertexColors: true, rough: 0.14 }));
     });
@@ -1676,7 +1701,21 @@
         dust.c[i * 3 + 1] = 1.7 + s[1] * 2.1 + Math.sin(t * w * 0.7 + s[5] * 6.28) * 0.18;
         dust.c[i * 3 + 2] = 2.5 + (s[2] - 0.5) * 2.2 + Math.cos(t * w * 0.9 + s[4] * 3.1) * 0.25;
       }
-      void ctx;
+      var live = ctx && ctx.idle ? 1 : 0;
+      windU.value.set(t, live);
+      // løvfall fra alléen: bladene seiler ned i slynger og snur seg. Bare i levende bilde ute.
+      fall.visible = live > 0 && env.studio < 0.5;
+      if (fall.visible) {
+        for (var j = 0; j < FALL_N; j++) {
+          var q = fallSeed[j], per = 9 + q[0] * 6, x = t / per + q[1], c = Math.floor(x), f = x - c, r = frac1(q[2] + c * 0.618), r2 = frac1(q[3] + c * 0.414);
+          var sw = t * (1.5 + q[4]) + q[5] * 6.28, y = 4.6 * (1 - f * 1.12), dn = clamp(y / 0.25, 0, 1);
+          _fe.set(0.9 * Math.sin(sw) * dn, q[5] * 6.28 + t * 0.5 * dn, 1.1 * Math.cos(sw * 0.8) * dn);
+          var k = 0.75 * smooth(0, 0.06, f) * (1 - smooth(0.96, 1, f)) * (0.8 + 0.5 * q[4]);
+          _fm.compose(_fp.set(4 + r * 26 + f * 1.2 + 0.32 * Math.sin(sw), Math.max(0.035, y), (r2 < 0.5 ? -1 : 1) * (2.6 + frac1(r2 * 7) * 1.9) + 0.3 * Math.cos(sw * 0.8)), _fq.setFromEuler(_fe), _fs.set(k, k, k));
+          fall.setMatrixAt(j, _fm);
+        }
+        fall.instanceMatrix.needsUpdate = true;
+      }
     };
 
     W.dispose = function () {

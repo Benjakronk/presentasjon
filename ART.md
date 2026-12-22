@@ -721,3 +721,22 @@ Dette kapittelet går foran §1–§4 der de er uenige. «Dukkefilm», konturstr
 **Lysoppsett og ytelse (`stage3d.js`).** Det finnes to faste oppsett, ute og lyssatt. Ikke slå enkeltlys av med `visible`: hver ny kombinasjon gir et nytt sett shadere og flere sekunders stopp. `_warm()` kompilerer begge i bakgrunnen ved oppstart. Nivåene høy, middels og lav velges automatisk etter bildetid, eller med `?kvalitet=hoy|middels|lav`.
 
 **Miljøfarger.** Dag: varm sol, blått fyll. Skumring: kald, blå time med varme lykter og vinduer (fasiten på regissør-oppgaven sier «kaldt lys»). Natt: dyp blå.
+
+**Bevegelse.** Går foran §3.3, §3.7 og §3.8 der de er uenige. Alt er fortsatt en ren funksjon av tid, unntatt fjærene.
+
+- *Skuespillaget* er `Figure._act` i `figures.js`. Figuren flytter seg fra stilling til stilling og holder dem (`holdN`), med litt ettersving (`settle`). Hodepivoten er låst (± 3 mm), så utsnittene holder. I tette utsnitt dempes hodebevegelsen (`ctx.calm`).
+- *Kroppsspråk* ligger i `MOODS` som `pep`, `slump`, `fear` og `fury` (0–1). Holdningen vises også i stillbilder. Pust, vekt, skjelving og småhopp vises bare når `idle` > 0.
+- *Tale* er `FilmFigures.talk(kind, t, ut)`: fraser, stavelser, trykk og håndbevegelser. Lyden i klippespilleren bruker samme funksjon. Den som hører på, nikker (`a.listen`).
+- *Overganger* (`stage3d.js`): blikket går først, så hodet. Hofta leder, armene og hånda kommer etter (`blendPose`). Brynene leder og munnen kommer sist (`blendMood`).
+- *Fjærer:* hestehale, dusk og armer svinger litt over før de faller til ro (`spring`). Bare i levende bilde.
+- *Klippespilleren* bruker `acting: true`. Figurene lever mens filmen går og står helt stille på pause. Spilletiden er filmens tid, så bevegelsen går videre over klippene. `ed-kul-ada` er unntaket: samme klipp hver gang.
+- *Omgivelser:* løvet vaier (`windU`) og det faller blader fra alléen. Av i stillbilder og ved redusert bevegelse.
+- Endres holdning eller gange, må stillbildene i `img/shots` lages på nytt med `snapshot(id, { width: 1280, height: 720, at: 0 })`.
+
+**Hender, kopp og ermer.** Går foran §2.3 og §2.8 der de er uenige.
+
+- *Hånda* er én sammenhengende flate (`HandKin._former` og feltet i `figures.js`). Negler, rynker og skygge i foldene ligger i hudmaterialet i `look.js`, og bare på nærmeste detaljnivå.
+- *Koppgrepet* (`H_SHAPES.kopp`, `H_GREP`, `koppRamme`) er regnet ut mot målene på hanken i `H_KOPP`. Endres hanken, må grepet regnes ut på nytt.
+- *Kruset* har samme profil, stripe og kaffe i hånda (`figures.js`) og på bordet (`world.js`). Endre begge.
+- *Mansjetten* (`mansjett()`) følger huda og vris med leddet `underarm`.
+- *Pust i fingrene* blandes fra tre ferdige former (`_skinHand`), så hånda ikke regnes ut på nytt hvert bilde.
