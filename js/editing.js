@@ -361,19 +361,19 @@ window.Film = window.Film || {};
   var c_k1 = function (d) { return C('ed-akse-k1', d, 'To-skudd', 'Ada til venstre og Bo til høyre ved kafébordet.', { cam: 'K1' }); };
   var c_k2 = function (d) { return C('ed-akse-k2', d, 'Over Bos skulder', 'Vi ser Ada over Bos skulder. Hun ser mot høyre i bildet.', { cam: 'K2' }); };
   var c_k3 = function (d) { return C('ed-akse-k3', d, 'Over Adas skulder', 'Vi ser Bo over Adas skulder. Han ser mot venstre i bildet.', { cam: 'K3' }); };
-  var c_k3x = function (d) { return C('ed-akse-k3x', d, 'Bo fra feil side', 'Kameraet har krysset aksen. Nå ser Bo også mot høyre – det ser ut som de ser samme vei.', { cam: 'K3x' }); };
+  var c_k3x = function (d) { return C('ed-akse-k3x', d, 'Bo fra feil side', 'Kameraet har krysset aksen. Nå ser Bo også mot høyre, og det ser ut som de ser samme vei.', { cam: 'K3x' }); };
 
   var DEMOS = {
     'kontinuerlig-vs-klipp': {
       id: 'kontinuerlig-vs-klipp', title: 'Et klipp er et valg', topView: false,
       variants: [
         { key: 'a', label: 'Uten klipp', clips: [
-          C('ed-kvk-kjoring', 6.0, 'Kjøring: total → nær', 'Én innstilling uten klipp. Kameraet kjører rolig inn fra total til nærbilde av Ada.')
+          C('ed-kvk-kjoring', 6.0, 'Kjøring: total → nær', 'Kameraet kjører rolig inn fra total til nærbilde av Ada, uten et eneste klipp.')
         ] },
         { key: 'b', label: 'Med klipp', clips: [
           C('ed-kvk-total', 2.0, 'Total', 'Hele Ada og plassen rundt henne.'),
           C('ed-kvk-halvnaer', 2.0, 'Halvnær', 'Ada fra livet og opp.'),
-          C('ed-kvk-naer', 2.0, 'Nær', 'Hode og skuldre. Ansiktet fyller bildet.')
+          C('ed-kvk-naer', 2.0, 'Nær', 'Hodet og skuldrene til Ada fyller bildet.')
         ] }
       ]
     },
@@ -383,13 +383,13 @@ window.Film = window.Film || {};
       variants: [
         { key: 'a', label: 'Flyter', sync: true, clips: [
           C('ed-kont-total', 2.5, 'Total', 'Ada går langs fasaden mot døra, fra venstre mot høyre i bildet.'),
-          C('ed-kont-halvnaer', 2.0, 'Halvnær fra siden', 'Klippet kommer midt i skrittet. Hun går samme vei, i samme tempo.'),
-          C('ed-kont-hand', 1.5, 'Nær: hånden', 'Hånden når døra. Bevegelsen som startet i forrige bilde, fullføres her.')
+          C('ed-kont-halvnaer', 2.0, 'Halvnær fra siden', 'Klippet kommer midt i skrittet. Hun går fortsatt samme vei og i samme tempo.'),
+          C('ed-kont-hand', 1.5, 'Nær: hånden', 'Hånden når døra. Bevegelsen som begynte i forrige bilde, blir gjort ferdig her.')
         ] },
         { key: 'b', label: 'Brudd', sync: true, clips: [
           C('ed-kont-total', 2.5, 'Total', 'Ada går langs fasaden mot døra, fra venstre mot høyre i bildet.'),
           C('ed-kont-brudd', 2.0, 'Halvnær – brudd', 'Plutselig står Ada to meter lenger bak og går motsatt vei i bildet.', { at: 0 }),
-          C('ed-kont-hand', 1.5, 'Nær: hånden', 'Hånden når døra – men hvordan kom hun hit?')
+          C('ed-kont-hand', 1.5, 'Nær: hånden', 'Hånden når døra. Men hvordan kom hun hit?')
         ] }
       ]
     },
@@ -401,8 +401,8 @@ window.Film = window.Film || {};
         { key: 'b', label: 'Bryter aksen', clips: [c_k1(3.0), c_k2(2.5), c_k3x(2.5), c_k2(2.0), c_k3x(2.0)] },
         { key: 'c', label: 'Kryss lovlig', clips: [
           c_k2(2.0),
-          C('ed-akse-kryss', 3.0, 'Kjøring over aksen', 'Kameraet kjører i én sammenhengende bevegelse rundt bak Ada og over aksen. Vi ser selv at det skifter side.', { cam: 'Kjøring' }),
-          C('ed-akse-k3x', 2.0, 'Ny side', 'Den nye siden er etablert. Nå føles bildet ikke feil.', { cam: 'K3x', legal: true })
+          C('ed-akse-kryss', 3.0, 'Kjøring over aksen', 'Kameraet kjører i én sammenhengende bevegelse rundt bak Ada og over aksen. Fordi vi er med på turen, skjønner vi at vi skifter side.', { cam: 'Kjøring' }),
+          C('ed-akse-k3x', 2.0, 'Ny side', 'Nå vet vi hvor vi er, og det samme bildet kjennes ikke feil lenger.', { cam: 'K3x', legal: true })
         ] }
       ]
     },
@@ -415,8 +415,8 @@ window.Film = window.Film || {};
           C('ed-sms-ada', 2.0, 'Halvnær: Ada', 'Ada snakker, sett over Bos skulder.', { cam: 'K2' }),
           C('ed-sms-bo', 2.0, 'Halvnær: Bo', 'Bo svarer, sett over Adas skulder.', { cam: 'K3' }),
           C('ed-sms-ada-naer', 1.5, 'Nær: Ada lytter', 'Bo snakker fortsatt, men vi ser Ada som lytter.', { cam: 'K2 nær' }),
-          C('ed-sms-bo-naer', 1.5, 'Nær: Bo', 'Bo, tettere på. Samtalen blir alvorligere.', { cam: 'K3 nær' }),
-          C('ed-sms-ada-trist', 2.5, 'Nær: Adas reaksjon', 'Stillhet. Ada blir trist – reaksjonen er det viktigste bildet.', { cam: 'K2 nær' })
+          C('ed-sms-bo-naer', 1.5, 'Nær: Bo', 'Vi er kommet tettere på Bo. Samtalen blir alvorligere.', { cam: 'K3 nær' }),
+          C('ed-sms-ada-trist', 2.5, 'Nær: Adas reaksjon', 'Det er stille. Ada blir trist, og det er dette bildet scenen har ledet fram til.', { cam: 'K2 nær' })
         ], audio: [{ who: 'A', start: 0, end: 4.5 }, { who: 'B', start: 4.5, end: 9.5 }] }
       ]
     },
@@ -426,13 +426,13 @@ window.Film = window.Film || {};
       variants: [
         { key: 'a', label: 'Riktig blikk', clips: [
           C('ed-blikk-ada', 2.0, 'Halvnær: Ada ser opp', 'Ada ser opp mot høyre, ut av bildet.', { cam: 'K1' }),
-          C('ed-blikk-klokke', 2.0, 'Klokka', 'Klokka på fasaden – det hun ser på. Den er nesten tolv.', { cam: 'K2' }),
-          C('ed-blikk-redd', 1.5, 'Nær: Ada redd', 'Hun blir redd. Vi forstår hvorfor.', { cam: 'K3' })
+          C('ed-blikk-klokke', 2.0, 'Klokka', 'Dette er det hun ser på: klokka på fasaden. Den er nesten tolv.', { cam: 'K2' }),
+          C('ed-blikk-redd', 1.5, 'Nær: Ada redd', 'Hun blir redd, og vi forstår hvorfor.', { cam: 'K3' })
         ] },
         { key: 'b', label: 'Feil blikk', clips: [
           C('ed-blikk-feil-ada', 2.0, 'Halvnær: Ada ser ned', 'Ada ser ned mot venstre.', { cam: 'K1' }),
           C('ed-blikk-klokke', 2.0, 'Klokka', 'Klokka høyt oppe på fasaden.', { cam: 'K2' }),
-          C('ed-blikk-feil-redd', 1.5, 'Nær: Ada redd', 'Hun ser fortsatt ned til venstre. Blikket peker ikke mot klokka.', { cam: 'K3' })
+          C('ed-blikk-feil-redd', 1.5, 'Nær: Ada redd', 'Hun ser fortsatt ned mot venstre. Klokka henger et helt annet sted.', { cam: 'K3' })
         ] }
       ]
     },
@@ -442,10 +442,10 @@ window.Film = window.Film || {};
       variants: [
         { key: 'a', label: 'Inn- og utklipp', clips: [
           C('ed-inn-to', 2.5, 'To-skudd', 'Ada og Bo ved bordet. Det ligger et brev mellom dem.'),
-          C('ed-inn-brev', 1.5, 'Innklipp: brevet', 'Ultranært bilde av brevet på bordet – en detalj i scenen.', { tag: 'Innklipp' }),
+          C('ed-inn-brev', 1.5, 'Innklipp: brevet', 'Et ultranært bilde av brevet på bordet. Det er en detalj i scenen.', { tag: 'Innklipp' }),
           C('ed-inn-ada', 2.0, 'Nær: Ada', 'Ada ser ned på brevet.'),
-          C('ed-inn-klokke', 1.5, 'Utklipp: klokka', 'Klokka på fasaden – noe utenfor hovedbildet. Tiden har gått.', { tag: 'Utklipp' }),
-          C('ed-inn-to', 2.0, 'To-skudd', 'Tilbake til de to ved bordet.')
+          C('ed-inn-klokke', 1.5, 'Utklipp: klokka', 'Klokka på fasaden, som ikke var med i bildet av de to. Vi ser at tiden går.', { tag: 'Utklipp' }),
+          C('ed-inn-to', 2.0, 'To-skudd', 'Så er vi tilbake hos de to ved bordet.')
         ] }
       ]
     },
@@ -507,11 +507,11 @@ window.Film = window.Film || {};
       id: 'matchklipp', title: 'Matchklipp', topView: false,
       variants: [
         { key: 'a', label: 'Match', clips: [
-          C('ed-match-ball', 2.0, 'Ultranær: ballen', 'Ballen i Adas hånd – en rund form midt i bildet.'),
-          C('ed-match-maane', 2.5, 'Fullmånen', 'Fullmånen med samme størrelse og plass i bildet som ballen.')
+          C('ed-match-ball', 2.0, 'Ultranær: ballen', 'Ballen i Adas hånd er en rund form midt i bildet.'),
+          C('ed-match-maane', 2.5, 'Fullmånen', 'Fullmånen er like stor og på samme plass i bildet som ballen var.')
         ] },
         { key: 'b', label: 'Uten match', clips: [
-          C('ed-match-ball', 2.0, 'Ultranær: ballen', 'Ballen i Adas hånd – en rund form midt i bildet.'),
+          C('ed-match-ball', 2.0, 'Ultranær: ballen', 'Ballen i Adas hånd er en rund form midt i bildet.'),
           C('ed-match-maane-liten', 2.5, 'Månen i hjørnet', 'Plassen om natta. Månen er liten, oppe i venstre hjørne.')
         ] }
       ]
@@ -521,12 +521,12 @@ window.Film = window.Film || {};
       id: 'jumpcut', title: 'Jump cut', topView: true,
       variants: [
         { key: 'a', label: 'Jump cut', clips: JUMP_STATES.map(function (s, i) {
-          return C('ed-jump-' + (i + 1), 0.8, 'Halvnær ' + (i + 1), i === 0 ? 'Ada forfra i halvnært bilde.' : 'Samme bilde – men Ada har flyttet seg litt. Hun ser ut til å hoppe.', { cam: 'Forfra' });
+          return C('ed-jump-' + (i + 1), 0.8, 'Halvnær ' + (i + 1), i === 0 ? 'Ada forfra i et halvnært bilde.' : 'Det er samme bilde, men Ada har flyttet seg litt. Hun ser ut til å hoppe.', { cam: 'Forfra' });
         }) },
         { key: 'b', label: '30-gradersregelen', clips: JUMP_STATES.map(function (s, i) {
           return i % 2 === 1
-            ? C('ed-jump-' + (i + 1) + 's', 0.8, 'Nær, 40°', 'Nærbilde fra 40 grader til siden. Klippet føles som et nytt bilde, ikke et hopp.', { cam: '40°' })
-            : C('ed-jump-' + (i + 1), 0.8, 'Halvnær', 'Ada forfra i halvnært bilde.', { cam: 'Forfra' });
+            ? C('ed-jump-' + (i + 1) + 's', 0.8, 'Nær, 40°', 'Et nærbilde fra 40 grader til siden. Nå oppfatter vi det som et nytt bilde, og hoppet er borte.', { cam: '40°' })
+            : C('ed-jump-' + (i + 1), 0.8, 'Halvnær', 'Ada forfra i et halvnært bilde.', { cam: 'Forfra' });
         }) }
       ]
     },
@@ -542,7 +542,7 @@ window.Film = window.Film || {};
           C('ed-mont-5', 1.2, 'Sliten (skumring)', 'Skumring: Ada er sliten.'),
           C('ed-mont-6', 1.2, 'Knebøy (natt)', 'Natt: Ada trener fortsatt.'),
           C('ed-mont-7', 1.2, 'Løper (natt)', 'Natt: Ada løper under lyktene.'),
-          C('ed-mont-glad', 2.5, 'Overtoning: Ada glad', 'Overtoning til et nytt dagslys. Ada er glad – hun har klart det.', { transition: 'dissolve', transDur: 1.0 })
+          C('ed-mont-glad', 2.5, 'Overtoning: Ada glad', 'Bildet glir over i dagslys igjen. Ada er glad, for hun har klart det.', { transition: 'dissolve', transDur: 1.0 })
         ] }
       ]
     },
@@ -564,9 +564,9 @@ window.Film = window.Film || {};
     'overganger': {
       id: 'overganger', title: 'Overganger', topView: false,
       variants: [
-        ['klipp', 'Klipp', 'cut', 0, 'Brått: vi er bare plutselig et annet sted.'],
-        ['overtoning', 'Overtoning', 'dissolve', 1.0, 'Bildene glir over i hverandre: tid har gått.'],
-        ['fade', 'Ned- og opptoning', 'fade', 1.2, 'Via svart: en tydelig slutt og en ny start.'],
+        ['klipp', 'Klipp', 'cut', 0, 'Plutselig er vi et annet sted.'],
+        ['overtoning', 'Overtoning', 'dissolve', 1.0, 'Bildene glir over i hverandre, og vi skjønner at det har gått tid.'],
+        ['fade', 'Ned- og opptoning', 'fade', 1.2, 'Bildet går via svart, så vi merker at noe er slutt og noe nytt begynner.'],
         ['wipe', 'Wipe', 'wipe', 0.8, 'Det nye bildet skyver det gamle ut av rammen.']
       ].map(function (v) {
         return { key: v[0], label: v[1], clips: [
@@ -581,7 +581,7 @@ window.Film = window.Film || {};
       variants: [
         { key: 'rett', label: 'Rett klipp', clips: [
           C('ed-jl-ada-tal', 3.0, 'Ada', 'Ada snakker.', { cam: 'K2' }),
-          C('ed-jl-bo-tal', 3.0, 'Bo', 'Bo svarer. Lyd og bilde skifter samtidig.', { cam: 'K3' }),
+          C('ed-jl-bo-tal', 3.0, 'Bo', 'Bo svarer. Lyden og bildet skifter samtidig.', { cam: 'K3' }),
           C('ed-jl-ada-tal', 3.0, 'Ada', 'Ada snakker igjen.', { cam: 'K2' })
         ], audio: [{ who: 'A', start: 0, end: 3 }, { who: 'B', start: 3, end: 6 }, { who: 'A', start: 6, end: 9 }] },
         { key: 'l', label: 'L-klipp', clips: [
@@ -980,7 +980,7 @@ window.Film = window.Film || {};
     ui.fbKicker = el('div', 'ed-fb-kicker');
     ui.fbTitle = el('div', 'ed-fb-title');
     ui.fbDesc = el('div', 'ed-fb-desc');
-    var note = el('div', 'ed-fb-note', '3D-bildet kunne ikke startes her. Tidslinja og beskrivelsen viser hvert klipp.');
+    var note = el('div', 'ed-fb-note', '3D-bildet ville ikke starte på denne maskinen. Du kan følge klippene på tidslinja og i beskrivelsen.');
     ui.fb.appendChild(ui.fbKicker); ui.fb.appendChild(ui.fbTitle); ui.fb.appendChild(ui.fbDesc); ui.fb.appendChild(note);
     ui.fb.setAttribute('aria-live', 'polite');
     ui.screen.appendChild(ui.trans); ui.screen.appendChild(ui.black); ui.screen.appendChild(ui.fb);

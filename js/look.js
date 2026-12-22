@@ -1,63 +1,25 @@
 /* =========================================================================
- * look.js – bildestil for «Filmens virkemidler» (FilmLook)
+ * look.js – bildestil for «Filmens virkemidler» (FilmLook), versjon 2: «animasjonsfilm»
  *
- * Eier materialmodellen (mykt toon-gradientkart), tonekurven «Film»,
- * kontur (invertert skall), kontaktskygger, skyggeoppsett og kvalitetsnivåer.
- * Kontrakt: ART.md §6.2. Klassisk skript, ingen avhengigheter ved lasting –
- * Three.js sendes inn som T i FilmLook.create(T, opts).
+ * Fysisk baserte materialer med egne lysmodeller for hud (spredning under overflaten),
+ * tøy (lo og strikk), hår (hårstrå-glans), løv (gjennomskinn) og øyne (iris og hornhinne),
+ * et nøytralt omgivelseskart for refleksjoner, og etterbehandling med kontaktskygge i
+ * kroker (AO), glød, dybdeuskarphet og filmkurve.
+ * Kontrakt: ART.md §6.2 og §8. Klassisk skript; Three.js sendes inn i FilmLook.create(T, opts).
  *
- * Ærlig lys (ART §1): ingenting her legger til lys. Gradientkartet er 0 der
- * lyset ikke treffer (dotNL ≤ 0), konturen er nesten svart og uopplyst, og
- * det finnes ingen selvlysende hud-triks. Eneste kantlys er et smalt, fresnel-
- * vektet bidrag fra lyset motoren merker som baklys (setFigureLight) – det
- * finnes bare når baklyset er på (AD runde 1 pkt. 3). Figurenes ambientlys
- * dempes i svært mørke oppsett, og konturen blir svart, så silhuetter blir
- * helt mørke (pkt. 7).
+ * Ærlig lys (ART §1) gjelder fortsatt: ingenting her legger til lys. Refleksjoner fra
+ * omgivelsene følger omgivelseslyset i shoten, og i silhuett/low-key er de borte.
  * ========================================================================= */
 (function () {
   'use strict';
 
-  var VERSION = 1;
+  var VERSION = 2;
   var LEVELS = ['low', 'medium', 'high'];
   var LAYERS = { WORLD: 0, HELPERS: 1, HIDDEN_ACTOR: 2, CAMERA_ONLY: 3 };
 
   /* ---------------------------------------------------------------------
    * Kurver (ett sted – brukes både i JS-tabeller og i GLSL)
    * --------------------------------------------------------------------- */
-
-  /* Gradientkartet: lysmengde som funksjon av dotNL (0 = streiflys, 1 = rett på).
-     Kontrollpunkter etter ART §5.1, justert mot testkula: slak skyggesone,
-     myk terminator, slak lyssone. Monoton kubisk Hermite gir runde overganger. */
-  var GRAD_PTS = [[0.0, 0.0], [0.30, 0.10], [0.52, 0.62], [1.0, 1.0]];
-  var GRAD_N = 64;
-
-  function monoHermite(pts) {
-    // Fritsch–Carlson: monoton, ingen oversving
-    var n = pts.length, d = [], m = [], i;
-    for (i = 0; i < n - 1; i++) d.push((pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]));
-    m.push(d[0]);
-    for (i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2);
-    m.push(d[n - 2]);
-    for (i = 0; i < n - 1; i++) {
-      if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
-      var a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
-      if (s > 9) { var t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
-    }
-    return function (x) {
-      if (x <= pts[0][0]) return pts[0][1];
-      if (x >= pts[n - 1][0]) return pts[n - 1][1];
-      var k = 0;
-      while (k < n - 2 && x > pts[k + 1][0]) k++;
-      var h = pts[k + 1][0] - pts[k][0], u = (x - pts[k][0]) / h, u2 = u * u, u3 = u2 * u;
-      return (2 * u3 - 3 * u2 + 1) * pts[k][1] + (u3 - 2 * u2 + u) * h * m[k] +
-             (-2 * u3 + 3 * u2) * pts[k + 1][1] + (u3 - u2) * h * m[k + 1];
-    };
-  }
-  var gradCurve = monoHermite(GRAD_PTS);
-  /* Hud (AD r2 pkt. 4): ren rampe med tre trinn (skygge / halvtone / lys) og myke overganger, slik at
-     sma ujevnheter i normalene ikke blir flekker. */
-  var SKIN_PTS = [[0.0, 0.0], [0.12, 0.1], [0.28, 0.2], [0.5, 0.62], [0.72, 0.88], [1.0, 1.0]];
-  var skinCurve = monoHermite(SKIN_PTS);
 
   /* Tonekurven «Film»: lineær til 0,55, eksponentiell skulder mot 1,0
      (C1-kontinuerlig i 0,55; 0,9998 ved 4,0). Ingen tå. */
@@ -80,6 +42,8 @@
     '}',
     'vec3 filmCurve( vec3 c ) {',
     '  c = max( c, vec3( 0.0 ) );',
+    '  float l0 = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );',
+    '  c = max( mix( vec3( l0 ), c, 1.1 ), vec3( 0.0 ) );',
     '  vec3 p = vec3( filmShoulder( c.r ), filmShoulder( c.g ), filmShoulder( c.b ) );',
     '  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );',
     '  vec3 q = c * ( filmShoulder( l ) / max( l, 1e-5 ) );',
@@ -110,7 +74,6 @@
   var MARK = '/*FilmLook*/';
   function patchChunks(T) {
     var S = T.ShaderChunk, ok = true;
-    S_CHUNK = S;
     // 1. CustomToneMapping = «Film»
     var tm = S.tonemapping_pars_fragment;
     if (tm.indexOf(MARK) < 0) {
@@ -120,28 +83,18 @@
           '\nvec3 CustomToneMapping( vec3 color ) { return filmCurve( toneMappingExposure * color ); }');
       } else ok = false;
     }
-    // 2. Gradientkart som funksjon av dotNL (0–1) i stedet for halv-Lambert.
-    //    Baksiden (dotNL ≤ 0) får alltid 0 – ellers ville baklys lyse opp fronten.
-    if (S.gradientmap_pars_fragment.indexOf(MARK) < 0) {
-      S.gradientmap_pars_fragment = [
-        MARK,
-        '#ifdef USE_GRADIENTMAP',
-        '  uniform sampler2D gradientMap;',
-        '#endif',
-        'vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {',
-        '  float dotNL = clamp( dot( normal, lightDirection ), 0.0, 1.0 );',
-        '  #ifdef USE_GRADIENTMAP',
-        '    float g = texture2D( gradientMap, vec2( ' + (0.5 / GRAD_N).toFixed(8) + ' + dotNL * ' + ((GRAD_N - 1) / GRAD_N).toFixed(8) + ', 0.5 ) ).r;',
-        '  #else',
-        '    float g = dotNL;',
-        '  #endif',
-        '  #ifdef FILM_SKIN',
-        '    return vec3( g ) * mix( vec3( 1.0, 0.88, 0.80 ), vec3( 1.0 ), smoothstep( 0.04, 0.65, g ) );',
-        '  #else',
-        '    return vec3( g );',
-        '  #endif',
-        '}'
-      ].join('\n');
+    // 2. Fysisk lysmodell med egne varianter for hud, tøy, hår og løv
+    var ph = S.lights_physical_pars_fragment;
+    if (ph.indexOf(MARK) < 0) {
+      var a = ph.indexOf('void RE_Direct_Physical('), b = ph.indexOf('void RE_IndirectDiffuse_Physical(');
+      if (a > 0 && b > a) {
+        S.lights_physical_pars_fragment = ph.slice(0, a) + MARK + '\n' + DIRECT_GLSL + '\n' + ph.slice(b);
+      } else ok = false;
+      // omgivelseskartet gir bare refleksjoner (det diffuse kommer fra hemisfærelyset), farget av miljøet
+      var ev = S.envmap_physical_pars_fragment;
+      ev = ev.replace(/vec3 getIBLIrradiance\( const in vec3 normal \) \{[\s\S]*?\n\t\}/, 'uniform vec3 uFilmEnvSky;\nuniform vec3 uFilmEnvGnd;\nvec3 getIBLIrradiance( const in vec3 normal ) { return vec3( 0.0 ); }')
+        .replace('return envMapColor.rgb * envMapIntensity;', 'return envMapColor.rgb * mix( uFilmEnvGnd, uFilmEnvSky, smoothstep( -0.35, 0.35, reflectVec.y ) );');
+      if (ev.indexOf('uFilmEnvGnd, uFilmEnvSky') < 0) ok = false; else S.envmap_physical_pars_fragment = ev;
     }
     // 3. PCFSoft: shadowRadius skalerer filterrutenettet (1 = vanlig PCFSoft).
     //    Gir lesbar forskjell mellom hardt og mykt lys også i «høy».
@@ -183,67 +136,240 @@
     if (!ok) { try { console.warn('[FilmLook] ukjent Three-versjon: noen shader-tilpasninger ble hoppet over'); } catch (e) { /* */ } }
   }
 
-  /* Figurmaterialer (hud, tøy, hår): baklysets kant + demping av ambientlys i mørke oppsett.
-     uFilmRimPos = baklysets posisjon (verden), uFilmRimCol = farge × styrke (0 når baklyset er av).
-     Kanten: fresnel (1 − N·V) × N·L mot baklyset → smal, lys kant på hårets og skuldrenes kontur. */
-  var FIG_DECL = [
-    'uniform vec3 uFilmRimPos;',
-    'uniform vec3 uFilmRimCol;',
-    'uniform float uFilmAmbK;',
-    'uniform float uFilmEyeMin;'
-  ].join('\n');
-  var FIG_CODE = [
-    '#ifdef FILM_FIG',
-    '{',
-    '  reflectedLight.indirectDiffuse *= uFilmAmbK;',
-    '  #ifdef FILM_SKIN',
-    // kald himmel dempes pa hud: skyggesiden blir varm, ikke gra (AD r2 pkt. 4)
-    '  { float fA = dot( reflectedLight.indirectDiffuse, vec3( 0.2126, 0.7152, 0.0722 ) );',
-    '    reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, fA * vec3( 1.12, 0.96, 0.84 ), 0.75 ) * 0.85; }',
-    '  #endif',
-    '  vec3 fL = ( viewMatrix * vec4( uFilmRimPos, 1.0 ) ).xyz + vViewPosition;',
-    '  fL = normalize( fL );',
-    '  vec3 fV = normalize( vViewPosition );',
-    '  float fNV = clamp( dot( normal, fV ), 0.0, 1.0 );',
-    '  float fNL = dot( normal, fL );',
-    // smal kant (AD r2 pkt. 15): hoy eksponent, lampens farge blandet med materialfargen
-    '  float fRim = pow( smoothstep( 0.55, 1.0, 1.0 - fNV ), 2.2 ) * smoothstep( 0.0, 0.35, fNL );',
-    '  reflectedLight.directDiffuse += uFilmRimCol * fRim * mix( diffuseColor.rgb, vec3( 0.75 ), FILM_RIM_MIX );',
-    '}',
-    '#endif'
-  ].join('\n');
-  function figCompile(shader) {
-    var u = this.userData.filmFigU;
-    shader.uniforms.uFilmRimPos = u.pos; shader.uniforms.uFilmRimCol = u.col; shader.uniforms.uFilmAmbK = u.amb; shader.uniforms.uFilmEyeMin = u.eyeMin;
-    if (u.grad) shader.uniforms.uFilmGrad = u.grad;
-    var fs = shader.fragmentShader;
-    fs = FIG_DECL + '\n' + (u.grad ? 'uniform sampler2D uFilmGrad;\n' : '') + fs;
-    if (u.grad) {
-      // øyne (Phong): samme lysfall som huden (gradientkartet), så øyehvitene ikke lyser på skyggesiden
-      var ch = S_CHUNK.lights_phong_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;',
-        'vec3 irradiance = texture2D( uFilmGrad, vec2( ' + (0.5 / GRAD_N).toFixed(8) + ' + dotNL * ' + ((GRAD_N - 1) / GRAD_N).toFixed(8) + ', 0.5 ) ).r * directLight.color;');
-      fs = fs.replace('#include <lights_phong_pars_fragment>', ch);
-      // øyet ligger i en hule: litt mindre himmellys enn huden rundt
-      fs = fs.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= uFilmAmbK * 0.7;');
-      // oyehviten holdes lys i alle opplyste oppsett (AD r2 pkt. 5): minst uFilmEyeMin x albedo, 0 i silhuett/low-key
-      fs = fs.replace('#include <opaque_fragment>', 'outgoingLight = max( outgoingLight, diffuseColor.rgb * uFilmEyeMin );\n#include <opaque_fragment>');
-    } else {
-      fs = fs.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + FIG_CODE);
+  /* Direkte lys (erstatter RE_Direct_Physical). FILM_LOW: bare diffust lys. */
+  var DIRECT_GLSL = `
+vec3 filmHairT = vec3( 0.0, 1.0, 0.0 );
+float filmHairShift = 0.0;
+void RE_Direct_Physical( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+	if ( directLight.color.r + directLight.color.g + directLight.color.b < 1e-6 ) return;   // lys med styrke 0 (se lysoppsettene i stage3d)
+	float fNL = dot( geometryNormal, directLight.direction );
+	float dotNL = saturate( fNL );
+	vec3 irradiance = dotNL * directLight.color;
+	#ifdef FILM_LOW
+		#ifdef FILM_SKIN
+			irradiance = directLight.color * saturate( ( fNL + vec3( 0.28, 0.14, 0.10 ) ) / vec3( 1.28, 1.14, 1.10 ) );
+		#endif
+		reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
+	#else
+		float fNV = saturate( dot( geometryNormal, geometryViewDir ) );
+		float fBk = smoothstep( -0.97, -0.80, dot( directLight.direction, geometryViewDir ) );   // rent motlys: ren silhuett
+		#if defined( FILM_SKIN )
+			// spredning under huden: rødt lys når lenger rundt formen enn grønt og blått
+			vec3 fW = vec3( 0.42, 0.17, 0.10 ) * fBk;
+			vec3 fD = pow( saturate( ( fNL + fW ) / ( 1.0 + fW ) ), 1.0 + fW );
+			reflectedLight.directDiffuse += directLight.color * fD * BRDF_Lambert( material.diffuseColor );
+			reflectedLight.directSpecular += irradiance * fBk * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );
+			// fjon: svak, bred kant der lyset treffer
+			reflectedLight.directDiffuse += directLight.color * saturate( fNL * 0.8 + 0.2 ) * pow( 1.0 - fNV, 4.0 ) * 0.10 * material.diffuseColor;
+		#elif defined( FILM_CLOTH )
+			float fWr = saturate( ( fNL + 0.12 ) / 1.12 );
+			reflectedLight.directDiffuse += directLight.color * fWr * BRDF_Lambert( material.diffuseColor );
+			// lo i stoffet lyser opp mot kanten
+			reflectedLight.directDiffuse += directLight.color * saturate( fNL * 0.85 + 0.15 ) * pow( 1.0 - fNV, 3.0 ) * 0.16 * sqrt( material.diffuseColor );
+		#elif defined( FILM_HAIR )
+			float fWh = saturate( ( fNL + 0.25 ) / 1.25 );
+			reflectedLight.directDiffuse += directLight.color * fWh * BRDF_Lambert( material.diffuseColor );
+			vec3 fH = normalize( directLight.direction + geometryViewDir );
+			float fV = saturate( fNL * 2.0 + 0.25 );
+			float t1 = dot( normalize( filmHairT + geometryNormal * ( filmHairShift * 0.22 + 0.06 ) ), fH );
+			float t2 = dot( normalize( filmHairT + geometryNormal * ( filmHairShift * 0.3 - 0.12 ) ), fH );
+			float s1 = pow( max( 0.0, 1.0 - t1 * t1 ), 60.0 ), s2 = pow( max( 0.0, 1.0 - t2 * t2 ), 14.0 );
+			reflectedLight.directSpecular += directLight.color * fV * ( s1 * 0.045 + s2 * 0.20 * material.diffuseColor ) * fBk;
+		#elif defined( FILM_LEAF )
+			float fWl = saturate( ( fNL + 0.25 ) / 1.25 );
+			vec3 fT = saturate( - dot( directLight.direction, geometryViewDir ) * 0.6 + 0.4 ) * vec3( 1.1, 1.0, 0.45 ) * 0.30;
+			reflectedLight.directDiffuse += directLight.color * ( fWl + fT ) * BRDF_Lambert( material.diffuseColor );
+			reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material ) * 0.5;
+		#else
+			#ifdef FILM_EYE
+				irradiance *= fBk;
+			#endif
+			reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );
+			reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
+		#endif
+	#endif
+}`;
+
+  /* Detaljer på figurene: attributtet aFilm (vec4).
+     Tøy/hår: xy = lengdemål langs flaten i meter (u rundt, v langs), w = slag
+       (1 strikk, 2 ribb, 3 denim, 4 vevd jakkestoff, 5 lær/gummi, 6 hårstrå, 7 ull/dusk).
+     Hud: xyz = hvilepunkt i hodets rom, w = 10 på hodet (kinn, nese, lepper, fregner males per piksel).
+     Øyne: xyz = hvileretning på øyeeplet, w = 1 på eplet. */
+  var VERT_DECL = 'attribute vec4 aFilm;\nvarying vec4 vFilm;\n';
+  var DETAIL_DECL = `
+varying vec4 vFilm;
+float filmH1( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
+float filmN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+	return mix( mix( filmH1( i ), filmH1( i + vec2( 1.0, 0.0 ) ), f.x ), mix( filmH1( i + vec2( 0.0, 1.0 ) ), filmH1( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }
+// høyde (0–1) for hvert stoffslag; .y = skala for demping på avstand
+float filmKnit( vec2 q ) {
+	vec2 c = vec2( q.x / 0.0105, q.y / 0.0088 );
+	float fx = fract( c.x ) - 0.5, l = abs( fx ) * 2.0;
+	float fy = fract( c.y + l * 0.62 ) - 0.5;
+	float leg = sqrt( max( 0.0, sin( 3.14159 * clamp( l * 0.92 + 0.04, 0.0, 1.0 ) ) ) );
+	return leg * ( 0.62 + 0.38 * cos( 6.28318 * fy ) );
+}
+float filmCloth( vec2 q, float k ) {
+	if ( k < 1.5 ) return filmKnit( q );
+	if ( k < 2.5 ) { float r = 0.5 + 0.5 * cos( 6.28318 * q.x / 0.0115 ); return pow( r, 0.7 ) * ( 0.86 + 0.14 * cos( 6.28318 * q.y / 0.0065 ) ); }
+	if ( k < 3.5 ) return 0.5 + 0.35 * sin( 6.28318 * ( q.x + q.y * 0.8 ) / 0.0034 ) + 0.3 * ( filmN( q * vec2( 260.0, 60.0 ) ) - 0.5 );
+	if ( k < 4.5 ) return 0.5 + 0.4 * ( filmN( q * 340.0 ) - 0.5 );
+	if ( k < 5.5 ) return 0.5 + 0.5 * ( filmN( q * 190.0 ) - 0.5 );
+	if ( k < 6.5 ) return filmN( vec2( q.x * 520.0, q.y * 7.0 ) ) * 0.6 + filmN( vec2( q.x * 1500.0, q.y * 11.0 ) ) * 0.4;
+	return filmN( q * 420.0 ) * 0.6 + filmN( q * 900.0 ) * 0.4;
+}
+vec2 filmAmp( float k ) { // x = høyde i meter, y = minste mønstermål i meter
+	if ( k < 1.5 ) return vec2( 0.00135, 0.0088 );
+	if ( k < 2.5 ) return vec2( 0.0019, 0.0115 );
+	if ( k < 3.5 ) return vec2( 0.00022, 0.0040 );
+	if ( k < 4.5 ) return vec2( 0.00014, 0.0040 );
+	if ( k < 5.5 ) return vec2( 0.00022, 0.0060 );
+	if ( k < 6.5 ) return vec2( 0.00060, 0.0036 );
+	return vec2( 0.0014, 0.0040 );
+}
+vec3 filmBump( vec3 sp, vec3 N, vec2 dH ) {
+	vec3 sx = dFdx( sp ), sy = dFdy( sp );
+	vec3 R1 = cross( sy, N ), R2 = cross( N, sx );
+	float det = dot( sx, R1 );
+	return normalize( abs( det ) * N - sign( det ) * ( dH.x * R1 + dH.y * R2 ) );
+}
+float filmHv = 1.0;
+float filmFade = 0.0;
+`;
+  var FIG_DECL = 'uniform vec3 uFilmRimPos;\nuniform vec3 uFilmRimCol;\nuniform float uFilmAmbK;\nuniform float uFilmEyeMin;\n';
+
+  /* Farge per piksel (før lys) */
+  var COLOR_CLOTH = `
+{
+	vec2 fq = vFilm.xy; float fk = vFilm.w;
+	if ( fk > 0.5 ) {
+		vec2 am = filmAmp( fk );
+		vec2 fw = fwidth( fq );
+		filmFade = 1.0 - smoothstep( 0.30, 0.75, max( fw.x, fw.y ) / am.y );
+		#ifdef FILM_HAIRMAT
+			filmFade = 1.0 - smoothstep( 0.6, 1.8, fw.x / am.y );
+		#endif
+		if ( filmFade > 0.0 ) filmHv = filmCloth( fq, fk );
+		float dk = fk < 2.5 ? 0.42 : ( fk < 3.5 ? 0.30 : ( fk < 5.5 ? 0.16 : ( fk < 6.5 ? 0.55 : 0.4 ) ) );
+		float hm = fk < 2.5 ? 0.62 : 0.5;
+		diffuseColor.rgb *= 1.0 + dk * ( filmHv - hm ) * filmFade;
+		// store, rolige variasjoner så flatene ikke blir plastaktige
+		diffuseColor.rgb *= 0.95 + 0.10 * filmN( fq * vec2( 17.0, 13.0 ) );
+	}
+}`;
+  var NORMAL_CLOTH = `
+{
+	float fk = vFilm.w;
+	if ( fk > 0.5 && filmFade > 0.0 ) {
+		vec2 fq = vFilm.xy;
+		float a = filmAmp( fk ).x * filmFade;
+		vec2 dH = vec2( filmCloth( fq + dFdx( fq ), fk ), filmCloth( fq + dFdy( fq ), fk ) ) - filmHv;
+		normal = filmBump( - vViewPosition, normal, dH * a );
+	}
+	#ifdef FILM_HAIRMAT
+	{
+		vec3 px = dFdx( - vViewPosition ), py = dFdy( - vViewPosition );
+		vec2 qx = dFdx( vFilm.xy ), qy = dFdy( vFilm.xy );
+		float dt = qx.x * qy.y - qx.y * qy.x;
+		vec3 tg = ( py * qx.x - px * qy.x ) * ( dt < 0.0 ? - 1.0 : 1.0 );
+		tg -= normal * dot( tg, normal );
+		filmHairT = dot( tg, tg ) > 1e-16 ? normalize( tg ) : vec3( 0.0, 1.0, 0.0 );
+		filmHairShift = ( filmHv - 0.5 ) * 1.4 * filmFade + ( filmN( vFilm.xy * vec2( 90.0, 3.0 ) ) - 0.5 ) * 0.7;
+	}
+	#endif
+}`;
+  var COLOR_SKIN = `
+if ( vFilm.w > 5.0 ) {
+	vec3 hp = vFilm.xyz; float ax = abs( hp.x );
+	float fr = smoothstep( 0.02, 0.09, hp.z );
+	vec3 bl = uFilmBlush.rgb;
+	float ck = exp( - ( ( ax - uFilmFace.x ) * ( ax - uFilmFace.x ) * 1.0 + ( hp.y - uFilmFace.y ) * ( hp.y - uFilmFace.y ) * 1.7 ) / 0.00115 ) * fr;
+	float ns = exp( - dot( hp - uFilmNose.xyz, hp - uFilmNose.xyz ) / 0.00055 );
+	float er = smoothstep( 0.136, 0.160, ax ) * ( 1.0 - fr );
+	diffuseColor.rgb = mix( diffuseColor.rgb, bl, clamp( ck * 0.52 + ns * 0.36 + er * 0.42, 0.0, 0.75 ) );
+	// fregner over nese og kinn
+	if ( uFilmBlush.a > 0.0 ) {
+		vec2 fp = hp.xy * 150.0; vec2 ic = floor( fp ), fc = fract( fp ) - 0.5;
+		float hh = filmH1( ic + 3.7 );
+		vec2 of = ( vec2( filmH1( ic + 11.0 ), filmH1( ic + 29.0 ) ) - 0.5 ) * 0.55;
+		float sp = ( 1.0 - smoothstep( 0.10, 0.30, length( fc - of ) / ( 0.6 + 0.6 * hh ) ) ) * step( 0.52, hh );
+		float zn = exp( - ( ( ax - 0.040 ) * ( ax - 0.040 ) * 0.7 + ( hp.y - uFilmFace.y - 0.012 ) * ( hp.y - uFilmFace.y - 0.012 ) * 3.0 ) / 0.0011 ) * fr;
+		diffuseColor.rgb *= 1.0 - vec3( 0.16, 0.30, 0.36 ) * sp * zn * uFilmBlush.a * ( 1.0 - smoothstep( 0.4, 1.2, fwidth( fp.x ) ) );
+	}
+	diffuseColor.rgb *= 0.975 + 0.05 * filmN( hp.xy * 60.0 + hp.z * 40.0 );
+}`;
+  /* Øyet: iris med stråler, mørk ytterring, lys bue nederst, pupill; hornhinna er selve glansen. */
+  var COLOR_EYE = `
+if ( vFilm.w > 0.5 ) {
+	vec3 ed = normalize( vFilm.xyz );
+	float ea = acos( clamp( ed.z, - 1.0, 1.0 ) ); float ph = atan( ed.y, ed.x );
+	float rI = 0.66 * uFilmEye.y, rP = 0.29 * uFilmEye.x * uFilmEye.y;
+	float aw = max( fwidth( ea ), 0.004 );
+	float t = clamp( ( ea - rP ) / ( rI - rP ), 0.0, 1.0 );
+	float ray = filmN( vec2( ph * 9.0, t * 1.6 ) ) * 0.6 + filmN( vec2( ph * 23.0, t * 3.0 + 7.0 ) ) * 0.4;
+	vec3 ic = mix( uFilmIrisB, uFilmIrisA, smoothstep( 0.0, 0.75, t ) );
+	ic *= 0.62 + 0.75 * ray;
+	ic *= 1.0 + 0.95 * smoothstep( 0.25, - 0.85, ed.y / max( rI, 0.01 ) ) * smoothstep( 0.05, 0.6, t );
+	ic *= mix( 1.0, 0.30, smoothstep( 0.72, 1.0, t ) );
+	ic = mix( vec3( 0.004 ), ic, smoothstep( rP - aw, rP + aw + 0.02, ea ) );
+	vec3 wh = diffuseColor.rgb * mix( vec3( 1.0 ), vec3( 0.93, 0.84, 0.80 ), smoothstep( 0.75, 1.5, ea ) );
+	diffuseColor.rgb = mix( ic, wh, smoothstep( rI - aw, rI + aw + 0.025, ea ) );
+}`;
+  /* Baklysets kant + demping av omgivelseslys i mørke oppsett */
+  var FIG_CODE = `
+{
+	reflectedLight.indirectDiffuse *= uFilmAmbK;
+	reflectedLight.indirectSpecular *= uFilmAmbK;
+	#ifdef FILM_SKIN
+	{ // spredt lys fra himmelen blir varmt på vei gjennom huden
+		float fA = dot( reflectedLight.indirectDiffuse, vec3( 0.2126, 0.7152, 0.0722 ) );
+		reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, fA * vec3( 1.16, 0.95, 0.84 ), 0.6 );
+	}
+	#endif
+	#ifndef FILM_LOW
+	vec3 rL = normalize( ( viewMatrix * vec4( uFilmRimPos, 1.0 ) ).xyz + vViewPosition );
+	float rNV = clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+	float fRim = pow( smoothstep( 0.45, 1.0, 1.0 - rNV ), 2.0 ) * smoothstep( 0.0, 0.35, dot( normal, rL ) );
+	reflectedLight.directDiffuse += uFilmRimCol * fRim * mix( diffuseColor.rgb, vec3( 0.75 ), FILM_RIM_MIX );
+	#endif
+}`;
+
+  /* Felles onBeforeCompile for alle fysiske materialer */
+  function filmCompile(shader) {
+    var ud = this.userData, u = ud.filmU, d = this.defines || {}, k;
+    for (k in u) shader.uniforms[k] = u[k];
+    var fs = shader.fragmentShader, vs = shader.vertexShader;
+    var fig = d.FILM_FIG !== undefined, det = d.FILM_DETAIL !== undefined;
+    var decl = '';
+    if (fig) decl += FIG_DECL;
+    if (det) {
+      decl += DETAIL_DECL;
+      if (d.FILM_SKIN !== undefined) decl += 'uniform vec4 uFilmBlush;\nuniform vec4 uFilmFace;\nuniform vec4 uFilmNose;\n';
+      if (d.FILM_EYE !== undefined) decl += 'uniform vec4 uFilmEye;\nuniform vec3 uFilmIrisA;\nuniform vec3 uFilmIrisB;\n';
+      vs = VERT_DECL + vs.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFilm = aFilm;');
+      var col = d.FILM_EYE !== undefined ? COLOR_EYE : (d.FILM_SKIN !== undefined ? COLOR_SKIN : COLOR_CLOTH);
+      fs = fs.replace('#include <color_fragment>', '#include <color_fragment>\n' + col);
+      if (d.FILM_EYE === undefined && d.FILM_SKIN === undefined) {
+        fs = fs.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#ifndef FILM_LOW\n' + NORMAL_CLOTH + '\n#endif');
+      }
     }
-    shader.fragmentShader = fs;
+    if (fig) fs = fs.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + FIG_CODE);
+    // øyehviten holdes lesbar i opplyste oppsett, 0 i silhuett/low-key
+    if (d.FILM_EYE !== undefined) fs = fs.replace('#include <opaque_fragment>', 'outgoingLight = max( outgoingLight, diffuseColor.rgb * uFilmEyeMin );\n#include <opaque_fragment>');
+    // filmHairT m.m. deklareres i lyschunken; stoffdetaljene må komme etter den
+    if (decl) fs = fs.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + decl);
+    shader.fragmentShader = fs; shader.vertexShader = vs;
   }
-  function figKey() { return this.userData.filmFigU.grad ? 'filmEye1' : 'filmFig1'; }
-  var S_CHUNK = null;
+  function filmKey() { var d = this.defines || {}, a = []; for (var k in d) if (k.indexOf('FILM') === 0) a.push(k + d[k]); return 'film2|' + a.sort().join('|'); }
 
   /* ---------------------------------------------------------------------
    * Kvalitetstabell (ART §5.6)
    * --------------------------------------------------------------------- */
   var QUAL = {
-    high:   { pr: 2,    msaa: 4, shadows: true,  soft: true,  sun: 2048, key: 2048, post: true, vignette: 0.12, toon: true,  outlineK: 1.0,  detail: 1 },
-    medium: { pr: 1.25, msaa: 2, shadows: true,  soft: false, sun: 1024, key: 1024, post: true, vignette: 0,    toon: true,  outlineK: 1.0,  detail: 1 },
-    // lav: ingen solskygge (kontaktskygger ute), men skyggekart for studioets key-lys (512 px, hard PCF)
-    // når motoren melder at studioskygge trengs (setKeyShadowActive) – ellers viser «Hardt lys» ingenting
-    low:    { pr: 1,    msaa: 0, shadows: true,  keyOnly: true, soft: false, sun: 0, key: 512, post: false, vignette: 0, toon: false, outlineK: 1.15, detail: 0.5 }
+    high:   { pr: 1.25, msaa: 4, shadows: true,  soft: true,  sun: 2048, key: 2048, post: true, vignette: 0.16, rich: true,  detail: 1, ao: 1, bloom: 1 },
+    medium: { pr: 1.15, msaa: 2, shadows: true,  soft: true,  sun: 1024, key: 1024, post: true, vignette: 0.12, rich: true,  detail: 1, ao: 1, bloom: 1 },
+    // lav: ingen solskygge (kontaktskygger ute), men skyggekart for studioets key-lys når det trengs
+    low:    { pr: 1,    msaa: 0, shadows: true,  keyOnly: true, soft: false, sun: 0, key: 512, post: false, vignette: 0, rich: false, detail: 0.6, ao: 0, bloom: 0 }
   };
   function normLevel(q) {
     if (q === 'hoy' || q === 'høy') return 'high';
@@ -252,9 +378,8 @@
     return QUAL[q] ? q : 'high';
   }
 
-  var ROLES = { clay: 1, skin: 1, cloth: 1, hair: 1, ground: 1, glossy: 1, emissive: 1, unlit: 1, helper: 1 };
-  var OUTLINE_K = 0.28;                       // eierfarge × 0,28 (i sRGB)
-  var OUTLINE_K_LIN = Math.pow(OUTLINE_K, 2.2); // samme mørkning for lineære vertexfarger
+  var ROLES = { clay: 1, skin: 1, cloth: 1, hair: 1, foliage: 1, ground: 1, glossy: 1, emissive: 1, unlit: 1, helper: 1 };
+  var ROUGH = { clay: 0.82, skin: 0.52, cloth: 0.95, hair: 0.6, foliage: 0.7, ground: 0.9, glossy: 0.16, emissive: 0.6 };
 
   /* =====================================================================
    * Look-instansen
@@ -270,7 +395,9 @@
     this._mats = [];
     this._texs = [];
     this._cache = {};
-    this._toon = [];           // materialer med gradientkart (byttes toon ↔ lambert)
+    this._phys = [];           // fysiske materialer (FILM_LOW av/på ved nivåbytte)
+    this._env = null;          // omgivelseskart (PMREM), lages i setupRenderer
+    this._posts = [];
     this._outCache = {};
     this._blobs = [];          // { mesh, mat, base, fade }
     this._blobMats = {};
@@ -281,41 +408,16 @@
     this._disposed = false;
     // delte biter
     this._vp = new T.Vector4();
-    this._uVpH = { value: 900 };
-    this._uOutK = { value: this._q.outlineK };
-    this._uOutL = { value: 1 };              // konturens lyshet: 0 (svart) i mørke oppsett
-    this._figU = { pos: { value: new T.Vector3(0, 10, -10) }, col: { value: new T.Color(0, 0, 0) }, amb: { value: 1 }, eyeMin: { value: 0.6 }, grad: null };
-    this._eyeU = null;
+    var C = T.Color;
+    this._figU = { pos: { value: new T.Vector3(0, 10, -10) }, col: { value: new C(0, 0, 0) }, amb: { value: 1 }, eyeMin: { value: 0.3 } };
+    this._envU = { sky: { value: new C(0.5, 0.5, 0.5) }, gnd: { value: new C(0.2, 0.2, 0.2) } };
     this._keyActive = true;
-    this._toonMap = this._makeGrad(function (x) { return gradCurve(x); });
-    this._lamMap = this._makeGrad(function (x) { return x; });
-    this._skinMap = this._makeGrad(function (x) { return skinCurve(x); });
     this._depthMats = {};
-    this._eyeU = { pos: this._figU.pos, col: this._figU.col, amb: this._figU.amb, eyeMin: this._figU.eyeMin, grad: { value: this._q.toon ? this._toonMap : this._lamMap } };
     this._blobGeo = null;
     this._blobTex = null;
     this._glowTex = null;
-    var self = this;
-    // én delt funksjon (ingen closure per mesh eller per bilde)
-    this._outlineBefore = function (renderer) {
-      renderer.getCurrentViewport(self._vp);
-      if (self._vp.w > 0) self._uVpH.value = self._vp.w;
-    };
   }
   var LP = Look.prototype;
-
-  LP._makeGrad = function (fn) {
-    var T = this.T, data = new Uint8Array(GRAD_N);
-    for (var i = 0; i < GRAD_N; i++) data[i] = Math.round(Math.max(0, Math.min(1, fn(i / (GRAD_N - 1)))) * 255);
-    var tex = new T.DataTexture(data, GRAD_N, 1, T.RedFormat, T.UnsignedByteType);
-    tex.magFilter = T.LinearFilter; tex.minFilter = T.LinearFilter;
-    tex.wrapS = T.ClampToEdgeWrapping; tex.wrapT = T.ClampToEdgeWrapping;
-    tex.generateMipmaps = false;
-    tex.colorSpace = T.NoColorSpace;
-    tex.needsUpdate = true;
-    this._texs.push(tex);
-    return tex;
-  };
 
   /* ---------------- Materialer ---------------- */
   function hexOf(T, c) {
@@ -348,15 +450,15 @@
     var key = null;
     if (!opts.own) {
       key = [role, hexOf(T, col), vc ? 1 : 0, opts.map ? opts.map.uuid : '-', emi == null ? '-' : hexOf(T, emi), emiI,
-        transparent ? 1 : 0, op, depthWrite ? 1 : 0, side, fog ? 1 : 0, blending, opts.eye ? 1 : 0].join('|');
+        transparent ? 1 : 0, op, depthWrite ? 1 : 0, side, fog ? 1 : 0, blending, opts.eye ? 1 : 0, opts.rough == null ? '-' : opts.rough, opts.metal || 0, opts.normalMap ? opts.normalMap.uuid : '-', opts.normalScale || 1].join('|');
       if (this._cache[key]) return this._cache[key];
     }
     var m;
     try {
-      m = this._newMat(role, col, vc, opts.map || null, emi, emiI);
+      m = this._newMat(role, col, vc, opts.map || null, emi, emiI, opts);
     } catch (e) {
       try { console.warn('[FilmLook] materialet kunne ikke lages (' + (e && e.message) + ') – bruker clay'); } catch (e2) { /* */ }
-      m = this._newMat('clay', '#ffffff', vc, null, null, 0);
+      m = this._newMat('clay', '#ffffff', vc, null, null, 0, {});
     }
     m.opacity = op;
     m.transparent = transparent;
@@ -365,42 +467,88 @@
     m.fog = fog;
     if (blending === 'additive') m.blending = T.AdditiveBlending;
     m.userData.filmRole = role;
-    // figurroller (hud, tøy, hår): baklysets kant og ambientdemping; øyne: hudens lysfall
-    if (opts.eye && m.isMeshPhongMaterial) {
-      m.userData.filmFigU = this._eyeU;
-      m.onBeforeCompile = figCompile; m.customProgramCacheKey = figKey;
-    } else if ((role === 'skin' || role === 'cloth' || role === 'hair') && m.isMeshToonMaterial) {
-      m.userData.filmFigU = this._figU;
-      m.defines = m.defines || {};
-      m.defines.FILM_FIG = '';
-      m.defines.FILM_RIM_MIX = role === 'hair' ? '0.62' : '0.22';
-      m.onBeforeCompile = figCompile; m.customProgramCacheKey = figKey;
-    }
     this._mats.push(m);
     if (key) this._cache[key] = m;
     return m;
   };
 
-  LP._newMat = function (role, col, vc, map, emi, emiI) {
+  /* opts utover ART §6.2: rough, metal, normalMap, normalScale, detail (geometrien har aFilm),
+     eye (øyemateriale; material.userData.filmEye = { x: pupillfaktor, y: irisfaktor }), fig (figurlys uten aFilm) */
+  LP._newMat = function (role, col, vc, map, emi, emiI, opts) {
     var T = this.T, m;
     if (role === 'unlit' || role === 'helper') {
       m = new T.MeshBasicMaterial({ color: col, vertexColors: vc, map: map });
       if (role === 'helper') m.toneMapped = false;
       return m;
     }
-    if (role === 'glossy') {
-      // Phong i alle nivåer: ekte glanslys i øyne og keramikk er billig og ærlig
-      m = new T.MeshPhongMaterial({ color: col, vertexColors: vc, map: map, shininess: 60, specular: 0x444444 });
-    } else {
-      m = new T.MeshToonMaterial({ color: col, vertexColors: vc, map: map,
-        gradientMap: this._q.toon ? (role === 'skin' ? this._skinMap : this._toonMap) : null });   // lav: ren Lambert-kurve uten teksturoppslag per lys
-      if (role === 'skin') { m.defines = { FILM_SKIN: '' }; m.userData.filmSkinMap = true; }
-      this._toon.push(m);
+    m = new T.MeshStandardMaterial({ color: col, vertexColors: vc, map: map, roughness: opts.rough == null ? ROUGH[role] : +opts.rough, metalness: opts.metal || 0 });
+    if (opts.normalMap) { m.normalMap = opts.normalMap; var ns = opts.normalScale == null ? 1 : opts.normalScale; m.normalScale.set(ns, ns); }
+    var d = m.defines, fu = this._figU, u = { uFilmEnvSky: this._envU.sky, uFilmEnvGnd: this._envU.gnd };
+    var fig = role === 'skin' || role === 'cloth' || role === 'hair' || opts.eye || opts.fig;
+    if (role === 'skin') d.FILM_SKIN = '';
+    else if (role === 'cloth') d.FILM_CLOTH = '';
+    else if (role === 'hair') { d.FILM_HAIR = ''; if (opts.detail) d.FILM_HAIRMAT = ''; }
+    else if (role === 'foliage') d.FILM_LEAF = '';
+    if (opts.detail || opts.eye) d.FILM_DETAIL = '';
+    if (opts.eye) {
+      d.FILM_EYE = '';
+      m.userData.filmEye = new T.Vector4(1, 1, 0, 0);
+      u.uFilmEye = { value: m.userData.filmEye };
+      u.uFilmIrisA = { value: new T.Color(opts.irisA || '#6b4226') }; u.uFilmIrisB = { value: new T.Color(opts.irisB || '#c98a4a') };
     }
+    if (role === 'skin' && opts.detail) {
+      var bl = new T.Color(opts.blush || '#ee8f74');
+      u.uFilmBlush = { value: new T.Vector4(bl.r, bl.g, bl.b, opts.freckles || 0) };
+      u.uFilmFace = { value: new T.Vector4(0.075, -0.05, 0, 0) }; u.uFilmNose = { value: new T.Vector4(0, -0.035, 0.14, 0) };
+      m.userData.filmFace = u.uFilmFace.value; m.userData.filmNose = u.uFilmNose.value;
+    }
+    if (fig) {
+      d.FILM_FIG = ''; d.FILM_RIM_MIX = role === 'hair' ? '0.55' : '0.25';
+      u.uFilmRimPos = fu.pos; u.uFilmRimCol = fu.col; u.uFilmAmbK = fu.amb; u.uFilmEyeMin = fu.eyeMin;
+    }
+    if (!this._q.rich) d.FILM_LOW = '';
+    else if (this._env) m.envMap = this._env;
+    m.userData.filmU = u;
+    m.onBeforeCompile = filmCompile; m.customProgramCacheKey = filmKey;
+    this._phys.push(m);
     if (emi != null) m.emissive.set(emi);
     else if (role === 'emissive') m.emissive.set(col);
     m.emissiveIntensity = emiI;
     return m;
+  };
+
+  /* Nøytralt omgivelseskart: lys himmel, mørkere bakke og to store «vinduer» som gir øyne,
+     keramikk og glass noe å speile. Fargen og styrken kommer fra miljøet (setEnvLight). */
+  LP._makeEnv = function (renderer) {
+    var T = this.T;
+    if (this._env || !T.PMREMGenerator) return;
+    try {
+      var sc = new T.Scene();
+      var mat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
+        vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+        fragmentShader: `varying vec3 vD;
+          float box( vec2 p, vec2 b, float s ) { vec2 q = abs( p ) - b; return 1.0 - smoothstep( - s, s, max( q.x, q.y ) ); }
+          void main(){ vec3 d = normalize( vD );
+            float l = mix( 0.30, 0.55, smoothstep( -0.25, 0.15, d.y ) ); l = mix( l, 1.0, smoothstep( 0.1, 0.9, d.y ) );
+            float az = atan( d.x, d.z ), el = asin( clamp( d.y, -1.0, 1.0 ) );
+            float w = box( vec2( az + 0.75, el - 0.72 ), vec2( 0.34, 0.27 ), 0.02 ) * ( 1.0 - 0.8 * box( vec2( az + 0.75, el - 0.72 ), vec2( 0.018, 0.4 ), 0.008 ) ) * ( 1.0 - 0.8 * box( vec2( az + 0.75, el - 0.72 ), vec2( 0.5, 0.015 ), 0.008 ) );
+            w += 0.35 * box( vec2( az - 1.25, el - 0.45 ), vec2( 0.25, 0.4 ), 0.12 );
+            gl_FragColor = vec4( vec3( l + 7.0 * w ), 1.0 ); }` });
+      var g = new T.SphereGeometry(10, 48, 24);
+      sc.add(new T.Mesh(g, mat));
+      var pm = new T.PMREMGenerator(renderer), tm = renderer.toneMapping;
+      renderer.toneMapping = T.NoToneMapping;
+      this._envRT = pm.fromScene(sc, 0, 0.1, 50);
+      renderer.toneMapping = tm;
+      this._env = this._envRT.texture;
+      pm.dispose(); g.dispose(); mat.dispose();
+    } catch (e) { try { console.warn('[FilmLook] omgivelseskart hoppes over: ' + e.message); } catch (e2) { /* */ } this._env = null; }
+  };
+  /* Omgivelseslyset fra motoren: himmel- og bakkefarge (lineære [r, g, b]) × styrke 0–1. */
+  LP.setEnvLight = function (sky, gnd, amb) {
+    var k = Math.max(0, amb) * 1.15;
+    this._envU.sky.value.setRGB(sky[0] * k, sky[1] * k, sky[2] * k);
+    this._envU.gnd.value.setRGB(gnd[0] * k, gnd[1] * k, gnd[2] * k);
   };
 
   /* Toner materialer og konturene/kontaktskyggene som følger dem. */
@@ -586,89 +734,8 @@
   };
 
   /* ---------------- Kontur ---------------- */
-  function outlineCompile(shader) {
-    var ud = this.userData;
-    shader.uniforms.uFilmPx = ud.uPx;
-    shader.uniforms.uFilmMax = ud.uMax;
-    shader.uniforms.uFilmK = ud.uK;
-    shader.uniforms.uFilmVpH = ud.uVpH;
-    shader.uniforms.uFilmOutL = ud.uOutL;
-    // kontur (AD r2 pkt. 11): morkere og mindre mettet enn grunnfargen, ganget med scenens lysniva (0 = svart)
-    shader.fragmentShader = 'uniform float uFilmOutL;\n' + shader.fragmentShader
-      .replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse * uFilmOutL, opacity );')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, 0.5 ) * 0.8;');
-    shader.vertexShader = 'uniform float uFilmPx;\nuniform float uFilmMax;\nuniform float uFilmK;\nuniform float uFilmVpH;\n' +
-      shader.vertexShader.replace('#include <project_vertex>', [
-        'vec4 mvPosition = vec4( transformed, 1.0 );',
-        '#ifdef USE_INSTANCING',
-        '  mvPosition = instanceMatrix * mvPosition;',
-        '#endif',
-        'mvPosition = modelViewMatrix * mvPosition;',
-        '{',
-        '  vec3 filmN = normalize( normalMatrix * normal );',
-        '  float filmW = projectionMatrix[ 2 ][ 3 ] != 0.0 ? max( - mvPosition.z, 1e-4 ) : 1.0;',
-        '  float filmPerH = 2.0 * filmW / projectionMatrix[ 1 ][ 1 ];', // verdensmål per bildehøyde
-        '  float filmD = min( uFilmPx * uFilmK / 1080.0 * filmPerH, uFilmMax );',
-        '  filmD = max( filmD, 0.6 * filmPerH / max( uFilmVpH, 1.0 ) );',
-        '  mvPosition.xyz += filmN * filmD;',
-        '}',
-        'gl_Position = projectionMatrix * mvPosition;'
-      ].join('\n'));
-  }
-  function outlineKey() { return 'filmOutline3'; }
-
-  LP.outline = function (mesh, opts) {
-    var T = this.T;
-    if (!mesh || !mesh.isMesh || !mesh.geometry) return null;
-    opts = opts || {};
-    var g = mesh.geometry;
-    if (!g.attributes.normal) g.computeVertexNormals();
-    var owner = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-    var fade = opts.fadeWith || owner || null;
-    var px = opts.px == null ? 1.6 : +opts.px;
-    var mx = opts.maxWorld == null ? 0.005 : +opts.maxWorld;
-    var vc = false, c = new T.Color(1, 1, 1), useVc = !!(owner && owner.vertexColors && g.attributes.color);
-    if (opts.color != null) c.set(opts.color);
-    else if (useVc) { vc = true; c.setRGB(OUTLINE_K_LIN, OUTLINE_K_LIN, OUTLINE_K_LIN); if (owner.color) c.multiply(owner.color); }
-    else if (owner && owner.color) {
-      // mørk, mettet variant: × 0,28 i sRGB-rom
-      var s = owner.color.clone().convertLinearToSRGB();
-      c.setRGB(s.r * OUTLINE_K, s.g * OUTLINE_K, s.b * OUTLINE_K).convertSRGBToLinear();
-    } else c.setRGB(0.02, 0.02, 0.02);
-    if (opts.color != null && useVc) vc = false;
-    var key = (fade ? fade.id : 'x') + '|' + c.getHexString() + '|' + (vc ? 1 : 0) + '|' + px + '|' + mx;
-    var om = this._outCache[key];
-    if (!om) {
-      om = new T.MeshBasicMaterial({ color: c, vertexColors: vc, side: T.BackSide });
-      om.toneMapped = false;
-      om.fog = true;
-      om.userData.uPx = { value: px };
-      om.userData.uMax = { value: mx };
-      om.userData.uK = this._uOutK;
-      om.userData.uVpH = this._uVpH;
-      om.userData.uOutL = this._uOutL;
-      om.userData.filmRole = 'outline';
-      om.onBeforeCompile = outlineCompile;
-      om.customProgramCacheKey = outlineKey;
-      if (fade) {
-        var ud = fade.userData;
-        (ud.filmOutlines || (ud.filmOutlines = [])).push(om);
-        var fo = fade.opacity == null ? 1 : fade.opacity;
-        setOp(om, fo * fo * fo);
-      }
-      this._outCache[key] = om;
-      this._mats.push(om);
-    }
-    var o = new T.Mesh(g, om);
-    o.castShadow = false;
-    o.receiveShadow = false;
-    o.userData.outline = true;
-    o.layers.mask = mesh.layers.mask;
-    o.onBeforeRender = this._outlineBefore;
-    o.raycast = function () { /* konturen skal ikke treffes */ };
-    mesh.add(o);
-    return o;
-  };
+  /* Animasjonsfilm-stilen har ingen konturer. Funksjonen beholdes i API-et og gir alltid null. */
+  LP.outline = function () { return null; };
 
   /* Skyggekaster med innfelling (AD r2 pkt. 4/8): skyggekartet tegnes med hjornene trukket inn langs normalen,
      sa sma selvskygger (ansikt, oyehuler, ermer) forsvinner, mens figuren fortsatt kaster full skygge pa andre. */
@@ -794,6 +861,7 @@
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.CustomToneMapping;
     renderer.toneMappingExposure = 1;
+    if (this._q.rich) this._makeEnv(renderer);
     renderer.shadowMap.enabled = this._q.shadows;
     renderer.shadowMap.type = this._q.soft ? T.PCFSoftShadowMap : T.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
@@ -897,12 +965,10 @@
     var a = Math.max(0, +amb || 0);
     var t = Math.max(0, Math.min(1, (a - 0.012) / 0.033)); t = t * t * (3 - 2 * t);
     this._figU.amb.value = 0.15 + 0.85 * t;          // silhuett/low-key: figuren nesten svart, ikke mørkerød
-    var to = Math.max(0, Math.min(1, (a - 0.02) / 0.08)); to = to * to * (3 - 2 * to);
-    this._uOutL.value = to;                            // konturen svart i mørke oppsett (ingen falsk kant)
     // oyehvit-gulv: fullt i vanlige oppsett, 0 i silhuett og low-key (oyet folger da hudens lys)
     var te = Math.max(0, Math.min(1, (a - 0.035) / 0.12)); te = te * te * (3 - 2 * te);
     var ke = Math.max(0, Math.min(1, +arguments[4] || 0));
-    this._figU.eyeMin.value = 0.62 * Math.max(te, ke);
+    this._figU.eyeMin.value = 0.16 * Math.max(te, ke);
     var I = Math.max(0, +rimI || 0);
     if (rimPos && I > 0) {
       this._figU.pos.value.set(rimPos[0], rimPos[1], rimPos[2]);
@@ -932,14 +998,14 @@
     var old = this._q, q = QUAL[level];
     this.quality = level; this._q = q; this.detail = q.detail;
     var i;
-    // toon ↔ lambert: samme program, bare gradientkartet byttes
-    var gm = q.toon ? this._toonMap : null;
-    for (i = 0; i < this._toon.length; i++) {
-      var gmi = gm && this._toon[i].userData.filmSkinMap ? this._skinMap : gm;
-      if (!!this._toon[i].gradientMap !== !!gmi) this._toon[i].needsUpdate = true; this._toon[i].gradientMap = gmi;
+    if (q.rich && !this._env && this._renderer) this._makeEnv(this._renderer);
+    for (i = 0; i < this._phys.length; i++) {
+      var pm = this._phys[i], low = pm.defines.FILM_LOW !== undefined;
+      if (low === !q.rich) continue;
+      if (q.rich) delete pm.defines.FILM_LOW; else pm.defines.FILM_LOW = '';
+      pm.envMap = q.rich ? this._env : null;
+      pm.needsUpdate = true;
     }
-    if (this._eyeU) this._eyeU.grad.value = gm || this._lamMap;
-    this._uOutK.value = q.outlineK;
     for (i = 0; i < this._gradeU.length; i++) this._gradeU[i].uVignette.value = q.vignette;
     var r = this._renderer;
     if (r) {
@@ -970,10 +1036,175 @@
       var sh = this._lights[i].light.shadow;
       if (sh && sh.map) { try { sh.map.dispose(); sh.map = null; } catch (e) { /* */ } }
     }
+    if (this._envRT) { try { this._envRT.dispose(); } catch (e) { /* */ } this._envRT = null; this._env = null; }
+    for (i = 0; i < this._posts.length; i++) this._posts[i].dispose();
+    this._posts = [];
     this._geos = []; this._mats = []; this._texs = []; this._cache = {}; this._outCache = {};
-    this._toon = []; this._blobs = []; this._blobMats = {}; this._lights = []; this._gradeU = [];
+    this._phys = []; this._blobs = []; this._blobMats = {}; this._lights = []; this._gradeU = [];
     this._renderer = null;
   };
+
+  /* =====================================================================
+   * Etterbehandling: AO (halv oppløsning) → glød (kvart) → sammensetning med
+   * dybdeuskarphet, tonekurve, vignett og sRGB. Brukes av levende bilde og snapshot.
+   * ===================================================================== */
+  var PVS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
+  var DEPTH_FN = `
+uniform sampler2D tDepth; uniform float cNear; uniform float cFar;
+varying vec2 vUv;
+float viewDist( float d ) { return ( cNear * cFar ) / ( cFar - d * ( cFar - cNear ) ); }
+float distAt( vec2 uv ) { return viewDist( textureLod( tDepth, uv, 0.0 ).x ); }
+`;
+  var AO_FS = DEPTH_FN + `
+uniform vec2 uTan; uniform vec2 uTexel;
+vec3 posAt( vec2 uv ) { float z = distAt( uv ); return vec3( ( uv * 2.0 - 1.0 ) * uTan * z, - z ); }
+void main() {
+	vec3 P = posAt( vUv );
+	if ( - P.z > 60.0 ) { gl_FragColor = vec4( 1.0, 1.0, 0.0, 1.0 ); return; }
+	vec3 l = P - posAt( vUv - vec2( uTexel.x, 0.0 ) ), r = posAt( vUv + vec2( uTexel.x, 0.0 ) ) - P;
+	vec3 d = P - posAt( vUv - vec2( 0.0, uTexel.y ) ), u = posAt( vUv + vec2( 0.0, uTexel.y ) ) - P;
+	vec3 N = normalize( cross( abs( l.z ) < abs( r.z ) ? l : r, abs( d.z ) < abs( u.z ) ? d : u ) );
+	float R = clamp( - P.z * 0.10, 0.035, 0.75 );
+	float pr = R / ( - P.z * uTan.y ) * 0.5;
+	float ang = 6.28318 * fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) );
+	float occ = 0.0;
+	for ( int i = 0; i < 12; i ++ ) {
+		float fi = ( float( i ) + 0.5 ) / 12.0;
+		float a = ang + float( i ) * 2.39996;
+		vec2 o = vec2( cos( a ) * uTan.y / uTan.x, sin( a ) ) * pr * fi;
+		vec3 S = posAt( vUv + o ) - P;
+		float dd = dot( S, S );
+		float h = max( 0.0, dot( S, N ) - 0.012 * - P.z * 0.35 ) / sqrt( dd + 1e-6 );
+		occ += h * smoothstep( 0.0, 1.0, 1.0 - dd / ( R * R * 1.4 ) );
+	}
+	float ao = clamp( 1.0 - occ / 12.0 * 2.3, 0.0, 1.0 );
+	float z = clamp( - P.z / 64.0, 0.0, 0.9999 );
+	gl_FragColor = vec4( ao, floor( z * 255.0 ) / 255.0, fract( z * 255.0 ), 1.0 );
+}`;
+  var AOB_FS = `
+uniform sampler2D tSrc; uniform vec2 uDir; varying vec2 vUv;
+float zz( vec4 c ) { return ( c.y + c.z / 255.0 ) * 64.0; }
+void main() {
+	vec4 c = textureLod( tSrc, vUv, 0.0 ); float z0 = zz( c ), s = c.x * 0.28, w = 0.28;
+	for ( int i = 1; i < 5; i ++ ) {
+		float f = float( i ), g = 0.24 * exp( - f * f * 0.12 );
+		for ( int k = 0; k < 2; k ++ ) {
+			vec4 t = textureLod( tSrc, vUv + uDir * ( k == 0 ? f : - f ), 0.0 );
+			float ww = g * max( 0.0, 1.0 - abs( zz( t ) - z0 ) / ( 0.03 + 0.03 * z0 ) );
+			s += t.x * ww; w += ww;
+		}
+	}
+	gl_FragColor = vec4( s / w, c.yzw );
+}`;
+  var BRIGHT_FS = `
+uniform sampler2D tSrc; uniform vec2 uTexel; varying vec2 vUv;
+vec3 b( vec2 o ) { vec3 c = min( textureLod( tSrc, vUv + o * uTexel, 0.0 ).rgb, vec3( 6.0 ) ); float l = max( c.r, max( c.g, c.b ) ); return c * smoothstep( 1.0, 2.6, l ); }
+void main() { gl_FragColor = vec4( ( b( vec2( -1.0, -1.0 ) ) + b( vec2( 1.0, -1.0 ) ) + b( vec2( -1.0, 1.0 ) ) + b( vec2( 1.0, 1.0 ) ) ) * 0.25, 1.0 ); }`;
+  var GAUSS_FS = `
+uniform sampler2D tSrc; uniform vec2 uDir; varying vec2 vUv;
+void main() { vec3 c = textureLod( tSrc, vUv, 0.0 ).rgb * 0.2270270;
+	c += ( textureLod( tSrc, vUv + uDir * 1.3846154, 0.0 ).rgb + textureLod( tSrc, vUv - uDir * 1.3846154, 0.0 ).rgb ) * 0.3162162;
+	c += ( textureLod( tSrc, vUv + uDir * 3.2307692, 0.0 ).rgb + textureLod( tSrc, vUv - uDir * 3.2307692, 0.0 ).rgb ) * 0.0702703;
+	gl_FragColor = vec4( c, 1.0 ); }`;
+  var COMP_FS = GRADE_GLSL + DEPTH_FN + `
+uniform sampler2D tColor; uniform sampler2D tAO; uniform sampler2D tB1; uniform sampler2D tB2;
+uniform float uFocus; uniform float uBlur; uniform float uMaxR; uniform vec2 uTexel; uniform float uAO; uniform float uBloom;
+float coc( vec2 uv ) { float z = distAt( uv ); return clamp( abs( 1.0 - uFocus / max( z, 0.01 ) ) * uBlur * 1.25, 0.0, 1.0 ); }
+vec3 colAt( vec2 uv ) {
+	vec3 c = textureLod( tColor, uv, 0.0 ).rgb;
+	if ( uAO > 0.0 ) { float a = mix( 1.0, textureLod( tAO, uv, 0.0 ).x, uAO ); c *= pow( vec3( a ), vec3( 0.86, 1.0, 1.08 ) ); }
+	return c;
+}
+void main() {
+	vec3 col = colAt( vUv );
+	if ( uBlur > 0.001 ) {
+		float c0 = coc( vUv ), r0 = c0 * uMaxR;
+		if ( r0 > 0.5 ) {
+			vec3 acc = col; float wsum = 1.0;
+			for ( int i = 0; i < 40; i ++ ) {
+				float fi = float( i ) + 0.5, rr = sqrt( fi / 40.0 ) * r0, a = fi * 2.39996;
+				vec2 uv = vUv + vec2( cos( a ), sin( a ) ) * rr * uTexel;
+				float w = clamp( coc( uv ) * uMaxR - rr + 1.0, 0.0, 1.0 );
+				vec3 t = colAt( uv );
+				w *= 1.0 + 1.5 * smoothstep( 0.8, 2.0, max( t.r, max( t.g, t.b ) ) );   // lyspunkter holder seg som bokeh
+				acc += t * w; wsum += w;
+			}
+			col = acc / wsum;
+		}
+	}
+	if ( uBloom > 0.0 ) col += ( textureLod( tB1, vUv, 0.0 ).rgb * 0.45 + textureLod( tB2, vUv, 0.0 ).rgb * 0.55 ) * uBloom;
+	gl_FragColor = vec4( filmGrade( col, vUv ), 1.0 );
+	gl_FragColor.rgb += ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) - 0.5 ) / 255.0;   // mot striper i himmel og vegg
+}`;
+
+  function Post(look, renderer) {
+    var T = look.T, self = this;
+    this.look = look; this.r = renderer; this.T = T;
+    this.scene = new T.Scene(); this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.scene.add(this.quad);
+    this.rts = {}; this.mats = [];
+    var one = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); one.needsUpdate = true; this.one = one;
+    function M(fs, u) { var m = new T.ShaderMaterial({ uniforms: u, vertexShader: PVS, fragmentShader: fs, depthTest: false, depthWrite: false, toneMapped: false }); self.mats.push(m); return m; }
+    var dep = this.dep = { tDepth: { value: null }, cNear: { value: 0.04 }, cFar: { value: 400 } };
+    function mk(o) { for (var k in dep) o[k] = dep[k]; return o; }
+    this.ao = M(AO_FS, mk({ uTan: { value: new T.Vector2(1, 1) }, uTexel: { value: new T.Vector2() } }));
+    this.aob = M(AOB_FS, { tSrc: { value: null }, uDir: { value: new T.Vector2() } });
+    this.bright = M(BRIGHT_FS, { tSrc: { value: null }, uTexel: { value: new T.Vector2() } });
+    this.gauss = M(GAUSS_FS, { tSrc: { value: null }, uDir: { value: new T.Vector2() } });
+    this.gu = look.gradeUniforms();
+    this.comp = M(COMP_FS, mk({ uVignette: this.gu.uVignette, tColor: { value: null }, tAO: { value: one }, tB1: { value: one }, tB2: { value: one }, uFocus: { value: 2 }, uBlur: { value: 0 },
+      uMaxR: { value: 10 }, uTexel: { value: new T.Vector2() }, uAO: { value: 0 }, uBloom: { value: 0 } }));
+  }
+  Post.prototype._rt = function (n, w, h, hdr) {
+    var T = this.T, t = this.rts[n]; w = Math.max(2, w | 0); h = Math.max(2, h | 0);
+    if (t && t.width === w && t.height === h) return t;
+    if (t) t.dispose();
+    t = this.rts[n] = new T.WebGLRenderTarget(w, h, { type: hdr ? T.HalfFloatType : T.UnsignedByteType, depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter });
+    return t;
+  };
+  Post.prototype._pass = function (mat, target) {
+    this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.scene, this.cam);
+  };
+  /* o: { rt (med depthTexture), cam, focus, blur, maxR, ao 0–1, bloom 0–1, out: function () { setter målet } } */
+  Post.prototype.render = function (o) {
+    var q = this.look._q, w = o.rt.width, h = o.rt.height, c = this.comp.uniforms, cam = o.cam;
+    this.dep.tDepth.value = o.rt.depthTexture; this.dep.cNear.value = cam.near; this.dep.cFar.value = cam.far;
+    this.r.setScissorTest(false);
+    var ao = q.ao * (o.ao == null ? 1 : o.ao), bl = q.bloom * (o.bloom == null ? 1 : o.bloom), g = this.gauss.uniforms;
+    if (ao > 0.01) {
+      var A = this._rt('a', w / 2, h / 2), B = this._rt('b', w / 2, h / 2), ta = Math.tan(cam.fov * Math.PI / 360);
+      this.ao.uniforms.uTan.value.set(ta * cam.aspect, ta); this.ao.uniforms.uTexel.value.set(1 / w, 1 / h);
+      this._pass(this.ao, A);
+      this.aob.uniforms.tSrc.value = A.texture; this.aob.uniforms.uDir.value.set(1 / A.width, 0); this._pass(this.aob, B);
+      this.aob.uniforms.tSrc.value = B.texture; this.aob.uniforms.uDir.value.set(0, 1 / A.height); this._pass(this.aob, A);
+      c.tAO.value = A.texture;
+    } else c.tAO.value = this.one;
+    if (bl > 0.01) {
+      var p = this._rt('p', w / 4, h / 4, true), p2 = this._rt('p2', w / 4, h / 4, true), m = this._rt('m', w / 8, h / 8, true), s = this._rt('s', w / 16, h / 16, true), s2 = this._rt('s2', w / 16, h / 16, true);
+      this.bright.uniforms.tSrc.value = o.rt.texture; this.bright.uniforms.uTexel.value.set(1 / w, 1 / h); this._pass(this.bright, p);
+      g.tSrc.value = p.texture; g.uDir.value.set(1 / p.width, 0); this._pass(this.gauss, p2);
+      g.tSrc.value = p2.texture; g.uDir.value.set(0, 1 / p.height); this._pass(this.gauss, p);
+      g.tSrc.value = p.texture; g.uDir.value.set(0.7 / m.width, 0.7 / m.height); this._pass(this.gauss, m);
+      g.tSrc.value = m.texture; g.uDir.value.set(0.7 / s.width, -0.7 / s.height); this._pass(this.gauss, s);
+      g.tSrc.value = s.texture; g.uDir.value.set(1 / s.width, 0); this._pass(this.gauss, s2);
+      g.tSrc.value = s2.texture; g.uDir.value.set(0, 1 / s.height); this._pass(this.gauss, s);
+      g.tSrc.value = s.texture; g.uDir.value.set(2 / s.width, 0); this._pass(this.gauss, s2);
+      g.tSrc.value = s2.texture; g.uDir.value.set(0, 2 / s.height); this._pass(this.gauss, s);
+      c.tB1.value = p.texture; c.tB2.value = s.texture;
+    }
+    c.uAO.value = ao > 0.01 ? ao : 0; c.uBloom.value = bl > 0.01 ? bl * 0.28 : 0;
+    c.tColor.value = o.rt.texture; c.uFocus.value = Math.max(0.05, o.focus); c.uBlur.value = o.blur; c.uMaxR.value = o.maxR; c.uTexel.value.set(1 / w, 1 / h);
+    this.quad.material = this.comp;
+    o.out();
+    this.r.render(this.scene, this.cam);
+  };
+  Post.prototype.dispose = function () {
+    for (var k in this.rts) this.rts[k].dispose();
+    this.rts = {};
+    for (var i = 0; i < this.mats.length; i++) this.mats[i].dispose();
+    this.quad.geometry.dispose(); this.one.dispose();
+  };
+  LP.createPost = function (renderer) { var p = new Post(this, renderer); this._posts.push(p); return p; };
 
   /* =====================================================================
    * Global
@@ -983,11 +1214,10 @@
     LEVELS: LEVELS,
     LAYERS: LAYERS,
     create: function (T, opts) {
-      if (!T || !T.MeshToonMaterial) throw new Error('FilmLook.create: mangler Three.js');
+      if (!T || !T.MeshStandardMaterial) throw new Error('FilmLook.create: mangler Three.js');
       return new Look(T, opts);
     },
-    // for test og dokumentasjon
-    curves: { gradient: gradCurve, gradientPoints: GRAD_PTS, tone: function (x) { return toneShoulder(x); } }
+    curves: { tone: function (x) { return toneShoulder(x); } }
   };
 
   window.FilmLook = FilmLook;

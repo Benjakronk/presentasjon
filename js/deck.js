@@ -16,7 +16,7 @@ window.Film = window.Film || {};
   var TYPE_NAMES = { tittel: 'Tittel', tekst: 'Tekst', '3d': '3D', klipp: 'Klipp', pause: 'Pause', oppsummering: 'Oppsummering' };
   var LS_KEY = 'film-virkemidler-deck';
   var STAGE_FADE_MS = 450;
-  var FALLBACK_TEXT = '3D-visningen kunne ikke startes på denne maskinen. Teksten og referansen virker som normalt.';
+  var FALLBACK_TEXT = '3D-visningen ville ikke starte på denne maskinen. Teksten og oppslagsmodusen virker som vanlig.';
 
   var params = (function () {
     try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; }
@@ -248,7 +248,7 @@ window.Film = window.Film || {};
     var box = doc.createElement('div');
     box.className = 'edit-fallback';
     var p = doc.createElement('p');
-    p.textContent = 'Klippedemoen kunne ikke startes her. Slik er sekvensen bygd opp:';
+    p.textContent = 'Klippedemoen ville ikke starte her. Slik er den bygd opp:';
     box.appendChild(p);
     var desc = info.el.querySelector('.ref .demo-desc');
     if (desc) box.appendChild(desc.cloneNode(true));
@@ -371,7 +371,7 @@ window.Film = window.Film || {};
     renderTimer();
   }
   function toggleTimer() {
-    if (!timer.info) { toast('Ingen tidtaker på dette lysbildet'); return; }
+    if (!timer.info) { toast('Dette lysbildet har ingen tidtaker'); return; }
     if (timer.running) {
       timer.running = false; clearInterval(timer.iv); timer.iv = null;
     } else {
@@ -490,7 +490,7 @@ window.Film = window.Film || {};
     if (!info) { warn('ukjent lysbilde: ' + id); return false; }
     if (state.mode === 'referanse') { scrollToSlide(info, true); return true; }
     if (info.level === 'referanse') { setMode('referanse', info); toast('Dette finnes bare i oppslagsmodus'); return true; }
-    if (info.level === 'fordypning' && state.level === 'kjerne') { setLevel('full'); toast('Fordypning slått på for å vise lysbildet (D slår av)'); }
+    if (info.level === 'fordypning' && state.level === 'kjerne') { setLevel('full'); toast('Fordypning er slått på (D slår av)'); }
     var idx = resolveInRun(info);
     if (run[idx] === state.current) return true;
     show(idx, 0, 0);
@@ -536,7 +536,7 @@ window.Film = window.Film || {};
     if (!drawerOpen || !state.current) return;
     var n = state.current.el.querySelector('.notes');
     $('notes-title').textContent = state.current.title;
-    $('notes-content').innerHTML = n ? n.innerHTML : '<p>Ingen notater til dette lysbildet.</p>';
+    $('notes-content').innerHTML = n ? n.innerHTML : '<p>Dette lysbildet har ingen notater.</p>';
   }
   function toggleNotes() {
     if (state.mode === 'referanse') {
@@ -553,9 +553,9 @@ window.Film = window.Film || {};
     var url = location.pathname + '?notater=1';
     try {
       speakerWin = window.open(url, 'film-notater', 'width=960,height=720');
-      if (!speakerWin) toast('Nettleseren blokkerte notatvinduet. Bruk N for notatskuffen.');
+      if (!speakerWin) toast('Nettleseren stoppet notatvinduet. Trykk N for å se notatene her i stedet.');
       else setTimeout(postSpeaker, 600);
-    } catch (e) { toast('Notatvinduet kunne ikke åpnes. Bruk N.'); }
+    } catch (e) { toast('Notatvinduet lot seg ikke åpne. Trykk N for å se notatene her i stedet.'); }
   }
   function postSpeaker() {
     if (!speakerWin || speakerWin.closed || !state.current) return;
@@ -644,9 +644,9 @@ window.Film = window.Film || {};
     }
   }
   function toggleLevel() {
-    if (state.mode === 'referanse') { toast('Oppslagsmodus viser alltid alt'); return; }
+    if (state.mode === 'referanse') { toast('Oppslagsmodus viser alltid alle lysbildene'); return; }
     setLevel(state.level === 'kjerne' ? 'full' : 'kjerne');
-    toast(state.level === 'kjerne' ? 'Fordypning av – kjerneløp (' + run.length + ' lysbilder)' : 'Fordypning på – fullt løp (' + run.length + ' lysbilder)');
+    toast(state.level === 'kjerne' ? 'Fordypning er av, kjerneløp (' + run.length + ' lysbilder)' : 'Fordypning er på, fullt løp (' + run.length + ' lysbilder)');
   }
 
   /* ---------------- Fullskjerm ---------------- */
@@ -657,9 +657,9 @@ window.Film = window.Film || {};
       } else {
         var el = doc.documentElement;
         var p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
-        if (p && p.catch) p.catch(function () { toast('Fullskjerm er ikke tilgjengelig her'); });
+        if (p && p.catch) p.catch(function () { toast('Fullskjerm virker ikke her'); });
       }
-    } catch (e) { toast('Fullskjerm er ikke tilgjengelig her'); }
+    } catch (e) { toast('Fullskjerm virker ikke her'); }
   }
 
   /* ---------------- Stage-taster ---------------- */
@@ -795,7 +795,7 @@ window.Film = window.Film || {};
   }
   function copyLink(s) {
     var url = location.href.split('#')[0].split('?')[0] + '?modus=referanse#' + s.id;
-    var done = function () { toast('Lenke kopiert'); };
+    var done = function () { toast('Lenken er kopiert'); };
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(done, function () { replaceUrl(location.search, '#' + s.id); toast('Lenken står nå i adressefeltet'); });
@@ -1019,7 +1019,7 @@ window.Film = window.Film || {};
       $('sp-pos').textContent = (d.index + 1) + ' / ' + d.total;
       $('sp-step').textContent = d.steps ? 'Trinn ' + d.step + ' av ' + d.steps : '';
       var n = info.el.querySelector('.notes');
-      $('sp-notes').innerHTML = n ? n.innerHTML : '<p>Ingen notater.</p>';
+      $('sp-notes').innerHTML = n ? n.innerHTML : '<p>Dette lysbildet har ingen notater.</p>';
       var nx = d.next && byId[d.next];
       $('sp-next').textContent = nx ? nx.title : '(slutt)';
       $('sp-timer').textContent = d.timer ? 'Tidtaker ' + fmtTime(d.timer.remaining) + (d.timer.running ? '' : ' (pause)') : '';
@@ -1034,7 +1034,7 @@ window.Film = window.Film || {};
       else if (e.key === 't' || e.key === 'T') { send({ type: 'timer' }); }
     });
     send({ type: 'hello' });
-    if (!opener) $('sp-title').textContent = 'Åpne notatvinduet fra presentasjonen med Shift+N.';
+    if (!opener) $('sp-title').textContent = 'Gå til presentasjonen og trykk Shift+N for å åpne notatvinduet.';
   }
 
   /* ---------------- Oppstart ---------------- */

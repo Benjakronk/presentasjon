@@ -79,18 +79,18 @@ window.Film = window.Film || {};
    * ===================================================================== */
   /* night: 0 dag … 1 natt (himmel, stjerner, kulisser i world.js); studio: 1 = svart lysstudio */
   var ENVS = {
-    dag:      { sunPos: [8, 12, 6],    sunCol: '#fff1dc', sunI: 2.3, sky: '#d6e6ff', ground: '#8f7f6a', amb: 0.5,
-                bg: '#9cc3ea', fog: '#b7d0ea', fogNear: 45, fogFar: 170, lamps: 0, windows: 0, night: 0, studio: 0 },
-    skumring: { sunPos: [22, 3.2, 7],  sunCol: '#ff9450', sunI: 1.6, sky: '#7d80b4', ground: '#4b3a33', amb: 0.3,
-                bg: '#d88a64', fog: '#c58a70', fogNear: 30, fogFar: 130, lamps: 1, windows: 0.6, night: 0.35, studio: 0 },
-    natt:     { sunPos: [-10, 14, 8],  sunCol: '#9fb4ff', sunI: 0.45, sky: '#2a3a60', ground: '#0d1018', amb: 0.2,
-                bg: '#0a1224', fog: '#0a1224', fogNear: 25, fogFar: 95, lamps: 1, windows: 1, night: 1, studio: 0 },
+    dag:      { sunPos: [8, 10.5, 9],   sunCol: '#ffdcab', sunI: 3.7, sky: '#b9d5ff', ground: '#c79a6c', amb: 0.62,
+                bg: '#6fb2ec', fog: '#cfe2f2', fogNear: 45, fogFar: 170, lamps: 0, windows: 0, night: 0, studio: 0 },
+    skumring: { sunPos: [22, 3.2, 7],  sunCol: '#ff9d6b', sunI: 1.4, sky: '#7690f0', ground: '#665266', amb: 0.62,
+                bg: '#6f78c4', fog: '#9a8fc8', fogNear: 30, fogFar: 130, lamps: 1, windows: 0.6, night: 0.35, studio: 0 },
+    natt:     { sunPos: [-10, 14, 8],  sunCol: '#93b0ff', sunI: 0.75, sky: '#31498c', ground: '#1a1a30', amb: 0.26,
+                bg: '#0d1a3c', fog: '#12204a', fogNear: 25, fogFar: 95, lamps: 1, windows: 1, night: 1, studio: 0 },
     studio:   { sunPos: [8, 12, 6],    sunCol: '#ffffff', sunI: 0, sky: '#ffffff', ground: '#ffffff', amb: 0.05,
                 bg: '#040405', fog: '#040405', fogNear: 60, fogFar: 400, lamps: 0, windows: 0, night: 0, studio: 1 }
   };
   var AMB_SCALE = 2.1;     // ambient 0..1 → hemisfærelys
   var LAMP_SCALE = 3.3;    // key/fill/back-styrke → spotlys (decay 0)
-  var RIM_K = 0.42;        // baklysstyrke → kantlysets styrke på figurene (look.setFigureLight)
+  var RIM_K = 0.20;        // baklysstyrke → kantlysets styrke på figurene (look.setFigureLight)
 
   /* Reservetabeller (brukes bare når js/figures.js mangler eller er ugyldig). */
   var LEGACY_POSE_KEYS = ['hip', 'hipZ', 'lean', 'thighL', 'thighR', 'kneeL', 'kneeR', 'armL', 'armR', 'outL', 'outR', 'elbowL', 'elbowR'];
@@ -1941,6 +1941,7 @@ window.Film = window.Film || {};
     this._onVis = function () { self._last = null; if (!document.hidden) self._kick(); };
     document.addEventListener('visibilitychange', this._onVis);
     this.resize();
+    this._warm();
     this._kick();
   }
 
@@ -2071,6 +2072,7 @@ window.Film = window.Film || {};
     };
     var q = new T.Mesh(new T.PlaneGeometry(2, 2), this.post.mat); q.frustumCulled = false;
     this.post.scene.add(q); this.post.quad = q;
+    this.fx = look.createPost ? look.createPost(this.renderer) : null;   // look v2: AO, glød, DOF og kurve i ett oppsett
     this.rt = null;
   };
 
@@ -2359,12 +2361,40 @@ window.Film = window.Film || {};
     var self = this;
     this._raf = requestAnimationFrame(function (t) { self._raf = null; self._tick(t); });
   };
+  /* Lysoppsett 0 = ute (sol og lykter), 1 = lyssatt (alle lys). Lys med styrke 0 koster nesten ingenting (look.js). */
+  SP._lightCfg = function (full) {
+    this.sun.visible = true;
+    for (var i = 0; i < this.W.lampLights.length; i++) this.W.lampLights[i].visible = true;
+    this.lamps.key.visible = this.lamps.fill.visible = this.lamps.back.visible = !!full;
+  };
+  /* Kompiler shaderne parallelt i bakgrunnen: først det første bildet trenger, så resten. Blokkerer ikke siden. */
+  SP._warm = function () {
+    var self = this, r = this.renderer, T = this.T;
+    if (!r.compileAsync || typeof Promise === 'undefined' || !r.extensions.has('KHR_parallel_shader_compile')) return;
+    var rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType });
+    var steps = [[0, rt], [1, rt], [0, null], [1, null]];
+    function run(i) {
+      if (i >= steps.length || self.disposed || self.contextLost) { rt.dispose(); setTimeout(function () { self._warmBg = false; }, 400); return; }
+      var on = self.lamps.key.visible, old = r.getRenderTarget(), p;
+      try {
+        self._lightCfg(steps[i][0]); r.setRenderTarget(steps[i][1]);
+        p = r.compileAsync(self.scene, self.cam);
+      } catch (e) { p = Promise.resolve(); warnOnce('warm', 'forhåndskompilering feilet: ' + e.message); }
+      self._lightCfg(on); r.setRenderTarget(old);
+      self._warmP = p;
+      p.then(next, next);
+      function next() { self._warmP = null; if (i === 0) { self._warming = false; self._last = null; self._kick(); } setTimeout(function () { run(i + 1); }, 30); }
+    }
+    this._warming = this._warmBg = true;   // kvaliteten måles først når kompileringen er ferdig
+    setTimeout(function () { if (self._warming) { self._warming = false; self._kick(); } }, 9000);
+    run(0);
+  };
   SP._tick = function (now) {
-    if (this.disposed || !this.active) return;
+    if (this.disposed || !this.active || this._warming) return;
     var raw = this._last == null ? -1 : now - this._last;
     var dt = this._last == null ? 1 / 60 : clamp((now - this._last) / 1000, 0, 0.25);
     this._last = now;
-    if (raw > 0 && raw < 1500 && this._renderedLast && this.qAuto && !Q.forced && this.qLevel !== 'low') this._measure(raw);
+    if (raw > 0 && raw < 1500 && this._renderedLast && this.qAuto && !this._warmBg && !Q.forced && this.qLevel !== 'low') this._measure(raw);
     var busy = this._update(dt);
     this._dtAcc = (this._dtAcc || 0) + dt;
     var render = busy || this.dirty || this._settling;
@@ -2400,7 +2430,9 @@ window.Film = window.Film || {};
     if (p.n >= 30) {
       var avg = p.sum / p.n;
       p.n = 0; p.sum = 0;
-      if (avg > 40) {
+      p.bad = avg > 40 ? (p.bad || 0) + 1 : 0;     // to trege målinger på rad: ett hakk skal ikke koste bildekvalitet
+      if (p.bad >= 2) {
+        p.bad = 0;
         var next = this.qLevel === 'high' ? 'medium' : 'low';
         this._setLevel(next, false);
         Q.level = next;
@@ -2671,9 +2703,10 @@ window.Film = window.Film || {};
     sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     for (var li = 0; li < W.lampHeads.length; li++) W.lampHeads[li].emissiveIntensity = L.lamps * 1.6;
     for (var wi = 0; wi < W.windowMats.length; wi++) W.windowMats[wi].emissiveIntensity = L.windows * 0.9;
-    for (var pi = 0; pi < W.lampLights.length; pi++) { W.lampLights[pi].intensity = L.lamps * 7; W.lampLights[pi].visible = L.lamps > 1e-4; }
-    // lys med styrke 0 tas ut av scenen: Three regner ellers alle lys i hver piksel (programmene caches per lysoppsett)
-    sun.visible = L.sunI > 1e-4;
+    for (var pi = 0; pi < W.lampLights.length; pi++) { W.lampLights[pi].intensity = L.lamps * 7; }
+    // To faste lysoppsett: «ute» (sol + lykter) og «lyssatt» (alt). Hvert oppsett er et eget sett shaderprogrammer,
+    // så flere varianter ville gitt sekundlange stopp midt i timen. Begge varmes opp i _warm().
+    this._lightCfg(L.key.i + L.fill.i + L.back.i > 1e-5);
     var self = this;
     ['key', 'fill', 'back'].forEach(function (k) {
       var s = self.lamps[k], l = L[k];
@@ -2687,7 +2720,6 @@ window.Film = window.Film || {};
       var openW = clamp(1 - L.wall, 0, 1);
       s.penumbra = Math.max(0.25 + 0.7 * clamp(l.soft, 0, 1), 0.45 * openW);
       if (k === 'key') look.shadowSoftness(s, Math.max(clamp(l.soft, 0, 1), 0.4 * openW));   // hardt ↔ mykt lys (returnerer straks hvis uendret)
-      s.visible = s.intensity > 1e-4;
       s.target.updateMatrixWorld(); s.updateMatrixWorld();
     });
     if (look.setFigureLight) {
@@ -2695,7 +2727,8 @@ window.Film = window.Film || {};
       // kantlys bare fra et baklys rettet mot figuren – ikke i motlys/silhuett (dis i bildet)
       look.setFigureLight(L.amb, bk.pos, bk.col, bk.i * (bk.rim || 0) * RIM_K * (1 - smooth((L.haze || 0) / 0.3)), L.fill.i * 4);
     }
-    if (look.setKeyShadowActive) look.setKeyShadowActive((L.studio || 0) > 0.5 || L.wall > 0.01);
+    if (look.setEnvLight) look.setEnvLight(L.sky, L.ground, L.amb);
+    if (look.setKeyShadowActive) look.setKeyShadowActive(L.key.i > 1e-5);
     // studiovegg og dis
     var wall = W.wall, wm = W.wallMat;
     wall.visible = L.wall > 0.01;
@@ -3286,7 +3319,9 @@ window.Film = window.Film || {};
     if (st.L.sunI > 0.001) { var ct = st.cam.target; a.push('s', Math.round(ct[0] * 100), Math.round(ct[2] * 100), Math.round(clamp(dist3(st.cam.pos, ct) * 0.9 + 2.5, 4, 18) * 20)); }
     return a.join(',');
   };
-  SP._needsPost = function () { return !!(this.gradeU && this.gradeU.uVignette && this.gradeU.uVignette.value > 0.001); };
+  /* AO er fravær av omgivelseslys: full styrke ute, svakere når et hardt hovedlys gjør hele jobben */
+  SP._aoK = function (st) { return 0.35 + 0.65 * smooth(st.L.amb / 0.3); };
+  SP._needsPost = function () { if (this.fx && this.look.usesPost()) return true; return !!(this.gradeU && this.gradeU.uVignette && this.gradeU.uVignette.value > 0.001); };
 
   /* Visningsflate i CSS-px → verdi som gir SAMME heltallige enhetspiksel både når Three runder
      (setViewport/setScissor: round) og når den gjenoppretter flata etter skyggekartene
@@ -3308,6 +3343,14 @@ window.Film = window.Film || {};
     var rt = this._ensureRT(Math.max(2, pxW), Math.max(2, pxH));
     r.setRenderTarget(rt); r.setScissorTest(false);
     r.render(this.scene, this.cam);
+    if (this.fx) {
+      this.fx.render({ rt: rt, cam: this.cam, focus: c.focus, blur: blur, maxR: Math.max(2, pxH * 0.013), ao: this._aoK(st), out: function () {
+        r.setRenderTarget(target);
+        if (!target) { r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.setScissorTest(true); }
+        else r.setScissorTest(false);
+      } });
+      return;
+    }
     var u = this.post.mat.uniforms;
     u.tColor.value = rt.texture; u.tDepth.value = rt.depthTexture;
     u.cNear.value = this.cam.near; u.cFar.value = this.cam.far;
@@ -3435,13 +3478,14 @@ window.Film = window.Film || {};
       r.setRenderTarget(this._snapRT);
       r.clear(true, true, true);
       r.render(this.scene, cam);
-      var u = this.post.mat.uniforms;
+      var u = this.post.mat.uniforms, selfS = this;
+      if (this.fx) this.fx.render({ rt: this._snapRT, cam: cam, focus: st.cam.focus, blur: this._blurFor(shotId, st.cam.blur), maxR: Math.max(2, h * 0.013), ao: this._aoK(st),
+        out: function () { r.setRenderTarget(selfS._snapOut); } });
       u.tColor.value = this._snapRT.texture; u.tDepth.value = this._snapRT.depthTexture;
       u.cNear.value = cam.near; u.cFar.value = cam.far;
       u.uFocus.value = Math.max(0.05, st.cam.focus); u.uBlur.value = this._blurFor(shotId, st.cam.blur);
       u.uMaxR.value = Math.max(2, h * 0.013); u.uTexel.value.set(1 / w, 1 / h);
-      r.setRenderTarget(this._snapOut);
-      r.render(this.post.scene, this.post.cam);
+      if (!this.fx) { r.setRenderTarget(this._snapOut); r.render(this.post.scene, this.post.cam); }
       var buf = new Uint8Array(w * h * 4);
       r.readRenderTargetPixels(this._snapOut, 0, 0, w, h, buf);
       r.setRenderTarget(prevRT);
@@ -3496,6 +3540,13 @@ window.Film = window.Film || {};
     cv.removeEventListener('wheel', this._wh);
     cv.removeEventListener('webglcontextlost', this._onLost);
     cv.removeEventListener('webglcontextrestored', this._onRestored);
+    if (this.el.parentNode) this.el.parentNode.removeChild(this.el);
+    this.listeners = {};
+    // lukkes scenen midt i en bakgrunnskompilering, må programmene leve til den er ferdig (compileAsync spør dem om status)
+    var self = this, free = function () { self._free(); };
+    if (this._warmP) this._warmP.then(free, free); else free();
+  };
+  SP._free = function () {
     try { if (this.W && typeof this.W.dispose === 'function') this.W.dispose(); } catch (e) { /* */ }
     var figs = this.fig || {};
     ['A', 'B'].forEach(function (k) { try { if (figs[k] && typeof figs[k].dispose === 'function') figs[k].dispose(); } catch (e) { /* */ } });
@@ -3508,8 +3559,6 @@ window.Film = window.Film || {};
     if (this._snapRT) { this._snapRT.depthTexture.dispose(); this._snapRT.dispose(); this._snapOut.dispose(); }
     this.post.mat.dispose(); this.post.quad.geometry.dispose();
     try { this.renderer.dispose(); this.renderer.forceContextLoss(); } catch (e) { /* */ }
-    if (this.el.parentNode) this.el.parentNode.removeChild(this.el);
-    this.listeners = {};
   };
 
   /* =====================================================================

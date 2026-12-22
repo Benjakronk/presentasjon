@@ -1,13 +1,13 @@
 /* Filmens virkemidler – figures.js (eier: figurer)
- * Prosedyriske dukkefigurer (Ada og Bo) i «dukkefilm»-stil. Se ART.md §2, §3 og §6.3.
+ * Prosedyriske figurer (Ada og Bo) i animasjonsfilm-stil. Se ART.md §3, §6.3 og §8.
  *
  *   window.FilmFigures = Film.figures = {
  *     VERSION, KINDS, POSES, POSE_KEYS, MOODS, MOOD_KEYS, eyeHeight(kind, P), METRICS, STRIDE,
  *     create(T, look, kind, opts) → fig
  *   }
  *
- * Bygging: stive segmenter med kuleledd. Hvert ledd (bein) får ETT sammenslått mesh med
- * vertexfarger (look.merge). For å holde tegnekallene nede (≤ 22) samles leddene deretter i
+ * Bygging: hodet er en skulpturert flate (SDF), klærne er sammenhengende former som blandes mykt over
+ * leddene, og håret er lokker. For å holde tegnekallene nede (≤ 22) samles leddene deretter i
  * fire dynamiske mesh per figur (tøy, hud, hår, øyne). Hvert hjørne tilhører nøyaktig ett
  * ledd og flyttes stivt med leddets matrise hvert bilde (CPU, ingen vekting, ingen
  * SkinnedMesh) – visuelt identisk med egne mesh per ledd, men konturskall og skyggekart
@@ -49,19 +49,19 @@ window.Film = window.Film || {};
       S: 1, name: 'Ada', hair: 'hestehale', extras: [],
       breath: 3.6, sway: [9.7, 13.3, 0.0, 1.3], chestW: 1,
       colors: {
-        top: '#e4572e', topDark: '#c9471f', pants: '#2c3140', skin: '#e8b28a', hair: '#3b2417',
-        brow: '#2e1a10', shoe: '#1c1e23', sole: '#efe9dc', iris: '#6b4226', irisDark: '#3e2414',
-        tie: '#ffb000', lip: '#b05a48', blush: '#ee9a7e', lash: '#2a1810'
+        top: '#cf5430', topDark: '#ac4122', pants: '#34507c', pantsLight: '#6f93c0', skin: '#f0b48c', hair: '#4a2412', hairLight: '#8a4a22',
+        brow: '#4a2614', shoe: '#e9b43c', sole: '#f6f0e2', toe: '#f6f0e2', lace: '#fffaf0', sock: '#f6f0e2', iris: '#5a7f2e', irisIn: '#b98a35',
+        tie: '#2fb5a8', lip: '#c9665a', blush: '#ee7f68', lash: '#2b150c', freckles: 1
       }
     },
     B: {
       S: 1.088, name: 'Bo', hair: 'lue', extras: ['sekk'],
       breath: 4.3, sway: [11.1, 8.9, 2.1, 0.4], chestW: 1.05,
       colors: {
-        top: '#3a86c8', topDark: '#2f6fa6', pants: '#3d372d', skin: '#c08a60', hair: '#2a1d15',
-        brow: '#20150f', shoe: '#2a2420', sole: '#d8cfbe', iris: '#7a5232', irisDark: '#4a301c',
-        hat: '#2b323c', pom: '#c9a227', pack: '#3f5a3a', packDark: '#2e4429', lip: '#8a4a38',
-        blush: '#c9785c', lash: '#1c120c'
+        top: '#1f78c8', topDark: '#14507f', pants: '#8a6a45', pantsLight: '#a98a60', skin: '#a8683f', hair: '#1c110c', hairLight: '#4a2f1f',
+        brow: '#1a0f0a', shoe: '#6b3d22', sole: '#e6d6b8', toe: '#7d4a2a', lace: '#f0c04a', iris: '#5b3216', irisIn: '#a8662c',
+        hat: '#d9a02c', hatFold: '#c28a1e', pom: '#f3ead6', pack: '#4c7a4a', packDark: '#33563a', lip: '#9a4c3c',
+        blush: '#c4583e', lash: '#140b07', freckles: 0
       }
     }
   };
@@ -109,11 +109,11 @@ window.Film = window.Film || {};
    * headDown (hode ned, rad), cheek (kinn løftes 0–1).                                       */
   var MOOD_KEYS = ['brow', 'browY', 'curve', 'open', 'width', 'eye', 'browX', 'lidU', 'lidL', 'pupil', 'headDown', 'cheek', 'iris'];
   var MOODS = {
-    noytral: { brow: 0, browY: 0, curve: 0, open: 0, width: 1, eye: 1, browX: 0, lidU: 0.06, lidL: 0, pupil: 1, headDown: 0, cheek: 0, iris: 1 },
-    glad:    { brow: -0.12, browY: 0.004, curve: 1, open: 0.34, width: 1.16, eye: 1, browX: 0, lidU: 0.2, lidL: 0.35, pupil: 1, headDown: 0, cheek: 1, iris: 1 },
-    trist:   { brow: -0.42, browY: 0.003, curve: -0.85, open: 0, width: 0.86, eye: 1, browX: 0.003, lidU: 0.36, lidL: 0.06, pupil: 1, headDown: 0.07, cheek: 0, iris: 1 },
-    redd:    { brow: -0.3, browY: 0.012, curve: -0.25, open: 0.62, width: 0.7, eye: 1, browX: 0.003, lidU: -0.05, lidL: 0, pupil: 0.8, headDown: 0, cheek: 0, iris: 0.76 },
-    sint:    { brow: 0.5, browY: -0.006, curve: -0.55, open: 0.04, width: 0.94, eye: 1, browX: 0.0055, lidU: 0.3, lidL: 0.25, pupil: 1, headDown: 0.052, cheek: 0, iris: 1 }
+    noytral: { brow: -0.04, browY: 0, curve: 0.10, open: 0, width: 1, eye: 1, browX: 0, lidU: 0.06, lidL: 0, pupil: 1, headDown: 0, cheek: 0, iris: 1 },
+    glad:    { brow: -0.12, browY: 0.004, curve: 1, open: 0.34, width: 1.18, eye: 1, browX: 0, lidU: 0.10, lidL: 0.35, pupil: 1, headDown: 0, cheek: 1, iris: 1 },
+    trist:   { brow: -0.46, browY: 0.003, curve: -0.80, open: 0, width: 0.84, eye: 1, browX: 0.004, lidU: 0.17, lidL: 0.06, pupil: 1, headDown: 0.07, cheek: 0, iris: 1 },
+    redd:    { brow: -0.3, browY: 0.012, curve: -0.25, open: 0.78, width: 0.72, eye: 1, browX: 0.003, lidU: -0.05, lidL: 0, pupil: 0.8, headDown: 0, cheek: 0, iris: 0.76 },
+    sint:    { brow: 0.5, browY: -0.006, curve: -0.60, open: 0, width: 0.94, eye: 1, browX: 0.0055, lidU: 0.2, lidL: 0.25, pupil: 1, headDown: 0.052, cheek: 0, iris: 1 }
   };
 
   function eyeHeight(kind, P) {
@@ -122,68 +122,79 @@ window.Film = window.Film || {};
   }
 
   var METRICS = {
-    A: { headTop: 0.155, chin: 0.12, headHalfWidth: 0.1175, faceFront: 0.100, shoulderY: 0.43, shoulderX: 0.19 },
-    B: { headTop: 0.175, chin: 0.12, headHalfWidth: 0.1175, faceFront: 0.100, shoulderY: 0.43, shoulderX: 0.19 }
+    A: { headTop: 0.180, chin: 0.134, headHalfWidth: 0.128, faceFront: 0.108, shoulderY: 0.43, shoulderX: 0.19 },
+    B: { headTop: 0.212, chin: 0.139, headHalfWidth: 0.130, faceFront: 0.108, shoulderY: 0.43, shoulderX: 0.19 }
   };
 
   /* =====================================================================
-   * 2. Hodeformen (analytisk – brukes både til mesh og til å legge munn/bryn på flaten)
+   * 2. Hodeformen: en myk, skulpturert flate (SDF med glidende sammenføyninger)
+   * Hodeskalle, ansikt, kinn, kjeve, hake, brynbue og nese smelter sammen uten sømmer. Flaten finnes med
+   * strålemarsj fra HC, og normalene er gradienten av formen – derfor helt glatt lys i ultranært.
+   * smile/jaw (0–1) er ansiktsmorfer: kinnene løftes, kjeven åpnes.
    * ===================================================================== */
-  var HC = { x: 0, y: 0.012, z: -0.0175 };      // hodets senter relativt til pivot (øyehøyde)
-  var EYE = { x: 0.044, y: 0.002, z: 0.0778, rx: 0.026, ry: 0.030, rz: 0.0146, yaw: 0.17 };
-
-  /* Enhetsretning (ux, uy, uz) → punkt på hudflaten, i hode-rom (pivot = origo). */
-  function headPoint(ux, uy, uz, out) {
-    var n = 2 + 0.85 * sm((uz + 0.1) / 0.8);                 // flatere ansikt foran
-    var s = Math.pow(Math.pow(Math.abs(ux), n) + Math.pow(Math.abs(uy), n) + Math.pow(Math.abs(uz), n), 1 / n);
-    var x = ux / s, y = uy / s, z = uz / s;
-    var low = y < 0 ? -y : 0;
-    var jaw = sm(low * 1.05);
-    var X = x * 0.1175 * (1 - 0.25 * jaw * jaw);
-    var Y = y * (y > 0 ? 0.135 : 0.132);
-    var Z = z > 0 ? z * 0.1175 : z * 0.1175 * (1 - 0.40 * jaw);
-    Z += 0.034 * sm((low - 0.5) / 0.5) * (0.5 + 0.5 * sm(z + 0.6));   // haka fram, nakken inn
-    var px = X + HC.x, py = Y + HC.y, pz = Z + HC.z;
-    // radial forskyvning: øyehuler, kinn, tinninger
-    var d = 0;
-    var front = sm((pz - 0.03) / 0.05);
-    if (front > 0) {
-      var ex = (Math.abs(px) - EYE.x) / 0.029, ey = (py - EYE.y) / 0.033;
-      d -= 0.0065 * front * (1 - sm((Math.sqrt(ex * ex + ey * ey) - 0.7) / 0.8));   // grunn, myk øyehule (AD r2 pkt. 4/8)
-      var cx = Math.abs(px) - 0.058, cy = py + 0.048;
-      d += 0.0035 * front * gauss(cx * cx + cy * cy, 0.024);
+  var HC = { x: 0, y: -0.012, z: -0.004 };
+  var EYE = { x: 0.0505, y: 0.0, z: 0.07, r: 0.0375, yaw: 0.10 };
+  var HEAD = {
+    A: { cr: [0.126, 0.128, 0.131], cy: 0.040, cz: -0.034, fw: 0.100, fh: 0.086, chin: [0.101, 0.062, 0.034], jaw: [0.066, -0.074, 0.002, 0.028], cheek: [0.057, -0.054, 0.062, 0.040], nose: [0.0150, 0.119, -0.036], wing: 0.0085, bridge: 0.0075, eyeZ: 0 },
+    B: { cr: [0.128, 0.126, 0.131], cy: 0.040, cz: -0.034, fw: 0.107, fh: 0.088, chin: [0.101, 0.060, 0.041], jaw: [0.076, -0.076, 0.004, 0.034], cheek: [0.061, -0.058, 0.058, 0.041], nose: [0.0195, 0.120, -0.038], wing: 0.0115, bridge: 0.0100, eyeZ: 0 }
+  };
+  var _HK = HEAD.A;
+  function smin(a, b, k) { var h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * h * k / 6; }
+  function eD(x, y, z, a, b, c) { var X = x / a, Y = y / b, Z = z / c, k0 = Math.sqrt(X * X + Y * Y + Z * Z), xx = X / a, yy = Y / b, zz = Z / c, k1 = Math.sqrt(xx * xx + yy * yy + zz * zz) || 1; return k0 * (k0 - 1) / k1; }
+  function sD(x, y, z, r) { return Math.sqrt(x * x + y * y + z * z) - r; }
+  function cD(x, y, z, ax, ay, az, bx, by, bz, r) {
+    var ux = bx - ax, uy = by - ay, uz = bz - az, px = x - ax, py = y - ay, pz = z - az;
+    var h = clamp((px * ux + py * uy + pz * uz) / (ux * ux + uy * uy + uz * uz), 0, 1);
+    return sD(px - ux * h, py - uy * h, pz - uz * h, r);
+  }
+  function headSDF(x, y, z, sml, jaw) {
+    var K = _HK, ax = Math.sqrt(x * x + 1e-7);
+    var d = eD(ax, y - K.cy, z - K.cz, K.cr[0], K.cr[1], K.cr[2]);
+    d = smin(d, eD(ax, y + 0.036 + 0.004 * jaw, z - 0.026, K.fw, K.fh + 0.005 * jaw, 0.084), 0.075);
+    var cy = -K.chin[0] - 0.015 * jaw, cz = K.chin[1] - 0.005 * jaw;
+    d = smin(d, cD(ax, y, z, K.jaw[0], K.jaw[1] - 0.004 * jaw, K.jaw[2], 0, cy + 0.004, cz - 0.010, K.jaw[3]), 0.06);
+    d = smin(d, sD(ax, y - cy, z - cz, K.chin[2]), 0.05);
+    d = smin(d, sD(ax - K.cheek[0] - 0.003 * sml, y - K.cheek[1] - 0.011 * sml, z - K.cheek[2] - 0.003 * sml, K.cheek[3] + 0.0045 * sml), 0.045);
+    d = smin(d, eD(ax - 0.044, y - 0.050, z - 0.080, 0.040, 0.013, 0.016), 0.045);
+    // øyehule: en myk forsenkning som lokkene ligger i
+    var ex = (ax - EYE.x) / 0.040, ey = (y - EYE.y) / 0.034, e2 = ex * ex + ey * ey;
+    if (z > 0 && e2 < 6) d += 0.0075 * Math.exp(-e2 * 1.1) * sm(z / 0.05);
+    // nese
+    var N = K.nose, nz = cD(ax, y, z, 0, 0.012, 0.094, 0, N[2] + 0.004, N[1] - 0.004, K.bridge);
+    nz = smin(nz, sD(ax, y - N[2], z - N[1], N[0]), 0.016);
+    nz = smin(nz, sD(ax - N[0] * 0.80, y - N[2] + 0.0035, z - N[1] + 0.009, K.wing), 0.010);
+    d = smin(d, nz, 0.022);
+    // leppeparti: svak pute så munnen får form
+    d = smin(d, eD(ax, y + 0.083 + 0.006 * jaw, z - 0.084, 0.034, 0.020, 0.020), 0.030);
+    return d;
+  }
+  function headGrad(x, y, z, sml, jaw, o) {
+    var h = 0.0009;
+    var gx = headSDF(x + h, y, z, sml, jaw) - headSDF(x - h, y, z, sml, jaw), gy = headSDF(x, y + h, z, sml, jaw) - headSDF(x, y - h, z, sml, jaw), gz = headSDF(x, y, z + h, sml, jaw) - headSDF(x, y, z - h, sml, jaw);
+    var l = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
+    o.x = gx / l; o.y = gy / l; o.z = gz / l; return o;
+  }
+  /* Enhetsretning fra HC → punkt på hudflaten, i hode-rom (pivot = origo). */
+  function headPoint(ux, uy, uz, out, sml, jaw) {
+    var t = 0.085; sml = sml || 0; jaw = jaw || 0;
+    for (var k = 0; k < 40; k++) {
+      var d = headSDF(HC.x + ux * t, HC.y + uy * t, HC.z + uz * t, sml, jaw);
+      t -= d * 0.9; if (d > -2e-5 && d < 2e-5) break;
     }
-    if (d !== 0) {
-      var rx = px - HC.x, ry = py - HC.y, rz = pz - HC.z, rl = Math.sqrt(rx * rx + ry * ry + rz * rz) || 1;
-      px += rx / rl * d; py += ry / rl * d; pz += rz / rl * d;
-    }
-    out.x = px; out.y = py; out.z = pz;
+    out.x = HC.x + ux * t; out.y = HC.y + uy * t; out.z = HC.z + uz * t;
     return out;
   }
-
-  /* Fronthudens z i (x, y) – løses iterativt (byggetid). */
+  /* Fronthudens z i (x, y) */
   var _hp = { x: 0, y: 0, z: 0 };
-  function surfZ(x, y) {
-    var ax = (x - HC.x) / 0.1175, ay = (y - HC.y) / 0.133;
-    for (var k = 0; k < 30; k++) {
-      var az = Math.sqrt(Math.max(0.02, 1 - ax * ax - ay * ay));
-      var l = Math.sqrt(ax * ax + ay * ay + az * az);
-      headPoint(ax / l, ay / l, az / l, _hp);
-      ax += (x - _hp.x) / 0.1175 * 0.9; ay += (y - _hp.y) / 0.133 * 0.9;
-    }
-    return _hp.z;
+  function surfZ(x, y, sml, jaw) {
+    var z = 0.17;
+    for (var k = 0; k < 60; k++) { var d = headSDF(x, y, z, sml || 0, jaw || 0); z -= d * 0.8; if (d < 2e-5 && d > -2e-5) break; if (z < -0.1) break; }
+    return z;
   }
-
-  /* Sidehudens x i (y, z) for x > 0 (byggetid). */
   function surfX(y, z) {
-    var ay = (y - HC.y) / 0.133, az = (z - HC.z) / 0.1175;
-    for (var k = 0; k < 30; k++) {
-      var ax = Math.sqrt(Math.max(0.02, 1 - ay * ay - az * az));
-      var l = Math.sqrt(ax * ax + ay * ay + az * az);
-      headPoint(ax / l, ay / l, az / l, _hp);
-      ay += (y - _hp.y) / 0.133 * 0.9; az += (z - _hp.z) / 0.1175 * 0.9;
-    }
-    return _hp.x;
+    var x = 0.18;
+    for (var k = 0; k < 60; k++) { var d = headSDF(x, y, z, 0, 0); x -= d * 0.8; if (d < 2e-5) break; }
+    return x;
   }
 
   /* =====================================================================
@@ -652,13 +663,16 @@ window.Film = window.Film || {};
 
     /* ---------- materialer (alle egne instanser) ---------- */
     var vc = { own: true, vertexColors: true };
-    var mCloth = look.mat('cloth', '#ffffff', vc);
-    var mSkin = look.mat('skin', '#ffffff', vc);
-    var mHair = look.mat('hair', '#ffffff', vc);
-    // hår og luekant ligger tett på hodeskallen: dybdeforskyvning hindrer z-kamp (småstreker) mot huden
-    mHair.polygonOffset = true; mHair.polygonOffsetFactor = -1; mHair.polygonOffsetUnits = -2;
-    var mEye = look.mat('glossy', '#ffffff', { own: true, vertexColors: true, eye: true });   // samme lysfall som huden (look)
-    var mFace = look.mat('skin', '#ffffff', vc);   // lokk, vipper og bryn – uten kontur
+    var det1 = { own: true, vertexColors: true, detail: true };
+    _HK = HEAD[this.kind];
+    var mCloth = look.mat('cloth', '#ffffff', det1);
+    var mSkin = look.mat('skin', '#ffffff', { own: true, vertexColors: true, detail: true, blush: C.blush, freckles: C.freckles });
+    var mHair = look.mat('hair', '#ffffff', det1);
+    mHair.envMapIntensity *= 0.35;
+    var mEye = this.mEye = look.mat('glossy', '#ffffff', { own: true, vertexColors: true, eye: true, rough: 0.07, irisA: C.iris, irisB: C.irisIn });
+    if (!mSkin.userData.filmFace) { mSkin.userData.filmFace = new T.Vector4(); mSkin.userData.filmNose = new T.Vector4(); }   // reserve-look
+    if (!mEye.userData.filmEye) mEye.userData.filmEye = new T.Vector4(1, 1, 0, 0);
+    var mFace = look.mat('skin', '#ffffff', vc);   // lokk og vipper
     var mItemG = look.mat('glossy', '#ffffff', vc);
     var mItemC = look.mat('clay', '#ffffff', vc);
     var mScreen = look.mat('emissive', '#9fd8f2', { own: true, emissive: '#4fc3f7', emissiveIntensity: 0.55 });
@@ -674,17 +688,18 @@ window.Film = window.Film || {};
     var spine = this.spine = J('mage', hips, 0, 0.05, 0);
     var chest = this.torso = this.chest = J('bryst', spine, 0, 0.17, 0);
     var chestShape = J('brystform', chest);
-    var neck = this.neck = J('nakke', chest, 0, 0.262, -0.004);
+    var neck = this.neck = J('nakke', chest, 0, 0.232, -0.005);
     var head = this.head = J('hode', chest, 0, 0.44, 0.005);
     head.rotation.order = 'YXZ';
     this.headLocal = new V3(0, 0.44, 0.005);
-    this.neckBase = new V3(0, 0.262, -0.004);
+    this.neckBase = new V3(0, 0.232, -0.005);
 
-    var eyes = [];
+    var eyes = [], eyeZ = 0;
     for (var ei = 0; ei < 2; ei++) {
       var es = ei === 0 ? 1 : -1;
-      var eg = J('oye' + ei, head, EYE.x * es, EYE.y, EYE.z);   // øyehula er 2 mm grunnere: eplet ligger 2 mm dypere i hodeformen (AD r2 pkt. 9)
-      eg.scale.set(EYE.rx, EYE.ry, EYE.rz);
+      if (!ei) eyeZ = surfZ(EYE.x, EYE.y) - 0.0165;
+      var eg = J('oye' + ei, head, EYE.x * es, EYE.y, eyeZ);   // øyehula er 2 mm grunnere: eplet ligger 2 mm dypere i hodeformen (AD r2 pkt. 9)
+      eg.scale.setScalar(EYE.r);
       eg.rotation.y = EYE.yaw * es;            // følger ansiktets krumning (utover)
       var ball = J('eple' + ei, eg); ball.rotation.order = 'YXZ';
       var irisJ = J('iris' + ei, ball);
@@ -696,8 +711,8 @@ window.Film = window.Film || {};
     var brows = [];
     for (var bi = 0; bi < 2; bi++) {
       var bs = bi === 0 ? 1 : -1;
-      var bx = 0.046 * bs, by = 0.046;
-      var bz = surfZ(bx, by) + 0.004;
+      var bx = 0.050 * bs, by = 0.0555;
+      var bz = surfZ(bx, by);
       var bj = J('bryn' + bi, head, bx, by, bz);
       brows.push({ j: bj, s: bs, x: bx, y: by, z: bz });
     }
@@ -706,7 +721,7 @@ window.Film = window.Film || {};
     var arms = [];
     for (var ai = 0; ai < 2; ai++) {
       var as = ai === 0 ? 1 : -1;
-      var sh = J('skulder' + ai, chest, 0.19 * as, 0.21, 0);   // inne i skulderformen (AD r1: 1,5 cm inn, 2 cm ned)
+      var sh = J('skulder' + ai, chest, (this.kind === 'A' ? 0.146 : 0.162) * as, 0.172, 0);   // inne i skulderformen (AD r1: 1,5 cm inn, 2 cm ned)
       sh.rotation.order = 'XZY';   // Y (vridning om overarmen) virker først, i overarmens eget rom
       var el = J('albue' + ai, sh, 0, -0.28, 0);
       var hand = J('haand' + ai, el, 0, -0.265, 0);
@@ -727,33 +742,31 @@ window.Film = window.Film || {};
     this.legs = legs;
     var pony = null, dusk = null, pack = null;
     if (K.hair === 'hestehale') {
-      var p0 = J('hale0', head, 0, 0.113, -0.097);
+      var p0 = J('hale0', head, 0, 0.098, -0.160);
       var p1 = J('hale1', p0, 0, -0.058, 0);
       var p2 = J('hale2', p1, 0, -0.068, 0);
       pony = [p0, p1, p2];
     } else {
-      dusk = J('dusk', head, 0, 0.152, -0.02);
+      dusk = J('dusk', head, 0, 0.205, -0.082);
     }
-    if (K.extras.indexOf('sekk') >= 0) pack = J('sekk', chest, 0, 0.09, -0.118);
+    if (K.extras.indexOf('sekk') >= 0) pack = J('sekk', chest, 0, 0.06, -0.122);
     this.pony = pony; this.dusk = dusk; this.pack = pack;
 
     /* ---------- geometrihjelpere ---------- */
-    function prt(geo, color, shade) { return { geo: geo, color: color, matrix: null, shade: shade || 1 }; }
-    /* lathe-profil gis nedenfra og opp: [[r, y], …] */
+    function fillFilm(g, k, us, vs) {   // enkel sylinderavbildning for deler uten egen uv
+      var p = g.attributes.position, a = new Float32Array(p.count * 4), i;
+      for (i = 0; i < p.count; i++) {
+        if (k) { a[i * 4] = (us || 0.06) * Math.atan2(p.getX(i), p.getZ(i)); a[i * 4 + 1] = p.getY(i) * (vs || 1); a[i * 4 + 3] = k; }
+      }
+      g.setAttribute('aFilm', new T.BufferAttribute(a, 4)); return g;
+    }
+    function prt(geo, color, shade, k, us) { return { geo: geo, color: color, matrix: null, shade: shade || 1, k: k || 0, us: us }; }
     function lathe(prof, seg, zs, phiStart, phiLen) {
       var pts = [];
       for (var i = 0; i < prof.length; i++) pts.push(new V2(Math.max(0, prof[i][0]), prof[i][1]));
       var g = new T.LatheGeometry(pts, seg, phiStart || 0, phiLen === undefined ? TAU : phiLen);
       if (zs && zs !== 1) g.scale(1, 1, zs);
       return g;
-    }
-    function scaleProf(prof, k) { var o = []; for (var i = 0; i < prof.length; i++) o.push([prof[i][0] * k, prof[i][1]]); return o; }
-    /* avsmalnende kapsel langs −Y fra 0 (topp-kulesenter, r1) til −len (bunn-kulesenter, r2) */
-    function taper(r1, r2, len, radial, cap) {
-      var prof = [], i, a;
-      for (i = 0; i <= cap; i++) { a = -Math.PI / 2 + (Math.PI / 2) * (i / cap); prof.push([r2 * Math.cos(a), -len + r2 * Math.sin(a)]); }
-      for (i = 0; i <= cap; i++) { a = (Math.PI / 2) * (i / cap); prof.push([r1 * Math.cos(a), r1 * Math.sin(a)]); }
-      return lathe(prof, radial);
     }
     function ell(rx, ry, rz, ws, hs) { var g = new T.SphereGeometry(1, ws, hs); g.scale(rx, ry, rz); return g; }
     function at(g, x, y, z) { g.translate(x, y, z); return g; }
@@ -772,15 +785,10 @@ window.Film = window.Film || {};
       }
     }
     var _o = { x: 0, y: 0, z: 0 };
-    function deformSphere(ws, hs, fn, thetaLen) {
-      var g = new T.SphereGeometry(1, ws, hs, 0, TAU, 0, thetaLen || Math.PI);
-      var p = g.attributes.position;
-      for (var i = 0; i < p.count; i++) {
-        fn(p.getX(i), p.getY(i), p.getZ(i), _o);
-        p.setXYZ(i, _o.x, _o.y, _o.z);
-      }
-      g.computeVertexNormals();
-      fixSeams(g);
+    function deformSphere(ws, hs, fn) {
+      var g = new T.SphereGeometry(1, ws, hs), p = g.attributes.position;
+      for (var i = 0; i < p.count; i++) { fn(p.getX(i), p.getY(i), p.getZ(i), _o); p.setXYZ(i, _o.x, _o.y, _o.z); }
+      g.computeVertexNormals(); fixSeams(g);
       return g;
     }
     function supEll(rx, ry, rz, n, ws, hs) {
@@ -792,34 +800,36 @@ window.Film = window.Film || {};
     var _c = new T.Color(), _c2 = new T.Color();
     function paint(g, fn) {
       var p = g.attributes.position, n = p.count, arr = new Float32Array(n * 3);
-      for (var i = 0; i < n; i++) {
-        fn(p.getX(i), p.getY(i), p.getZ(i), _c, i);
-        arr[i * 3] = _c.r; arr[i * 3 + 1] = _c.g; arr[i * 3 + 2] = _c.b;
-      }
+      for (var i = 0; i < n; i++) { fn(p.getX(i), p.getY(i), p.getZ(i), _c, i); arr[i * 3] = _c.r; arr[i * 3 + 1] = _c.g; arr[i * 3 + 2] = _c.b; }
       g.setAttribute('color', new T.BufferAttribute(arr, 3));
       return g;
     }
     function mix(out, a, b, t) { _c2.set(b); out.set(a); out.lerp(_c2, clamp(t, 0, 1)); return out; }
 
-    /* ---------- samling: ett mesh per ledd → fire dynamiske tegnekall ---------- */
+    /* ---------- samling: deler per ledd → dynamiske tegnekall ---------- */
     var boneList = [];
     function boneIx(o) { var i = boneList.indexOf(o); if (i < 0) { boneList.push(o); i = boneList.length - 1; } return i; }
     var buckets = { cloth: [], skin: [], hair: [], face: [], eye: [] };
     function rigid(bucket, bone, parts) {
-      if (!parts.length) return null;
-      var g = look.merge(parts);
-      var e = { geo: g, bone: boneIx(bone), vb: null };
-      buckets[bucket].push(e);
-      return e;
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i], g = p.geo, cc = new T.Color(p.color);
+        cc.multiplyScalar(p.shade);
+        if (!g.attributes.color) paint(g, function (x, y, z, c) { c.copy(cc); });
+        if (!g.attributes.aFilm) fillFilm(g, p.k, p.us);
+        custom(bucket, g, bone);
+      }
     }
-    function custom(bucket, geo, bone, vb, bonesForVb, blend) {
+    /* vekt: function (x, y, z, i) → null | [ledd, vekt, offx, offy, offz] (hvileposisjon i leddet = p − off) */
+    function custom(bucket, geo, bone, vb, bonesForVb, vekt) {
       G(geo);
-      var e = { geo: geo, bone: boneIx(bone), vb: null, blend: null };
-      if (blend) {
-        // to-ledds blanding (AD r2 pkt. 6): vekt w(x, y, z) mot ledd B; hvileposisjon i B = p − off
-        var bp = geo.attributes.position, W2 = new Float32Array(bp.count);
-        for (var bi2 = 0; bi2 < bp.count; bi2++) W2[bi2] = clamp(blend.w(bp.getX(bi2), bp.getY(bi2), bp.getZ(bi2)), 0, 1);
-        e.blend = { b: boneIx(blend.bone), off: blend.off, w: W2 };
+      if (!geo.attributes.aFilm) fillFilm(geo, 0);
+      var e = { geo: geo, bone: boneIx(bone), vb: null, bl: null };
+      if (vekt) {
+        var p = geo.attributes.position; e.bl = [];
+        for (var j = 0; j < p.count; j++) {
+          var r = vekt(p.getX(j), p.getY(j), p.getZ(j), j);
+          if (r && r[1] > 1e-3) e.bl.push(j, boneIx(r[0]), Math.min(1, r[1]), p.getX(j) - r[2], p.getY(j) - r[3], p.getZ(j) - r[4]);
+        }
       }
       if (vb) { var m = new Uint8Array(vb.length); for (var i = 0; i < vb.length; i++) m[i] = boneIx(bonesForVb[vb[i]]); e.vb = m; }
       buckets[bucket].push(e);
@@ -827,17 +837,18 @@ window.Film = window.Film || {};
     }
 
     /* ================= KROPP ================= */
-    var cw = K.chestW;
-    var RT = detail >= 1 ? 22 : 18;                 // radielle segmenter i overkropp/genser (AD r2 pkt. 13)                 // radielle segmenter i overkropp/genser (≥ 24)
-    /* Loft: superellipse-snitt nedenfra og opp. sec: [y, a (halv bredde), b (halv dybde), n, zc].
-       Glatte normaler (beregnet, sømmen slått sammen); lukkes med et midtpunkt i topp og bunn. */
-    function loft(sec, radial, topY, botY) {
-      var pos = [], idx = [], nr = sec.length, i, j, R1 = radial + 1;
+    var isA = this.kind === 'A';
+    var RT = ns(40, 20);
+    /* Loft: superellipse-snitt nedenfra og opp. sec: [y, a, b, n, zc, xc]. k = stoffslag, mod(th, y) = utvidelse i meter. */
+    function loft(sec, radial, topY, botY, k, mod) {
+      var pos = [], idx = [], film = [], nr = sec.length, i, j, R1 = radial + 1, vv = 0;
       for (i = 0; i < nr; i++) {
-        var S0 = sec[i], n = S0[3] || 2;
+        var S0 = sec[i], n = S0[3] || 2, circ = Math.PI * (S0[1] + S0[2]);
+        if (i) { var dy = S0[0] - sec[i - 1][0], da = S0[1] - sec[i - 1][1]; vv += Math.sqrt(dy * dy + da * da); }
         for (j = 0; j <= radial; j++) {
-          var th = j / radial * TAU, c = Math.cos(th), s = Math.sin(th);
-          pos.push(S0[1] * (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), 2 / n), S0[0], S0[2] * (s < 0 ? -1 : 1) * Math.pow(Math.abs(s), 2 / n) + (S0[4] || 0));
+          var th = j / radial * TAU, c = Math.cos(th), s = Math.sin(th), m = mod ? mod(th, S0[0], i) : 0;
+          pos.push((S0[5] || 0) + (S0[1] + m) * (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), 2 / n), S0[0], (S0[2] + m) * (s < 0 ? -1 : 1) * Math.pow(Math.abs(s), 2 / n) + (S0[4] || 0));
+          film.push(j / radial * (S0[6] || circ), vv, 0, k || 0);
         }
       }
       for (i = 0; i < nr - 1; i++) for (j = 0; j < radial; j++) {
@@ -845,30 +856,37 @@ window.Film = window.Film || {};
         idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1);
       }
       if (topY != null) {
-        var ct = pos.length / 3, St = sec[nr - 1]; pos.push(0, topY, St[4] || 0);
+        var ct = pos.length / 3, St = sec[nr - 1]; pos.push(St[5] || 0, topY, St[4] || 0); film.push(0, vv, 0, 0);
         for (j = 0; j < radial; j++) idx.push((nr - 1) * R1 + j, ct, (nr - 1) * R1 + j + 1);
       }
       if (botY != null) {
-        var cb = pos.length / 3, Sb = sec[0]; pos.push(0, botY, Sb[4] || 0);
+        var cb = pos.length / 3, Sb = sec[0]; pos.push(Sb[5] || 0, botY, Sb[4] || 0); film.push(0, 0, 0, 0);
         for (j = 0; j < radial; j++) idx.push(j, j + 1, cb);
       }
       var g = new T.BufferGeometry();
       g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-      g.setIndex(idx);
-      g.computeVertexNormals();
-      fixSeams(g);
+      g.setAttribute('aFilm', new T.Float32BufferAttribute(film, 4));
+      g.setIndex(idx); g.computeVertexNormals(); fixSeams(g);
       return g;
     }
-    /* Ren ribbekant: et rør med sirkulært snitt (r) lagt rundt et superellipse-snitt (a, b, n) i høyde y. */
-    function ribBand(a, b, n, y, r, zc, radial) {
-      var sec = [], m = detail >= 1 ? 5 : 4;
-      for (var k = 0; k <= m; k++) {
-        var ph = -Math.PI / 2 - k / m * TAU;   // nedenfra, utover, opp, innover
-        sec.push([y + r * Math.sin(ph), a + r * Math.cos(ph), b + r * Math.cos(ph), n, zc]);
-      }
-      return loft(sec, radial);
+    /* tett snittliste fra knuter: glatt interpolasjon langs y; mønsterbredden (u) holdes fast så maskene ikke strekkes */
+    function dense(kn, step, uw, xf) {
+      var out = [], i, j, C2 = [];
+      for (j = 1; j < 5; j++) { var t = []; for (i = 0; i < kn.length; i++) t.push([kn[i][0], kn[i][j] == null ? (j === 3 ? 2 : 0) : kn[i][j]]); C2.push(t); }
+      var y0 = kn[0][0], y1 = kn[kn.length - 1][0], n = Math.max(2, Math.round((y1 - y0) / step));
+      for (i = 0; i <= n; i++) { var y = y0 + (y1 - y0) * i / n; out.push([y, knotEval(C2[0], y), knotEval(C2[1], y), knotEval(C2[2], y), knotEval(C2[3], y), 0, uw || 0]); }
+      if (xf) for (i = 0; i < out.length; i++) out[i][5] = xf(out[i][0]);
+      return out;
     }
-    function scaleSec(sec, k) { var o = []; for (var i = 0; i < sec.length; i++) o.push([sec[i][0], sec[i][1] * k, sec[i][2] * k, sec[i][3], sec[i][4]]); return o; }
+    /* Ribbekant: smultringformet rør rundt et superellipse-snitt. h = halv høyde, r = halv tykkelse. */
+    function ribBand(a, b, n, y, r, h, zc, radial, k) {
+      var sec = [], m = detail >= 1 ? 9 : 5;
+      for (var q = 0; q <= m; q++) {
+        var ph = -Math.PI / 2 - q / m * TAU, cs = Math.cos(ph), sn = Math.sin(ph);
+        sec.push([y + h * (sn < 0 ? -1 : 1) * Math.pow(Math.abs(sn), 0.8), a + r * cs, b + r * cs, n, zc, 0, 0]);
+      }
+      return loft(sec, radial, null, null, k == null ? 2 : k);
+    }
     function secAt(sec, y) {
       if (y <= sec[0][0]) return sec[0];
       for (var i = 1; i < sec.length; i++) if (y <= sec[i][0]) {
@@ -877,394 +895,405 @@ window.Film = window.Film || {};
       }
       return sec[sec.length - 1];
     }
-    /* Punkt på (eller off utenfor) loft-flaten: x gitt, side +1 = foran, −1 = bak. */
     function surfPt(sec, x, y, side, off) {
       var S0 = secAt(sec, y), a = S0[1] + off, b = S0[2] + off, t = clamp(Math.abs(x) / a, 0, 1);
-      return new V3(x, y, side * b * Math.pow(Math.max(0, 1 - Math.pow(t, S0[3])), 1 / S0[3]) + S0[4]);
+      return new V3(x, y, side * b * Math.pow(Math.max(0, 1 - Math.pow(t, S0[3])), 1 / S0[3]) + (S0[4] || 0));
     }
+    function wob(x, y, s) { return Math.sin(x * 3.1 + y * 41 + s) * 0.5 + Math.sin(x * 5.3 - y * 67 + s * 2.3) * 0.3 + Math.sin(x * 2 + y * 23 - s) * 0.4; }
 
-    // --- bekken (hofte-leddet): smal topp som alltid ligger inne i genseren ---
-    var pelvisProf = [[0, -0.126], [0.06, -0.122], [0.104, -0.106], [0.136, -0.08], [0.146, -0.05], [0.142, -0.005], [0.128, 0.035], [0.095, 0.064], [0, 0.074]];
-    var parts = [prt(lathe(scaleProf(pelvisProf, cw), ns(22, 14), 0.68), C.pants)];
-    rigid('cloth', hips, parts);
+    // --- bekken ---
+    var cw = K.chestW;
+    rigid('cloth', hips, [prt(loft(dense([[-0.125, 0.030, 0.030, 2], [-0.112, 0.098, 0.078, 2.2], [-0.085, 0.128 * cw, 0.088, 2.3], [-0.045, 0.132 * cw, 0.089, 2.3], [0.0, 0.124 * cw, 0.084, 2.2], [0.05, 0.110 * cw, 0.080, 2.2]], 0.014, 0.8), RT, 0.052, -0.127, 3), C.pants)]);
 
-    // --- mage: genseren/jakka med lett innsving i midjen og ren ribbekant nederst ---
-    var bellySec = scaleSec([
-      [-0.128, 0.170, 0.114, 2.4, 0], [-0.08, 0.166, 0.111, 2.4, 0], [-0.02, 0.153, 0.104, 2.3, 0.002], [0.04, 0.146, 0.100, 2.3, 0.003],
-      [0.10, 0.150, 0.101, 2.3, 0.003], [0.17, 0.1635, 0.1085, 2.3, 0.002], [0.20, 0.150, 0.098, 2.2, 0.001], [0.23, 0.132, 0.088, 2.2, 0]], cw);
-    parts = [];
-    parts.push(prt(ribBand(0.170 * cw, 0.114 * cw, 2.4, -0.1245, 0.0115, 0, RT), C.topDark));
-    rigid('cloth', spine, parts);
-
-    // --- bryst: én loft-form – smal hals, skrå skulderlinje, avrundede skuldre som dekker skulderleddet ---
-    var chestSec = scaleSec([
-      [-0.11, 0.122, 0.080, 2.2, 0], [-0.06, 0.134, 0.088, 2.2, 0], [-0.025, 0.149, 0.099, 2.25, 0.001], [0.00, 0.160, 0.107, 2.3, 0.002], [0.07, 0.166, 0.110, 2.4, 0.004],
-      [0.13, 0.177, 0.110, 2.5, 0.004], [0.175, 0.196, 0.106, 2.6, 0.002], [0.205, 0.213, 0.100, 2.7, 0], [0.228, 0.221, 0.094, 2.7, -0.002],
-      [0.248, 0.212, 0.088, 2.6, -0.004], [0.263, 0.190, 0.082, 2.4, -0.005], [0.276, 0.152, 0.075, 2.2, -0.005], [0.287, 0.112, 0.066, 2.1, -0.005],
-      [0.296, 0.076, 0.057, 2.0, -0.004], [0.301, 0.053, 0.050, 2.0, -0.004]], cw);
-    function chestFrontZ(x, y, off) { return surfPt(chestSec, x, y, 1, off).z; }
-    // genser/jakke: ÉN loft fra midje til hals (mage-rom), bryst og mage deler hjørner og normaler.
-    // Hjørnene blandes mellom mage og bryst over fire ringer (y 0,03–0,21), så det ikke blir noen søm (AD r2 pkt. 6).
-    (function () {
-      var sec = [], i;
-      for (i = 0; i < bellySec.length; i++) if (bellySec[i][0] <= 0.101) sec.push(bellySec[i]);
-      for (i = 0; i < chestSec.length; i++) if (chestSec[i][0] >= -0.03) { var c0 = chestSec[i]; sec.push([c0[0] + 0.17, c0[1], c0[2], c0[3], c0[4]]); }
-      var tg = loft(sec, RT, 0.303 + 0.17, -0.13);
-      paint(tg, function (x, y, z, c) { c.set(C.top); });
-      custom('cloth', tg, spine, null, null, { bone: chestShape, off: [0, 0.17, 0], w: function (x, y) { return sm((y - 0.03) / 0.18); } });
-    })();
-    parts = [];
-    if (this.kind === 'A') {
-      parts.push(prt(ribBand(0.058, 0.054, 2, 0.2945, 0.0085, -0.004, RT), C.topDark));
+    // --- overdel: genser (Ada) eller boblejakke (Bo). Én sammenhengende form i magens rom, brystet blandes inn. ---
+    var topKn = isA
+      ? [[-0.120, 0.156, 0.113, 2.3, 0.002], [-0.085, 0.163, 0.118, 2.35, 0.003], [-0.03, 0.156, 0.112, 2.35, 0.005], [0.04, 0.143, 0.106, 2.3, 0.006], [0.12, 0.139, 0.105, 2.3, 0.007],
+        [0.20, 0.144, 0.107, 2.35, 0.007], [0.27, 0.153, 0.105, 2.45, 0.004], [0.325, 0.160, 0.097, 2.55, 0.0], [0.365, 0.156, 0.090, 2.45, -0.003], [0.395, 0.134, 0.082, 2.2, -0.005], [0.415, 0.088, 0.070, 2.05, -0.006], [0.428, 0.062, 0.060, 2, -0.006]]
+      : [[-0.118, 0.160, 0.122, 2.4, 0.004], [-0.085, 0.172, 0.133, 2.4, 0.006], [-0.03, 0.172, 0.134, 2.4, 0.008], [0.04, 0.168, 0.131, 2.4, 0.009], [0.12, 0.167, 0.130, 2.4, 0.010],
+        [0.20, 0.171, 0.130, 2.45, 0.009], [0.27, 0.178, 0.126, 2.5, 0.005], [0.325, 0.180, 0.114, 2.55, 0.0], [0.365, 0.173, 0.102, 2.45, -0.004], [0.395, 0.147, 0.091, 2.25, -0.006], [0.415, 0.098, 0.078, 2.1, -0.007], [0.428, 0.074, 0.070, 2, -0.007]];
+    var baffle = 0.058;
+    var topSec = dense(topKn, detail >= 1 ? 0.0095 : 0.024, isA ? 0.8085 : 0.95);
+    var topMod = isA
+      ? function (th, y) { return 0.0030 * wob(th, y, 1) * sm((0.12 - y) / 0.2) + 0.0014 * wob(th, y, 4); }                    // tungt strikk som siger litt over ribbekanten
+      : function (th, y) { var q = frac((y + 0.12) / baffle); return y > 0.352 ? 0 : 0.0125 * Math.pow(Math.sin(Math.PI * q), 0.55) - 0.007 + 0.0016 * wob(th * 2, y * 2, 2); };   // boblejakkens kanaler
+    var topGeo = loft(topSec, RT, 0.430, null, isA ? 1 : 4, topMod);
+    var cTop = new T.Color(C.top), cTopD = new T.Color(C.topDark);
+    paint(topGeo, function (x, y, z, c) {
+      c.copy(cTop);
+      if (!isA) { var q = Math.abs(frac((y + 0.12) / baffle) - 0.5) * 2; c.multiplyScalar(1 - 0.30 * sm((q - 0.8) / 0.2)); if (y > 0.292) c.copy(cTopD); }
+    });
+    custom('cloth', topGeo, spine, null, null, function (x, y) { return [chestShape, sm((y - 0.03) / 0.18), 0, 0.17, 0]; });
+    rigid('cloth', spine, [prt(ribBand(isA ? 0.1530 : 0.160, isA ? 0.1115 : 0.119, 2.35, -0.130, 0.0110, 0.022, 0.002, RT), C.topDark)]);
+    // samme form i brystets rom (til glidelås og stropper)
+    var chestSec = topSec.map(function (q) { return [q[0] - 0.17, q[1] + 0.003, q[2] + 0.003, q[3], q[4]]; });
+    var parts = [];
+    if (isA) {
+      parts.push(prt(ribBand(0.0575, 0.0555, 2, 0.262, 0.0125, 0.0165, -0.005, RT), C.topDark));
     } else {
-      parts.push(prt(lathe([[0.052, 0.264], [0.068, 0.274], [0.07, 0.3], [0.062, 0.314], [0.054, 0.31]], RT, 0.95), C.topDark));
+      // høy, polstret krage, glidelås med drager og ryggsekkstropper
+      parts.push(prt(ribBand(0.0745, 0.069, 2, 0.270, 0.0165, 0.0285, -0.006, RT, 4), C.topDark));
       var zp = [];
-      for (var zy = -0.07; zy <= 0.271; zy += 0.034) zp.push(new V3(0, zy, chestFrontZ(0, zy, 0.003)));
-      parts.push(prt(G(new T.TubeGeometry(new T.CatmullRomCurve3(zp), ns(12, 6), 0.005, 6, false)), C.topDark));
-      // stropper: fra sekkens topp, over skuldra, ned langs brystformen og rundt sida tilbake til sekkens bunn
+      for (var zy = -0.28; zy <= 0.285; zy += 0.03) { var zq = surfPt(chestSec, 0, Math.min(zy, 0.225), 1, 0.0045); if (zy > 0.225) zq.set(0, zy, 0.085 - 0.006); zp.push(zq); }
+      parts.push(prt(G(new T.TubeGeometry(new T.CatmullRomCurve3(zp), ns(40, 14), 0.0052, 6, false)), '#20465f'));
+      parts.push(prt(at(ell(0.0055, 0.0125, 0.0035, 8, 6), 0, 0.232, 0.0875), '#f0c04a'));
       for (var ss = -1; ss <= 1; ss += 2) {
-        var so = 0.011;
-        var sp = [new V3(0.085 * ss, 0.2, -0.17), surfPt(chestSec, 0.092 * ss, 0.25, -1, so), surfPt(chestSec, 0.098 * ss, 0.278, -1, so),
-          new V3(0.102 * ss, 0.284 + so, -0.004), surfPt(chestSec, 0.105 * ss, 0.276, 1, so), surfPt(chestSec, 0.11 * ss, 0.24, 1, so),
-          surfPt(chestSec, 0.117 * ss, 0.16, 1, so), surfPt(chestSec, 0.127 * ss, 0.08, 1, so), surfPt(chestSec, 0.142 * ss, 0.01, 1, so),
-          surfPt(chestSec, 0.158 * ss, -0.04, 0.45, so), surfPt(chestSec, 0.16 * ss, -0.06, -0.55, so), new V3(0.12 * ss, -0.065, -0.16)];
-        var strap = G(new T.TubeGeometry(new T.CatmullRomCurve3(sp), ns(20, 12), 0.0105, 4, false));
-        parts.push(prt(strap, C.packDark));
+        var so = 0.012;
+        var sp = [new V3(0.080 * ss, 0.17, -0.175), surfPt(chestSec, 0.090 * ss, 0.205, -1, so), surfPt(chestSec, 0.095 * ss, 0.232, -1, so),
+          new V3(0.098 * ss, 0.238 + so, -0.004), surfPt(chestSec, 0.101 * ss, 0.228, 1, so), surfPt(chestSec, 0.106 * ss, 0.19, 1, so),
+          surfPt(chestSec, 0.112 * ss, 0.12, 1, so), surfPt(chestSec, 0.122 * ss, 0.05, 1, so), surfPt(chestSec, 0.140 * ss, -0.02, 1, so),
+          surfPt(chestSec, 0.166 * ss, -0.06, 1, so), surfPt(chestSec, 0.168 * ss, -0.075, -1, so), new V3(0.12 * ss, -0.075, -0.17)];
+        parts.push(prt(strapGeo(sp, 0.0175, 0.0065), C.packDark));
       }
     }
     rigid('cloth', chestShape, parts);
-    // hals-sokkel (hud) på brystet
-    rigid('skin', chest, [prt(at(ell(0.049, 0.04, 0.047, ns(12, 8), ns(8, 5)), 0, 0.27, -0.004), C.skin)]);
-    // nakke (strekkes mellom bryst og hode)
-    rigid('skin', neck, [prt(at(G(new T.CylinderGeometry(0.045, 0.045, 1, ns(20, 10), 1, true)), 0, 0.5, 0), C.skin)]);
+    /* flat, avrundet reim langs en kurve; bredden ligger på tvers av retningen ut fra kroppen */
+    function strapGeo(pts, hw, ht) {
+      var cv = new T.CatmullRomCurve3(pts), n = ns(44, 16), P0 = [], N0 = [];
+      for (var i = 0; i <= n; i++) { var p = cv.getPoint(i / n); P0.push(p); N0.push(new V3(p.x * 0.25, p.y > 0.2 ? (p.y - 0.12) * 1.4 : 0, p.z).normalize()); }
+      return lockGeo(P0, N0, function () { return hw; }, function () { return ht; }, 8, 4, true);
+    }
+    /* Lokk/reim: flattrykt rør langs punkter P0 med utnormaler N0. wf/hf: halv bredde/høyde for t 0–1. */
+    function lockGeo(P0, N0, wf, hf, rad, k, blunt, uo) {
+      var pos = [], idx = [], film = [], n = P0.length, i, j, tg = new V3(), b = new V3(), nn = new V3(), len = 0;
+      for (i = 0; i < n; i++) {
+        tg.subVectors(P0[Math.min(n - 1, i + 1)], P0[Math.max(0, i - 1)]).normalize();
+        nn.copy(N0[i]).addScaledVector(tg, -N0[i].dot(tg)).normalize(); b.crossVectors(tg, nn);
+        if (i) len += P0[i].distanceTo(P0[i - 1]);
+        var t = i / (n - 1), w = wf(t), h = hf(t);
+        for (j = 0; j <= rad; j++) {
+          var a = j / rad * TAU, ca = Math.cos(a), sa = Math.sin(a);
+          var hh = sa > 0 ? h : h * 0.45;
+          pos.push(P0[i].x + b.x * ca * w + nn.x * sa * hh, P0[i].y + b.y * ca * w + nn.y * sa * hh, P0[i].z + b.z * ca * w + nn.z * sa * hh);
+          film.push((uo || 0) + a * 0.0125, len, 0, k);
+        }
+      }
+      for (i = 0; i < n - 1; i++) for (j = 0; j < rad; j++) { var a0 = i * (rad + 1) + j, b0 = a0 + rad + 1; idx.push(a0, a0 + 1, b0, a0 + 1, b0 + 1, b0); }
+      var g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('aFilm', new T.Float32BufferAttribute(film, 4));
+      g.setIndex(idx); g.computeVertexNormals(); fixSeams(g);
+      return g;
+    }
 
-    // --- armer: overarmen starter inne i skulderformen; kule i albuen gir rund bøy ---
+    // hals: sokkel på brystet + nakke som strekkes mot hodet
+    rigid('skin', chest, [prt(at(ell(0.047, 0.04, 0.046, ns(20, 10), ns(10, 6)), 0, 0.238, -0.005), C.skin)]);
+    rigid('skin', neck, [prt(at(G(new T.CylinderGeometry(isA ? 0.0385 : 0.046, isA ? 0.0415 : 0.049, 1, ns(28, 12), 1, true)), 0, 0.5, 0), C.skin)]);
+
+    // --- armer: ermet er én form fra skulder til mansjett, blandet over albuen ---
+    var slKn = isA
+      ? [[-0.500, 0.0350, 0.0350], [-0.488, 0.0430, 0.0430], [-0.455, 0.0465, 0.0465], [-0.40, 0.0440, 0.0445], [-0.33, 0.0435, 0.0440], [-0.28, 0.0445, 0.0450], [-0.22, 0.0445, 0.0445], [-0.12, 0.0475, 0.0475], [-0.04, 0.0500, 0.0530], [0.0, 0.0465, 0.0540], [0.025, 0.036, 0.047], [0.040, 0.020, 0.030]]
+      : [[-0.500, 0.0440, 0.0440], [-0.488, 0.0540, 0.0540], [-0.455, 0.0575, 0.0575], [-0.40, 0.0545, 0.0545], [-0.33, 0.0535, 0.0535], [-0.28, 0.0545, 0.0545], [-0.22, 0.0545, 0.0545], [-0.12, 0.0580, 0.0580], [-0.04, 0.0610, 0.0640], [0.0, 0.0560, 0.0640], [0.028, 0.044, 0.055], [0.045, 0.026, 0.036]];
     for (ai = 0; ai < 2; ai++) {
       var A = arms[ai], s = A.s;
-      // like radier i albuen (overarm, kule og underarm 0,0425) – ingen trinn (AD r2 pkt. 6); færre segmenter (pkt. 13)
-      rigid('cloth', A.sh, [prt(taper(0.044, 0.0425, 0.28, ns(14, 8), ns(3, 2)), C.top)]);
-      rigid('cloth', A.el, [
-        prt(ell(0.0425, 0.0425, 0.0425, ns(10, 8), ns(6, 4)), C.top),
-        prt(taper(0.0425, 0.036, 0.195, ns(16, 8), ns(2, 2)), C.top),
-        prt(lathe([[0.028, -0.239], [0.034, -0.238], [0.0395, -0.233], [0.0412, -0.222], [0.0412, -0.2], [0.0385, -0.191], [0.035, -0.188]], ns(20, 10)), C.topDark)
-      ]);
-      // hånd og håndledd: eget loft-mesh per hånd (se «hender» lenger ned og ART-hender.md)
+      (function (A, s, seed) {
+        var g = loft(dense(slKn, detail >= 1 ? 0.0085 : 0.03, isA ? 0.294 : 0.36, function (y) { return -s * 0.042 * Math.pow(sm((y + 0.05) / 0.10), 1.2); }), ns(20, 10), isA ? 0.045 : 0.050, null, isA ? 1 : 4, function (th, y) {
+          var e = gauss((y + 0.28) * (y + 0.28), 0.05), cu = sm((-0.38 - y) / 0.08);
+          if (!isA) { var q = frac((y + 0.5) / 0.05); return 0.0075 * Math.pow(Math.sin(Math.PI * q), 0.55) - 0.004 + 0.001 * wob(th, y, seed); }
+          return 0.0024 * Math.sin(y * 150 + 1.6 * Math.sin(th + seed)) * (0.35 * e + cu) + 0.0016 * wob(th, y, seed);
+        });
+        paint(g, function (x, y, z, c) { c.copy(cTop); if (!isA) { var q = Math.abs(frac((y + 0.5) / 0.05) - 0.5) * 2; c.multiplyScalar(1 - 0.30 * sm((q - 0.8) / 0.2)); } });
+        custom('cloth', g, A.sh, null, null, function (x, y) {
+          if (y < -0.20) return [A.el, sm((-0.215 - y) / 0.13), 0, -0.28, 0];
+          if (y > -0.05) return [chest, 0.55 * sm((y + 0.05) / 0.10), -A.sh.position.x, -A.sh.position.y, 0];
+          return null;
+        });
+        rigid('cloth', A.el, [prt(ribBand(isA ? 0.0310 : 0.0345, isA ? 0.0320 : 0.0345, 2, -0.226, 0.0070, isA ? 0.0165 : 0.014, 0, ns(28, 12)), C.topDark)]);
+      })(A, s, ai * 2.7 + 1);
     }
-    // --- bein ---
+    // --- bein: buksebein i én form, brettet nederst, og kraftige sko ---
+    var lgKn = isA
+      ? [[-0.775, 0.0490, 0.0510], [-0.72, 0.0500, 0.0520], [-0.60, 0.0520, 0.0540], [-0.47, 0.0540, 0.0560], [-0.42, 0.0555, 0.0575], [-0.34, 0.0570, 0.0590], [-0.20, 0.0640, 0.0680], [-0.09, 0.0670, 0.0730], [-0.045, 0.0570, 0.0680], [0.0, 0.0480, 0.0620], [0.035, 0.036, 0.048]]
+      : [[-0.735, 0.0610, 0.0630], [-0.69, 0.0660, 0.0680], [-0.60, 0.0620, 0.0640], [-0.47, 0.0620, 0.0640], [-0.42, 0.0640, 0.0660], [-0.34, 0.0650, 0.0670], [-0.20, 0.0710, 0.0740], [-0.09, 0.0730, 0.0790], [-0.045, 0.0620, 0.0720], [0.0, 0.0520, 0.0660], [0.035, 0.038, 0.050]];
+    var lgSec = dense(lgKn, detail >= 1 ? 0.0135 : 0.045, 0.36);
     for (li = 0; li < 2; li++) {
       var L = legs[li];
-      rigid('cloth', L.hj, [prt(taper(0.064, 0.0565, 0.42, ns(14, 8), ns(2, 2)), C.pants)]);
-      // kule i kneet med samme radius som lår og legg: runde bøyer uten trinn
-      rigid('cloth', L.kn, [prt(ell(0.0565, 0.0565, 0.0565, ns(10, 8), ns(6, 4)), C.pants)]);
-      if (this.kind === 'B') {
-        parts = [prt(lathe([[0.051, -0.262], [0.0545, -0.18], [0.056, -0.06], [0.056 * 0.92, 0.0224], [0.056 * 0.38, 0.0518], [0, 0.056]], ns(10, 8)), C.pants),
-                 prt(lathe([[0, -0.456], [0.03, -0.45], [0.05, -0.425], [0.057, -0.4], [0.058, -0.33], [0.056, -0.272], [0.048, -0.258], [0, -0.256]], ns(10, 8)), C.shoe)];
-      } else parts = [prt(taper(0.0565, 0.046, 0.41, ns(12, 8), ns(2, 2)), C.pants)];
-      rigid('cloth', L.kn, parts);
-      var bw = this.kind === 'B' ? 1.08 : 1;
-      rigid('cloth', L.an, [
-        prt(at(supEll(0.05 * bw, 0.037 * bw, 0.1225, 2.6, ns(10, 6), ns(8, 4)), 0, -0.021, 0.058), C.shoe),
-        prt(at(supEll(0.054 * bw, 0.0125, 0.1285, 3.2, ns(10, 6), ns(4, 3)), 0, -0.0475, 0.06), C.sole)
-      ]);
+      (function (L, seed) {
+        var g = loft(lgSec, ns(20, 10), 0.045, -0.77, 3, function (th, y) {
+          var kn2 = gauss((y + 0.42) * (y + 0.42), 0.045), an2 = sm((-0.62 - y) / 0.1);
+          return 0.0022 * Math.sin(y * 120 + 2 * Math.sin(th + seed)) * (0.7 * kn2 * sm(-Math.sin(th) + 0.4) + an2) + 0.0012 * wob(th, y, seed);
+        });
+        var cP = new T.Color(C.pants), cPl = new T.Color(C.pantsLight || C.pants);
+        paint(g, function (x, y, z, c) { c.copy(cP).lerp(cPl, 0.55 * sm(z / 0.06) * (gauss((y + 0.2) * (y + 0.2), 0.11) + 0.7 * gauss((y + 0.46) * (y + 0.46), 0.06))); });   // slitt forside på lår og kne
+        custom('cloth', g, L.hj, null, null, function (x, y) {
+          if (y < -0.33) return [L.kn, sm((-0.345 - y) / 0.15), 0, -0.42, 0];
+          if (y > -0.09) return [hips, 0.65 * sm((y + 0.09) / 0.11), -L.hj.position.x, -L.hj.position.y, 0];
+          return null;
+        });
+      })(L, li * 3.1);
+      if (isA) rigid('cloth', L.kn, [prt(ribBand(0.0500, 0.0520, 2, -0.338, 0.0060, 0.0205, 0, ns(22, 10), 3), C.pantsLight)]);
+      else rigid('cloth', L.kn, [
+        prt(loft(dense([[-0.452, 0.040, 0.044], [-0.44, 0.053, 0.056], [-0.40, 0.056, 0.058], [-0.35, 0.056, 0.058], [-0.315, 0.057, 0.059], [-0.300, 0.052, 0.054]], 0.012, 0.35), ns(22, 10), -0.298, -0.455, 5), C.shoe),
+        prt(ribBand(0.0555, 0.0575, 2, -0.312, 0.0062, 0.0105, 0, ns(22, 10), 7), '#d9c7a0')]);
+      shoe(L.an, L.s);
+    }
+    /* Sko: overlær, tåhette, tykk såle, lisser og (Ada) lys tunge. Origo = ankelen (0,06 over bakken). */
+    function shoe(bone, sd) {
+      var w = isA ? 1 : 1.12, p = [], q;
+      var up = deformSphere(ns(28, 12), ns(18, 8), function (x, y, z, o) {
+        var f = (z + 1) / 2;                                    // 0 hæl … 1 tå
+        o.x = x * 0.0500 * w * (0.80 + 0.28 * sm((f - 0.25) / 0.5)) + sd * 0.004 * sm((f - 0.4) / 0.5);
+        var top = lerp(0.082, 0.046, sm((f - 0.30) / 0.45));
+        o.y = y > 0 ? y * top : y * 0.022;
+        o.z = z * 0.128 + 0.046; return o;
+      });
+      p.push(prt(at(up, 0, -0.030, 0), C.shoe, 1, 5, 0.09));
+      p.push(prt(at(supEll(0.0575 * w, 0.0165, 0.1385, 3.2, ns(28, 12), ns(10, 6)), sd * 0.002, -0.0435, 0.047), C.sole));
+      var cap = deformSphere(ns(20, 10), ns(12, 6), function (x, y, z, o) { o.x = x * 0.0535 * w + sd * 0.004; o.y = Math.max(y, -0.5) * 0.033; o.z = z * 0.046; return o; });
+      p.push(prt(at(cap, 0, -0.026, 0.135), C.toe || C.sole));
+      for (q = 0; q < 4; q++) {
+        var lz = 0.036 + q * 0.0185, ly = 0.0375 - 0.0062 * q - 0.0009 * q * q;
+        p.push(prt(at(look.capsule(0.0036, 0.042 * w, 6, 2).rotateZ(Math.PI / 2), sd * 0.001, ly - 0.012, lz), C.lace || C.sole));
+      }
+      if (isA) p.push(prt(at(ribBand(0.036, 0.041, 2, 0.046, 0.0065, 0.008, 0, ns(18, 10), 0), 0, -0.006, -0.004), C.sock || C.sole));
+      rigid('cloth', bone, p);
     }
 
     /* ================= HODE ================= */
     var cSkin = new T.Color(C.skin);
-    // --- hodeskall med kinnrødme og litt mørkere krok under haka ---
-    function headMap(x, y, z, o) {
-      // fordel hjørnene tettere rundt ansiktet (asimut nær 0, høyde nær øynene)
+    function headDir(x, y, z, o) {
+      // hjørnene samles rundt ansiktet: asimut mot 0 og høyde mot øyne/munn
       var az = Math.atan2(x, z), el = Math.asin(clamp(y, -1, 1));
-      var aw = (az < 0 ? -1 : 1) * Math.PI * Math.pow(Math.abs(az) / Math.PI, 1.55);
-      var ew = (el < 0 ? -1 : 1) * (Math.PI / 2) * Math.pow(Math.abs(el) / (Math.PI / 2), 1.3);
-      return headPoint(Math.cos(ew) * Math.sin(aw), Math.sin(ew), Math.cos(ew) * Math.cos(aw), o);
+      var aw = (az < 0 ? -1 : 1) * Math.PI * Math.pow(Math.abs(az) / Math.PI, 1.75);
+      var ew = (el < 0 ? -1 : 1) * (Math.PI / 2) * Math.pow(Math.abs(el) / (Math.PI / 2), 1.25) - 0.12 * Math.cos(el);
+      o.x = Math.cos(ew) * Math.sin(aw); o.y = Math.sin(ew); o.z = Math.cos(ew) * Math.cos(aw); return o;
     }
-    // 30 x 24 (asimut-fordelingen samler hjørnene foran; bakhodet får færre)
-    var headGeo = deformSphere(nh(26, 16), nh(20, 12), headMap);
-    // Normaler: beregnet fra nettet og glattet over sømmen (deformSphere). Analytiske normaler fra headPoint ble
-    // prøvd (AD r2 pkt. 4), men de viser formfunksjonens små knekker (øyehule, superellipse) som flekker –
-    // nettets normaler er jevnere og brukes derfor.
-    paint(headGeo, function (x, y, z, c) {
-      c.copy(cSkin);
-      var bl = gauss((Math.abs(x) - 0.062) * (Math.abs(x) - 0.062) + (y + 0.045) * (y + 0.045), 0.017) * sm((z - 0.03) / 0.04);
-      if (bl > 0.01) mix(c, c, C.blush, bl * 0.42);
-      var ao = sm((-y - 0.085) / 0.03) * sm((0.07 - z) / 0.08);
-      var sock = gauss((Math.abs(x) - EYE.x) * (Math.abs(x) - EYE.x) + (y - EYE.y) * (y - EYE.y), 0.022) * sm((z - 0.05) / 0.03);
-      c.multiplyScalar(1 - 0.12 * ao - 0.06 * sock);
-    });
-    custom('skin', headGeo, head);
-    // ører, nese
+    var headGeo = new T.SphereGeometry(1, nh(72, 34), nh(60, 28)), hP = headGeo.attributes.position, hN = headGeo.attributes.normal, hc0 = hP.count;
+    var hFilm = new Float32Array(hc0 * 4), mSm = new Float32Array(hc0 * 6), mJw = new Float32Array(hc0 * 6), dv = { x: 0, y: 0, z: 0 }, g0 = { x: 0, y: 0, z: 0 }, p1o = { x: 0, y: 0, z: 0 };
+    for (var hv = 0; hv < hc0; hv++) {
+      headDir(hP.getX(hv), hP.getY(hv), hP.getZ(hv), dv);
+      headPoint(dv.x, dv.y, dv.z, _hp, 0, 0); headGrad(_hp.x, _hp.y, _hp.z, 0, 0, g0);
+      var bx0 = _hp.x, by0 = _hp.y, bz0 = _hp.z, nx0 = g0.x, ny0 = g0.y, nz0 = g0.z, o6 = hv * 6;
+      if (dv.z > -0.35 && dv.y < 0.45) {
+        headPoint(dv.x, dv.y, dv.z, p1o, 1, 0); headGrad(p1o.x, p1o.y, p1o.z, 1, 0, g0);
+        mSm[o6] = p1o.x - bx0; mSm[o6 + 1] = p1o.y - by0; mSm[o6 + 2] = p1o.z - bz0; mSm[o6 + 3] = g0.x - nx0; mSm[o6 + 4] = g0.y - ny0; mSm[o6 + 5] = g0.z - nz0;
+        headPoint(dv.x, dv.y, dv.z, p1o, 0, 1); headGrad(p1o.x, p1o.y, p1o.z, 0, 1, g0);
+        mJw[o6] = p1o.x - bx0; mJw[o6 + 1] = p1o.y - by0; mJw[o6 + 2] = p1o.z - bz0; mJw[o6 + 3] = g0.x - nx0; mJw[o6 + 4] = g0.y - ny0; mJw[o6 + 5] = g0.z - nz0;
+      }
+      hP.setXYZ(hv, bx0, by0, bz0); hN.setXYZ(hv, nx0, ny0, nz0);
+      hFilm[hv * 4] = bx0; hFilm[hv * 4 + 1] = by0; hFilm[hv * 4 + 2] = bz0; hFilm[hv * 4 + 3] = 10;
+    }
+    headGeo.deleteAttribute('uv');
+    headGeo.setAttribute('aFilm', new T.BufferAttribute(hFilm, 4));
+    paint(headGeo, function (x, y, z, c) { c.copy(cSkin); });
+    this._headEntry = custom('skin', headGeo, head);
+    this._morph = { p: new Float32Array(hP.array), n: new Float32Array(hN.array), sm: mSm, jw: mJw, n0: hc0, s: 0, j: 0 };
+    mSkin.userData.filmFace.set(_HK.cheek[0] + 0.012, _HK.cheek[1] + 0.004, 0, 0);
+    mSkin.userData.filmNose.set(0, _HK.nose[2], _HK.nose[1] + 0.012, 0);
+    // ører med ytterkant og grop
     parts = [];
     for (var es2 = -1; es2 <= 1; es2 += 2) {
-      // 15 % mindre, toppen i brynhoyde (AD r2 pkt. 9)
-      var eg2 = ell(0.0106, 0.0196, 0.0153, ns(10, 6), ns(8, 5)); eg2.rotateY(0.4 * es2); eg2.rotateZ(-0.1 * es2); at(eg2, 0.1125 * es2, 0.026, -0.032);
-      parts.push(prt(eg2, C.skin, 0.97));
+      var eg2 = deformSphere(ns(22, 10), ns(18, 8), function (x, y, z, o) {
+        var r = Math.sqrt(y * y + z * z), dent = Math.exp(-((y - 0.05) * (y - 0.05) + (z - 0.1) * (z - 0.1)) * 5);
+        o.x = x * 0.0095 - (x > 0 ? 0.0105 * dent : 0) + 0.004 * r * r; o.y = y * 0.0300 * (1 + 0.08 * y); o.z = z * 0.0200 * (0.86 + 0.2 * y); return o;
+      });
+      if (es2 < 0) { eg2.scale(-1, 1, 1); var ix2 = eg2.index.array; for (var q2 = 0; q2 < ix2.length; q2 += 3) { var t9 = ix2[q2]; ix2[q2] = ix2[q2 + 1]; ix2[q2 + 1] = t9; } }
+      eg2.rotateX(-0.12); eg2.rotateY(-0.42 * es2);
+      at(eg2, (surfX(-0.012, -0.022) + 0.004) * es2, -0.012, -0.022);
+      var ef = fillFilm(eg2, 0).attributes.aFilm; for (q2 = 0; q2 < ef.count; q2++) ef.setXYZW(q2, 0.152, -0.012, -0.03, 10);   // ørets rødme (look: ax > 0,136)
+      parts.push(prt(eg2, C.skin));
     }
-    var nz = surfZ(0, -0.03);
-    // nese: liten kile med rygg som gar inn mot neseroten (ikke en paklistret skive)
-    var noseG = deformSphere(ns(12, 8), ns(10, 6), function (x, y, z, o) {
-      var v = (y + 1) / 2;
-      o.x = x * 0.0118 * (1 - 0.55 * v) * (1 - 0.25 * Math.max(0, z));
-      o.y = y * 0.0175;
-      o.z = z * (z > 0 ? 0.0118 * (0.75 + 0.25 * (1 - v)) : 0.008) - 0.002 * v;
-      return o;
-    });
-    parts.push(prt(at(noseG, 0, -0.022, nz - 0.0045), C.skin));
     rigid('skin', head, parts);
 
-    // --- øyne: eple med iris og pupill i samme flate (ringer om fremre pol), glossy ---
-    var cIris = new T.Color(C.iris), cIrisD = new T.Color(C.irisDark), cWhite = new T.Color('#f6f2ea'), cPup = new T.Color('#0d0b0a');
-    var cIrisL = cIris.clone().lerp(new T.Color('#c9935a'), 0.25);
-    var eyeRings = [ // [vinkel i grader, farge, ledd (0 = eple, 1 = pupill, 2 = iris)]
-      [0, cPup, 1], [8, cPup, 1], [14.2, cPup, 1], [15.2, cIrisD, 1], [20, cIris, 2], [26, cIrisL, 2], [30.6, cIris, 2], [31.6, cIrisD, 2], [32.4, cWhite, 0],
-      [46, cWhite, 0], [64, cWhite, 0], [80, cWhite, 0], [95, cWhite, 0]
-    ];
+    // --- øyne: blankt eple med hornhinnebukt; iris, pupill og ytterring males per piksel i look.js ---
     function eyeGeo() {
-      var seg = nh(14, 10), pos = [], nor = [], col = [], vb = [], idx = [], r, k;
-      for (r = 0; r < eyeRings.length; r++) {
-        var a = eyeRings[r][0] * DEG, cc = eyeRings[r][1], shade = r >= eyeRings.length - 1 ? 0.94 : 1;
-        var cnt = r === 0 ? 1 : seg;
-        for (k = 0; k < cnt; k++) {
-          var ph = k / seg * TAU;
-          var x = Math.sin(a) * Math.cos(ph), y = Math.sin(a) * Math.sin(ph), z = Math.cos(a);
-          pos.push(x, y, z); nor.push(x, y, z); col.push(cc.r * shade, cc.g * shade, cc.b * shade); vb.push(eyeRings[r][2]);
-        }
+      var g = new T.SphereGeometry(1, nh(36, 18), nh(26, 14)); g.rotateX(Math.PI / 2);
+      var p = g.attributes.position, f = new Float32Array(p.count * 4);
+      for (var i = 0; i < p.count; i++) {
+        var x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.acos(clamp(z, -1, 1)), k = 1 + 0.055 * sm(1 - a / 0.80);
+        f[i * 4] = x; f[i * 4 + 1] = y; f[i * 4 + 2] = z; f[i * 4 + 3] = 1; p.setXYZ(i, x * k, y * k, z * k);
       }
-      for (k = 0; k < seg; k++) idx.push(0, 1 + k, 1 + (k + 1) % seg);
-      for (r = 1; r < eyeRings.length - 1; r++) {
-        var b0 = 1 + (r - 1) * seg, b1 = 1 + r * seg;
-        for (k = 0; k < seg; k++) {
-          var k2 = (k + 1) % seg;
-          idx.push(b0 + k, b1 + k, b1 + k2, b0 + k, b1 + k2, b0 + k2);
-        }
-      }
-      var g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-      g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
-      g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-      g.setIndex(idx);
-      return { g: g, vb: vb };
+      g.computeVertexNormals(); fixSeams(g); g.deleteAttribute('uv');
+      g.setAttribute('aFilm', new T.BufferAttribute(f, 4));
+      return paint(g, function (x, y, z, c) { c.setRGB(0.86, 0.84, 0.81); });
     }
-    for (ei = 0; ei < 2; ei++) {
-      var eGeo = eyeGeo();
-      custom('eye', eGeo.g, eyes[ei].ball, eGeo.vb, [eyes[ei].ball, eyes[ei].pupil, eyes[ei].iris]);
-      // lite hoylys (fast i oyegruppa - speiler lyset, flytter seg ikke med blikket), oppe til venstre over iris
-      var hl = new T.CircleGeometry(0.085, 10), hd2 = new V3(-0.17, 0.2, 0.96).normalize();
-      hl.lookAt(hd2); hl.translate(hd2.x * 1.012, hd2.y * 1.012, hd2.z * 1.012);
-      hl.deleteAttribute('uv');
-      paint(hl, function (x, y, z, c) { c.setRGB(1, 1, 1); });
-      custom('eye', hl, eyes[ei].g);
-    }
-    // --- øyelokk: kuleskall (enhetsrom, skaleres av øyegruppa) som roterer om øyets tverrakse ---
-    var cLash = new T.Color(C.lash), cLidL = cSkin.clone().multiplyScalar(0.93);
+    for (ei = 0; ei < 2; ei++) custom('eye', eyeGeo(), eyes[ei].ball);
+    // --- øyelokk: tykke skall i enhetsrom (skaleres av øyegruppa) som roterer om øyets tverrakse ---
+    var cLash = new T.Color(C.lash), cLid = cSkin.clone().lerp(new T.Color(C.blush), 0.16), cLidD = cSkin.clone().lerp(new T.Color(C.blush), 0.35).multiplyScalar(0.86);
     function lidGeo(upper) {
-      // α: vinkel i yz-planet fra +z (0 = lokkanten). Øvre lokk går oppover (+), nedre nedover (−).
       var rings = upper
-        ? [[0, 1.0, cLash], [3.5, 1.045, cLash], [7, 1.055, cSkin], [22, 1.045, cSkin], [50, 0.93, cSkin], [100, 0.8, cSkin]]
-        : [[0, 1.0, cLidL], [4, 1.03, cLidL], [9, 1.04, cSkin], [30, 1.0, cSkin], [70, 0.85, cSkin]];
-      var seg = nh(14, 8), pos = [], nor = [], col = [], idx = [], i, j, sg2 = upper ? 1 : -1;
-      for (i = 0; i < rings.length; i++) {
-        var al = rings[i][0] * DEG * sg2, rr = rings[i][1], cc = rings[i][2];
-        for (j = 0; j <= seg; j++) {
-          var be = -Math.PI / 2 + Math.PI * j / seg;
-          var nx = Math.sin(be), ny = Math.cos(be) * Math.sin(al), nz2 = Math.cos(be) * Math.cos(al);
-          // normalene vippes mot ansiktets retning, så lokket får samme lys som huden rundt (ingen lys «pølse», AD r2 pkt. 16)
-          var fx = nx * 0.45, fy = ny * 0.45 + 0.15, fz = nz2 * 0.45 + 0.55, fl = Math.sqrt(fx * fx + fy * fy + fz * fz);
-          pos.push(nx * rr, ny * rr, nz2 * rr); nor.push(fx / fl, fy / fl, fz / fl); col.push(cc.r, cc.g, cc.b);
-        }
+        ? [[1.5, 0.985, cLash], [0, 1.03, cLash], [-1.0, 1.075, cLash], [1.0, 1.108, isA ? cLash : cLidD], [5, 1.118, cLid], [14, 1.116, cLid], [30, 1.112, cLid], [52, 1.10, cSkin], [78, 1.02, cSkin], [105, 0.85, cSkin]]
+        : [[1.5, 0.985, cLidD], [0, 1.03, cLidD], [0.5, 1.062, cLid], [4, 1.075, cLid], [12, 1.072, cLid], [28, 1.05, cSkin], [50, 0.99, cSkin], [80, 0.85, cSkin]];
+      var seg = nh(26, 14), pos = [], col = [], idx = [], i, j, sg2 = upper ? 1 : -1;
+      for (i = 0; i < rings.length; i++) for (j = 0; j <= seg; j++) {
+        var al = rings[i][0] * DEG * sg2, rr = rings[i][1], cc = rings[i][2], be = -Math.PI / 2 + Math.PI * j / seg;
+        pos.push(Math.sin(be) * rr, Math.cos(be) * Math.sin(al) * rr, Math.cos(be) * Math.cos(al) * rr); col.push(cc.r, cc.g, cc.b);
       }
-      for (i = 0; i < rings.length - 1; i++) {
-        for (j = 0; j < seg; j++) {
-          var a0 = i * (seg + 1) + j, a1 = a0 + 1, b0 = a0 + seg + 1, b1 = b0 + 1;
-          if (upper) idx.push(a0, a1, b1, a0, b1, b0); else idx.push(a0, b1, a1, a0, b0, b1);
-        }
+      for (i = 0; i < rings.length - 1; i++) for (j = 0; j < seg; j++) {
+        var a0 = i * (seg + 1) + j, a1 = a0 + 1, b0 = a0 + seg + 1, b1 = b0 + 1;
+        if (upper) idx.push(a0, a1, b1, a0, b1, b0); else idx.push(a0, b1, a1, a0, b0, b1);
       }
       var g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-      g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
-      g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-      g.setIndex(idx);
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+      g.setIndex(idx); g.computeVertexNormals();
       return g;
     }
     for (ei = 0; ei < 2; ei++) {
       custom('face', lidGeo(true), eyes[ei].lidU);
       custom('face', lidGeo(false), eyes[ei].lidL);
-      if (this.kind === 'A' && detail >= 1) {
-        // to små vippe-flikker i ytre øyekrok (enhetsrom – følger øvre lokk)
+      if (isA) {
         var lp = [], lsd = eyes[ei].s;
-        for (var lf = 0; lf < 2; lf++) {
-          var lb = (lf === 0 ? 58 : 76) * DEG * lsd;
-          var lg = taper(0.11, 0.035, 0.42, ns(5, 4), 1);
-          lg.rotateZ(lsd * (lf === 0 ? 2.2 : 1.85));
-          lg.rotateX(-0.25);
-          at(lg, Math.sin(lb) * 1.04, 0.02, Math.cos(lb) * 1.04);
-          lp.push(prt(lg, C.lash));
+        for (var lf = 0; lf < 3; lf++) {      // vipper i ytre øyekrok, buet oppover
+          var lb = (40 + lf * 15) * DEG * lsd, bs0 = new V3(Math.sin(lb) * 1.07, 0.0, Math.cos(lb) * 1.07), P2 = [], N2 = [];
+          for (var lq = 0; lq <= 6; lq++) { var tq = lq / 6; P2.push(new V3(bs0.x + lsd * tq * (0.14 + 0.07 * lf), 0.30 * tq * tq * (1 - 0.18 * lf) + 0.03 * tq, bs0.z + 0.16 * tq * (1 - 0.25 * lf))); N2.push(new V3(0, 1, 0.3)); }
+          lp.push(prt(lockGeo(P2, N2, function (t) { return 0.050 * (1 - t) + 0.004; }, function (t) { return 0.034 * (1 - t) + 0.003; }, 6, 0), C.lash));
         }
         rigid('face', eyes[ei].lidU, lp);
       }
     }
-    // --- bryn: buede, avsmalnende kapsler som følger panna ---
+    // --- bryn: tykke, avsmalnende hårstrøk som følger panna ---
     for (bi = 0; bi < 2; bi++) {
-      var Br = brows[bi];
-      var bg = look.capsule(0.0058, 0.036, ns(8, 4), capS);
-      bg.rotateZ(Math.PI / 2);
-      var bp = bg.attributes.position;
-      for (var vi = 0; vi < bp.count; vi++) {
-        var vx = bp.getX(vi), vy = bp.getY(vi), vz = bp.getZ(vi);
-        var t = vx / 0.0235, tap = 1 - (Br.s * vx > 0 ? 0.62 * t * t : 0.18 * t * t);      // smalner mot tinningen
-        var dz = surfZ(Br.x + vx, Br.y) - surfZ(Br.x, Br.y);
-        bp.setXYZ(vi, vx, vy * tap + 0.0034 * (1 - t * t), vz * tap + dz);
+      var Br = brows[bi], P3 = [], N3 = [], nb = 12;
+      for (var bq = 0; bq <= nb; bq++) {
+        var t3b = bq / nb, vx = lerp(-0.030, 0.032, t3b), xx = Br.x + Br.s * vx, yy = Br.y + 0.0075 * Math.sin(Math.PI * Math.pow(t3b, 0.85)) - 0.003 * t3b;
+        P3.push(new V3(Br.s * vx, yy - Br.y, surfZ(xx, yy) - Br.z + 0.0032)); headGrad(xx, yy, surfZ(xx, yy), 0, 0, g0); N3.push(new V3(g0.x, g0.y, g0.z));
       }
-      bg.computeVertexNormals();
-      rigid('face', Br.j, [prt(bg, C.brow)]);
+      rigid('hair', Br.j, [prt(lockGeo(P3, N3, function (t) { return (isA ? 0.0058 : 0.0082) * Math.pow(Math.sin(Math.PI * (0.10 + 0.86 * Math.pow(t, 0.8))), 0.6); }, function (t) { return (isA ? 0.0042 : 0.0058) * Math.pow(Math.sin(Math.PI * (0.08 + 0.88 * t)), 0.5); }, 10, 6, false, bi), C.brow)]);
     }
 
-    // --- munn: dynamisk stripe i ansiktsflaten (skrives om hvert bilde) ---
-    var MC = 9;                      // kolonner
-    var mPos = new Float32Array(MC * 8 * 3), mNor = new Float32Array(MC * 8 * 3), mCol = new Float32Array(MC * 8 * 3), mIdx = [];
-    var cLip = new T.Color(C.lip), cCav = new T.Color('#3a1512'), cTeeth = new T.Color('#f3eee4');
-    var rowCol = [cLip, cLip, cTeeth, cTeeth, cCav, cCav, cLip, cLip];
-    for (var mc = 0; mc < MC; mc++) for (var mr = 0; mr < 8; mr++) {
-      var mi = (mc * 8 + mr) * 3, rc = rowCol[mr];
-      mCol[mi] = rc.r; mCol[mi + 1] = rc.g; mCol[mi + 2] = rc.b; mNor[mi + 2] = 1;
-    }
-    for (mc = 0; mc < MC - 1; mc++) {
-      for (var band = 0; band < 4; band++) {
-        var r0 = band * 2, a0m = mc * 8 + r0, a1m = mc * 8 + r0 + 1, b0m = (mc + 1) * 8 + r0, b1m = (mc + 1) * 8 + r0 + 1;
-        mIdx.push(a0m, a1m, b1m, a0m, b1m, b0m);
-      }
-    }
+    // --- munn: lepper med volum, tenner og munnhule, lagt på ansiktsflaten og regnet ut hvert bilde ---
+    var MC = nh(29, 15), MR = 12, mPos = new Float32Array(MC * MR * 3), mNor = new Float32Array(MC * MR * 3), mCol = new Float32Array(MC * MR * 3), mIdx = [];
+    var cLip = new T.Color(C.lip), cLipE = cSkin.clone().lerp(cLip, 0.45), cSeam = cLip.clone().multiplyScalar(0.34), cCav = new T.Color('#2a0b0b'), cTeeth = new T.Color('#f6efe4'), cTong = new T.Color('#b2524c');
+    var rowCol = [cSkin, cLipE, cLip, cSeam, cTeeth, cTeeth, cCav, cTong, cSeam, cLip, cLipE, cSkin], mc, mr;
+    for (mc = 0; mc < MC; mc++) for (mr = 0; mr < MR; mr++) { var mi = (mc * MR + mr) * 3, rc = rowCol[mr]; mCol[mi] = rc.r; mCol[mi + 1] = rc.g; mCol[mi + 2] = rc.b; mNor[mi + 2] = 1; }
+    for (mc = 0; mc < MC - 1; mc++) for (mr = 0; mr < MR - 1; mr++) { var a0m = mc * MR + mr, b0m = a0m + MR; mIdx.push(a0m, a0m + 1, b0m + 1, a0m, b0m + 1, b0m); }
     var mouthGeo = new T.BufferGeometry();
-    mouthGeo.setAttribute('position', new T.BufferAttribute(mPos, 3));
-    mouthGeo.setAttribute('normal', new T.BufferAttribute(mNor, 3));
-    mouthGeo.setAttribute('color', new T.BufferAttribute(mCol, 3));
+    mouthGeo.setAttribute('position', new T.BufferAttribute(mPos, 3)); mouthGeo.setAttribute('normal', new T.BufferAttribute(mNor, 3)); mouthGeo.setAttribute('color', new T.BufferAttribute(mCol, 3));
     mouthGeo.setIndex(mIdx);
     this._mouthEntry = custom('skin', mouthGeo, head);
-    this._mouthPos = mPos; this._mouthNor = mNor; this._MC = MC;
-    // oppslagstabell for ansiktsflaten rundt munnen
-    var LX = 21, LY = 15, lx0 = -0.05, lx1 = 0.05, ly0 = -0.108, ly1 = -0.035;
-    var lut = new Float32Array(LX * LY);
-    for (var iy = 0; iy < LY; iy++) for (var ix = 0; ix < LX; ix++) lut[iy * LX + ix] = surfZ(lerp(lx0, lx1, ix / (LX - 1)), lerp(ly0, ly1, iy / (LY - 1)));
-    this._lut = { d: lut, nx: LX, ny: LY, x0: lx0, x1: lx1, y0: ly0, y1: ly1 };
+    this._mouthPos = mPos; this._mouthNor = mNor; this._MC = MC; this._MR = MR;
+    var LX = 31, LY = 27, lx0 = -0.062, lx1 = 0.062, ly0 = -0.138, ly1 = -0.052;
+    function lutFor(sml, jw) { var l = new Float32Array(LX * LY); for (var iy = 0; iy < LY; iy++) for (var ix = 0; ix < LX; ix++) l[iy * LX + ix] = surfZ(lerp(lx0, lx1, ix / (LX - 1)), lerp(ly0, ly1, iy / (LY - 1)), sml, jw); return l; }
+    this._lut = { d: new Float32Array(LX * LY), d0: lutFor(0, 0), ds: lutFor(1, 0), dj: lutFor(0, 1), nx: LX, ny: LY, x0: lx0, x1: lx1, y0: ly0, y1: ly1, s: -1, j: -1 };
 
-    /* ---------- hår / lue ---------- */
-    var cHair = new T.Color(C.hair);
+    /* ---------- hår ---------- */
+    var cHair = new T.Color(C.hair), cHairL = new T.Color(C.hairLight || C.hair);
     function tab(tb, x) {
-      // Catmull-Rom gjennom tabellen (ren kurve, ingen knekk i hårlinja); endene er like (periodisk asimut)
       var n = tb.length;
       for (var i = 1; i < n; i++) if (x <= tb[i][0]) {
-        var a = tb[i - 1], b = tb[i], t = (x - a[0]) / (b[0] - a[0]);
-        var p0 = i - 2 >= 0 ? tb[i - 2][1] : tb[n - 2][1], p3 = i + 1 < n ? tb[i + 1][1] : tb[1][1];
-        var t2 = t * t, t3 = t2 * t;
-        return 0.5 * (2 * a[1] + (-p0 + b[1]) * t + (2 * p0 - 5 * a[1] + 4 * b[1] - p3) * t2 + (-p0 + 3 * a[1] - 3 * b[1] + p3) * t3);
+        var a = tb[i - 1], b = tb[i], t = sm((x - a[0]) / (b[0] - a[0]));
+        return lerp(a[1], b[1], lerp((x - a[0]) / (b[0] - a[0]), t, 0.5));
       }
       return tb[n - 1][1];
     }
-    /* Hårkalott som følger hodeformen: rader fra uyTop ned til hårlinja (asimut-tabell i enhets-y),
-     * pluss to rader som bretter kanten inn under, slik at kanten blir myk og følger linja eksakt. */
-    function hairCap(HLtab, uyTop, thickFn, cols, rows, colorFn) {
-      var pos = [], idx = [], nr = rows + 2, i, j, e, off, hl;
-      var eTop = Math.asin(clamp(uyTop, -1, 1));
+    /* punkt på hodet i retning (asimut i grader, uy = sin høyde), løftet off langs normalen */
+    function onHead(azd, uy, off) {
+      var c = Math.sqrt(Math.max(0, 1 - uy * uy)), a = azd * DEG;
+      headPoint(c * Math.sin(a), uy, c * Math.cos(a), _hp); headGrad(_hp.x, _hp.y, _hp.z, 0, 0, g0);
+      return { p: new V3(_hp.x + g0.x * off, _hp.y + g0.y * off, _hp.z + g0.z * off), n: new V3(g0.x, g0.y, g0.z) };
+    }
+    function onDir(d, off) { headPoint(d.x, d.y, d.z, _hp); headGrad(_hp.x, _hp.y, _hp.z, 0, 0, g0); return { p: new V3(_hp.x + g0.x * off, _hp.y + g0.y * off, _hp.z + g0.z * off), n: new V3(g0.x, g0.y, g0.z) }; }
+    var pole = new V3(0, 0.60, -0.80).normalize();
+    /* Underlag: kalott over hodeskallen ned til hårlinja (tabell asimut → uy) */
+    function hairCap(HLt, off, cols, rows, uyTop) {
+      var pos = [], idx = [], film = [], nr = rows + 2, i, j, nor = [];
+      var pu = new V3(1, 0, 0), pv = new V3().crossVectors(pole, pu).normalize(), dd = new V3();
       for (j = 0; j <= cols; j++) {
-        var ph = -Math.PI + TAU * j / cols, azd = ph / DEG;
-        hl = Math.min(tab(HLtab, azd), uyTop - 0.06);
-        var eH = Math.asin(clamp(hl, -0.99, 0.99));
+        var azd = -180 + 360 * j / cols, eH = Math.asin(clamp(tab(HLt, azd), -0.99, 0.98)), eT = Math.asin(uyTop == null ? 1 : uyTop);
         for (i = 0; i < nr; i++) {
-          if (i < rows) { var t = i / (rows - 1); e = lerp(eTop, eH, Math.pow(t, 0.85)); off = thickFn(Math.sin(e), azd) * (i === rows - 1 ? 0.7 : 1); }
-          else if (i === rows) { e = eH - 1.2 * DEG; off = 0.0025; }
-          else { e = eH + 2.2 * DEG; off = -0.003; }
-          var ux = Math.cos(e) * Math.sin(ph), uy = Math.sin(e), uz = Math.cos(e) * Math.cos(ph);
-          headPoint(ux, uy, uz, _hp);
-          var rx = _hp.x - HC.x, ry = _hp.y - HC.y, rz = _hp.z - HC.z, rl = Math.sqrt(rx * rx + ry * ry + rz * rz) || 1;
-          pos.push(_hp.x + rx / rl * off, _hp.y + ry / rl * off, _hp.z + rz / rl * off);
+          var t = Math.min(1, i / (rows - 1)), e = lerp(eT, eH, t), of = off * (1 - 0.55 * sm((t - 0.8) / 0.2));
+          if (i === rows) { e = eH - 0.012; of = 0.001; } else if (i > rows) { e = eH + 0.02; of = -0.004; }
+          var c = Math.cos(e), a = azd * DEG; dd.set(c * Math.sin(a), Math.sin(e), c * Math.cos(a));
+          var q = onDir(dd, of); pos.push(q.p.x, q.p.y, q.p.z); nor.push(q.n.x, q.n.y, q.n.z);
+          film.push(Math.atan2(dd.dot(pv), dd.dot(pu)) * 0.10, Math.acos(clamp(dd.dot(pole), -1, 1)) * 0.14, 0, 6);
         }
       }
-      for (j = 0; j < cols; j++) for (i = 0; i < nr - 1; i++) {
-        var a0 = j * nr + i, b0 = (j + 1) * nr + i;
-        idx.push(a0, b0 + 1, b0, a0, a0 + 1, b0 + 1);
-      }
+      for (j = 0; j < cols; j++) for (i = 0; i < nr - 1; i++) { var a0 = j * nr + i, b0 = a0 + nr; idx.push(a0, a0 + 1, b0 + 1, a0, b0 + 1, b0); }
       var g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-      // sjekk vindingen mot radial retning (snu ved behov)
-      var jm = Math.floor(cols / 2), im = Math.floor(rows / 2);
-      var A0 = (jm * nr + im) * 3, B0 = ((jm + 1) * nr + im) * 3, B1 = B0 + 3;
-      var ax = pos[B1] - pos[A0], ay = pos[B1 + 1] - pos[A0 + 1], az = pos[B1 + 2] - pos[A0 + 2];
-      var bx = pos[B0] - pos[A0], by = pos[B0 + 1] - pos[A0 + 1], bz = pos[B0 + 2] - pos[A0 + 2];
-      var nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-      if (nx * (pos[A0] - HC.x) + ny * (pos[A0 + 1] - HC.y) + nz * (pos[A0 + 2] - HC.z) < 0) {
-        for (i = 0; i < idx.length; i += 3) { var tmp = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = tmp; }
-      }
-      g.setIndex(idx);
-      g.computeVertexNormals();
-      fixSeams(g);
-      paint(g, colorFn);
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('aFilm', new T.Float32BufferAttribute(film, 4)); g.setIndex(idx);
       return g;
     }
+    var lockN = 0;
+    function hcol(k) { var h = hash1(k * 7.7 + 3); return cHair.clone().lerp(cHairL, 0.22 + 0.34 * h); }
+    /* Lokk langs hodet: ctrl = [[asimut, uy, løft], …] glattes; w/h i meter */
+    function headLock(ctrl, w, h, tip, rad, bone) {
+      var pts = [], nrm = [], n = ns(16, 8), cx = [], i;
+      for (i = 0; i < ctrl.length; i++) cx.push(new V3(ctrl[i][0] / 100, ctrl[i][1], ctrl[i][2] * 10));
+      var cv = new T.CatmullRomCurve3(cx, false, 'centripetal');
+      for (i = 0; i <= n; i++) { var q = cv.getPoint(i / n), o = onHead(q.x * 100, clamp(q.y, -0.98, 0.995), q.z / 10); pts.push(o.p); nrm.push(o.n); }
+      rigid('hair', bone || head, [prt(lockGeo(pts, nrm, function (t) { return w * Math.pow(Math.max(0, Math.sin(Math.PI * (0.16 + 0.80 * t) )), 0.6) * (1 - (1 - tip) * sm((t - 0.55) / 0.45)) + 0.0006; },
+        function (t) { return h * Math.pow(Math.max(0, Math.sin(Math.PI * (0.12 + 0.84 * t))), 0.7) + 0.0004; }, rad || ns(9, 6), 6, false, lockN * 0.37), hcol(++lockN).getStyle())]);
+    }
     if (K.hair === 'hestehale') {
-      // sideskill på hennes venstre side (+x); luggen feier mot høyre
-      var HL = [[-180, -0.62], [-150, -0.6], [-124, -0.44], [-106, -0.3], [-92, -0.14], [-80, 0.04], [-66, 0.17], [-50, 0.26], [-34, 0.32], [-16, 0.36], [0, 0.39],
-        [12, 0.43], [21, 0.5], [28, 0.6], [36, 0.53], [52, 0.36], [68, 0.2], [80, 0.04], [92, -0.14], [106, -0.3], [124, -0.44], [150, -0.6], [180, -0.62]];
-      var hairGeo = hairCap(HL, 1, function (uy, azd) {
-        var front = sm((90 - Math.abs(azd)) / 60);
-        var side = gauss((Math.abs(azd) - 100) * (Math.abs(azd) - 100), 30) * sm((0.3 - uy) / 0.4);
-        var t = 0.0085 + 0.0065 * sm((uy + 0.2) / 0.8) * (1 - sm((uy - 0.55) / 0.4)) + 0.004 * front * sm((0.75 - uy) / 0.3) + 0.006 * side;
-        t -= 0.0035 * gauss((azd - 28) * (azd - 28), 6) * sm((uy - 0.5) / 0.2);       // skill
-        return t;
-      }, nh(36, 22), nh(10, 7), function (x, y, z, c) { c.copy(cHair).multiplyScalar(1 - 0.08 * sm((0.01 - y) / 0.09)); });
-      custom('hair', hairGeo, head);
-      // lokker foran ørene
-      parts = [];
-      for (var ls2 = -1; ls2 <= 1; ls2 += 2) {
-        // flat tunge som folger tinningen (AD r2 pkt. 9): tynn i x, ligger tett pa hudflaten
-        var lk = taper(0.0145, 0.005, 0.078, ns(12, 7), 3);
-        lk.scale(0.36, 1, 1); lk.rotateZ(-0.12 * ls2); lk.rotateX(0.16); lk.rotateY(0.42 * ls2);
-        parts.push(prt(at(lk, (surfX(0.02, 0.046) + 0.003) * ls2, 0.05, 0.046), C.hair));
+      var HL = [[-180, -0.45], [-150, -0.42], [-125, -0.28], [-108, -0.02], [-96, 0.12], [-86, 0.04], [-74, 0.20], [-60, 0.48], [-38, 0.64], [0, 0.69], [38, 0.64], [60, 0.48], [74, 0.20], [86, 0.04], [96, 0.12], [108, -0.02], [125, -0.28], [150, -0.42], [180, -0.45]];
+      var capG = hairCap(HL, 0.0100, nh(56, 28), nh(20, 10));
+      paint(capG, function (x, y, z, c) { c.copy(cHair).lerp(cHairL, 0.2); });
+      custom('hair', capG, head);
+      // strøket bakover: brede strenger fra hårlinja til strikken
+      var nStr = detail >= 1 ? 30 : 16, dp = new V3(), dA = new V3();
+      for (var si2 = 0; si2 < nStr; si2++) {
+        var azs = -180 + 360 * (si2 + 0.5) / nStr, uh = tab(HL, azs) + 0.015, ch = Math.sqrt(1 - uh * uh), pts2 = [], nr2 = [], n2s = ns(16, 8);
+        dA.set(ch * Math.sin(azs * DEG), uh, ch * Math.cos(azs * DEG));
+        var j1 = hash1(si2 + 0.5), lift = 0.0080 + 0.0030 * j1;
+        for (var sk2 = 0; sk2 <= n2s; sk2++) { var t2 = sk2 / n2s; dp.copy(dA).lerp(pole, t2 * 0.985).normalize(); var oo = onDir(dp, lift + 0.007 * Math.sin(Math.PI * t2)); pts2.push(oo.p); nr2.push(oo.n); }
+        var w0 = 0.0260 + 0.005 * j1;
+        rigid('hair', head, [prt(lockGeo(pts2, nr2, function (t) { return w0 * (0.45 + 0.55 * sm(t / 0.25)) * (1 - 0.72 * sm((t - 0.45) / 0.55)); }, function (t) { return 0.0052 * (0.35 + 0.65 * sm(t / 0.2)); }, ns(8, 6), 6, false, si2 * 0.31), hcol(si2 + 40).getStyle())]);
       }
-      rigid('hair', head, parts);
-      // hestehale: strikk + tre ledd
-      rigid('hair', pony[0], [
-        prt(at(ell(0.031, 0.027, 0.031, ns(10, 6), ns(6, 4)), 0, 0.006, 0), C.hair),
-        prt(at(G(new T.TorusGeometry(0.0215, 0.0088, ns(4, 3), ns(10, 6))).rotateX(Math.PI / 2), 0, -0.006, 0), C.tie),
-        prt(lathe([[0, -0.08], [0.022, -0.073], [0.034, -0.046], [0.035, -0.02], [0.026, -0.004], [0, 0.004]], ns(14, 8), 0.84), C.hair)
-      ]);
-      rigid('hair', pony[1], [prt(lathe([[0, -0.086], [0.022, -0.077], [0.033, -0.046], [0.032, -0.014], [0.025, 0.0], [0, 0.01]], ns(14, 8), 0.84), C.hair)]);
-      rigid('hair', pony[2], [prt(lathe([[0, -0.074], [0.007, -0.066], [0.018, -0.042], [0.025, -0.016], [0.023, 0.0], [0, 0.01]], ns(14, 8), 0.84), C.hair)]);
+      // lugg: skill på venstre side, feid mot høyre, noen strå faller over panna
+      headLock([[24, 0.93, 0.012], [2, 0.86, 0.026], [-28, 0.76, 0.028], [-56, 0.55, 0.020], [-74, 0.24, 0.013], [-80, -0.06, 0.010]], 0.028, 0.0125, 0.10);
+      headLock([[26, 0.91, 0.012], [10, 0.82, 0.028], [-16, 0.735, 0.032], [-42, 0.61, 0.026], [-62, 0.40, 0.018], [-72, 0.16, 0.013]], 0.027, 0.0130, 0.08);
+      headLock([[28, 0.89, 0.012], [18, 0.79, 0.026], [-2, 0.705, 0.031], [-26, 0.635, 0.027], [-48, 0.52, 0.019], [-60, 0.36, 0.014]], 0.023, 0.0120, 0.05);
+      headLock([[30, 0.87, 0.011], [24, 0.76, 0.021], [10, 0.68, 0.025], [-8, 0.63, 0.022], [-22, 0.60, 0.017]], 0.016, 0.0095, 0.04);
+      headLock([[34, 0.93, 0.011], [50, 0.82, 0.021], [66, 0.58, 0.020], [77, 0.24, 0.014], [83, -0.06, 0.010]], 0.027, 0.0115, 0.10);
+      headLock([[32, 0.90, 0.011], [42, 0.79, 0.021], [55, 0.60, 0.020], [67, 0.36, 0.014], [75, 0.10, 0.010]], 0.020, 0.0105, 0.06);
+      // lokker foran ørene
+      headLock([[78, 0.24, 0.007], [80, 0.02, 0.010], [77, -0.22, 0.012], [71, -0.42, 0.012]], 0.0105, 0.0065, 0.08);
+      headLock([[-78, 0.24, 0.007], [-80, 0.02, 0.010], [-78, -0.24, 0.012], [-73, -0.46, 0.013]], 0.0115, 0.0065, 0.08);
+      // hestehale: mange lokker som bøyer seg over tre ledd
+      rigid('hair', pony[0], [prt(at(ell(0.034, 0.030, 0.034, ns(16, 8), ns(10, 6)), 0, 0.012, 0), C.hair), prt(at(G(new T.TorusGeometry(0.0225, 0.0105, ns(10, 6), ns(22, 10))).rotateX(Math.PI / 2), 0, -0.008, 0), C.tie, 1, 7)]);
+      var nP = detail >= 1 ? 15 : 8;
+      for (var pi2 = 0; pi2 < nP; pi2++) {
+        var pa2 = pi2 * 2.39996, pr0 = Math.sqrt((pi2 + 0.5) / nP), pp = [], pn = [], np2 = ns(18, 9), lenP = 0.250 + 0.045 * hash1(pi2 + 9);
+        for (var pk2 = 0; pk2 <= np2; pk2++) {
+          var tp2 = pk2 / np2, rp2 = pr0 * (0.011 + 0.036 * Math.sin(Math.PI * Math.pow(tp2, 0.62)) * (1 - 0.35 * tp2)), sw2 = 0.35 * Math.sin(tp2 * 4 + pi2);
+          pp.push(new V3(Math.cos(pa2 + sw2) * rp2, 0.004 - lenP * tp2, Math.sin(pa2 + sw2) * rp2 * 0.85)); pn.push(new V3(Math.cos(pa2), 0.15, Math.sin(pa2)));
+        }
+        var lg2 = lockGeo(pp, pn, function (t) { return 0.0195 * Math.pow(Math.sin(Math.PI * (0.18 + 0.80 * t)), 0.7) + 0.0008; }, function (t) { return 0.0120 * Math.pow(Math.sin(Math.PI * (0.18 + 0.80 * t)), 0.7) + 0.0006; }, ns(8, 6), 6, false, pi2 * 0.23);
+        var hcp = hcol(pi2 + 80); paint(lg2, function (x, y, z, c) { c.copy(hcp).lerp(cHairL, 0.35 * sm((-0.12 - y) / 0.14)); });
+        custom('hair', lg2, pony[0], (function (g) { var p = g.attributes.position, v = new Uint8Array(p.count); return v; })(lg2), [pony[0]], function (x, y) {
+          if (y > -0.095) return [pony[1], sm((-0.02 - y) / 0.075), 0, -0.058, 0];
+          return [pony[2], sm((-0.095 - y) / 0.075), 0, -0.126, 0];
+        });
+        // nedre halvdel starter fra ledd 1 (hvilepunktene flyttes dit), og blandes videre mot ledd 2
+        var en = buckets.hair[buckets.hair.length - 1], pz = lg2.attributes.position; if (!en.vb) en.vb = new Uint8Array(pz.count);
+        for (var vz = 0; vz < pz.count; vz++) if (pz.getY(vz) <= -0.095) { pz.setY(vz, pz.getY(vz) + 0.058); en.vb[vz] = boneIx(pony[1]); } else en.vb[vz] = boneIx(pony[0]);
+      }
     } else {
-      // strikkelue: kuppel + tykk, myk brett i ett lathe-profil, vippet (bak lavere)
-      var cHat = new T.Color(C.hat);
-      var hatProf = [[0.104, 0.038], [0.124, 0.040], [0.135, 0.050], [0.1395, 0.066], [0.138, 0.082], [0.131, 0.095], [0.124, 0.099],
-        [0.122, 0.11], [0.114, 0.127], [0.099, 0.144], [0.076, 0.157], [0.046, 0.1645], [0.016, 0.168], [0, 0.1685]];
-      var hatGeo = lathe(hatProf, nh(32, 12));          // ≥ 32 segmenter (glatt brett, ingen skyggestriper)
-      paint(hatGeo, function (x, y, z, c) {
-        var rib = 0.5 + 0.5 * Math.cos(Math.atan2(x, z) * 18);
-        c.copy(cHat).multiplyScalar(0.94 + 0.09 * rib * (y > 0.1 ? 0.6 : 1));
-        if (y < 0.1) c.multiplyScalar(1.06);
-      });
-      hatGeo.translate(0, 0, HC.z);
-      hatGeo.rotateX(-0.14);
-      hatGeo.translate(0, 0.008, 0);
-      custom('hair', hatGeo, head);
-      // hår i nakken og ved ørene – en del av luekanten
-      var HLb = [[-180, -0.5], [-145, -0.46], [-118, -0.2], [-102, 0.0], [-88, 0.14], [-70, 0.3], [70, 0.3], [88, 0.14], [102, 0.0], [118, -0.2], [145, -0.46], [180, -0.5]];
-      var napeGeo = hairCap(HLb, 0.42, function (uy, azd) { return lerp(-0.04, 0.0045 + 0.002 * sm((uy + 0.2) / 0.5), sm((Math.abs(azd) - 48) / 12)); }, nh(30, 20), nh(5, 3),
-        function (x, y, z, c) { c.copy(cHair).multiplyScalar(1 - 0.1 * sm((-0.02 - y) / 0.06)); });
-      custom('hair', napeGeo, head);
-      // dusk
-      var pomGeo = deformSphere(ns(16, 10), ns(12, 8), function (x, y, z, o) {
-        var bump = 1 + 0.07 * Math.sin(x * 11 + y * 7) * Math.sin(z * 9 - y * 5) + 0.04 * Math.sin(x * 23 + z * 19);
-        o.x = x * 0.035 * bump; o.y = y * 0.033 * bump; o.z = z * 0.035 * bump; return o;
-      });
-      var cPom = new T.Color(C.pom);
-      paint(pomGeo, function (x, y, z, c) { c.copy(cPom).multiplyScalar(0.9 + 0.12 * (0.5 + 0.5 * Math.sin(x * 400 + z * 300))); });
-      pomGeo.translate(0, 0.03, 0);
-      custom('hair', pomGeo, dusk);
+      // strikkelue med tykk brett og dusk, og viltert hår som stikker fram
+      var hz = -0.034, hatKn = [[0.070, 0.143, 0.147], [0.100, 0.1480, 0.1520], [0.130, 0.1430, 0.147], [0.158, 0.127, 0.130], [0.182, 0.102, 0.104], [0.200, 0.070, 0.071], [0.212, 0.036, 0.036], [0.216, 0.010, 0.010]];
+      var hatG = loft(dense(hatKn, detail >= 1 ? 0.0075 : 0.02, 0.81), nh(64, 28), 0.2165, null, 2, function (th, y) { return 0.0016 * Math.cos(th * 34) * sm((0.18 - y) / 0.05) + 0.002 * wob(th, y, 5); });
+      paint(hatG, function (x, y, z, c) { c.set(C.hat); });
+      var foldG = ribBand(0.1465, 0.1500, 2, 0.092, 0.0130, 0.0270, 0, nh(64, 28), 2); paint(foldG, function (x, y, z, c) { c.set(C.hatFold || C.hat); });
+      [hatG, foldG].forEach(function (g) { g.translate(0, 0, hz); g.rotateX(-0.24); g.translate(0, 0.004, 0.0); custom('cloth', g, head); });
+      var HLb = [[-180, -0.42], [-150, -0.38], [-122, -0.16], [-106, 0.05], [-92, 0.14], [-78, 0.22], [-62, 0.56], [-40, 0.70], [40, 0.70], [62, 0.56], [78, 0.22], [92, 0.14], [106, 0.05], [122, -0.16], [150, -0.38], [180, -0.42]];
+      var capB = hairCap(HLb, 0.007, nh(52, 26), nh(14, 8), 0.72); paint(capB, function (x, y, z, c) { c.copy(cHair).multiplyScalar(0.85); }); custom('hair', capB, head);
+      // lugg under luekanten og tuster ved ørene og i nakken
+      headLock([[-66, 0.72, 0.006], [-58, 0.60, 0.014], [-46, 0.53, 0.016], [-30, 0.51, 0.014]], 0.018, 0.0095, 0.08);
+      headLock([[-40, 0.80, 0.006], [-32, 0.69, 0.016], [-16, 0.60, 0.019], [2, 0.575, 0.016]], 0.018, 0.0100, 0.08);
+      headLock([[-10, 0.82, 0.006], [0, 0.71, 0.016], [15, 0.62, 0.019], [32, 0.59, 0.015]], 0.018, 0.0095, 0.08);
+      headLock([[30, 0.80, 0.006], [38, 0.68, 0.015], [50, 0.58, 0.016], [62, 0.54, 0.012]], 0.017, 0.0090, 0.08);
+      for (var tu = 0; tu < 15; tu++) {
+        var ta = 84 + tu * 13.7, dn = tab(HLb, ta > 180 ? ta - 360 : ta), az2 = ta > 180 ? ta - 360 : ta, sgn = hash1(tu) - 0.5;
+        headLock([[az2, dn + 0.34, 0.004], [az2 + sgn * 6, dn + 0.12, 0.011], [az2 + sgn * 14, dn - 0.10, 0.013], [az2 + sgn * 24, dn - 0.24, 0.017]], 0.0175, 0.0085, 0.08);
+      }
+      // dusk av garn: tett med små spisser
+      var nT = detail >= 1 ? 170 : 60, cPom = new T.Color(C.pom);
+      rigid('hair', dusk, [prt(at(ell(0.041, 0.040, 0.041, 14, 10), 0, 0.034, 0), C.pom, 0.85, 7)]);
+      for (var tt = 0; tt < nT; tt++) {
+        var yy2 = 1 - 2 * (tt + 0.5) / nT, rr2 = Math.sqrt(1 - yy2 * yy2), aa2 = tt * 2.39996, dn2 = new V3(Math.cos(aa2) * rr2, yy2, Math.sin(aa2) * rr2), ln = 0.045 + 0.007 * hash1(tt + 2);
+        var P5 = [], N5 = [], up2 = Math.abs(dn2.y) > 0.9 ? new V3(1, 0, 0) : new V3(0, 1, 0);
+        for (var k5 = 0; k5 < 4; k5++) { var r5 = lerp(0.022, ln, k5 / 3); P5.push(new V3(dn2.x * r5, 0.034 + dn2.y * r5 - 0.004 * (k5 / 3) * (k5 / 3), dn2.z * r5)); N5.push(up2); }
+        rigid('hair', dusk, [prt(lockGeo(P5, N5, function (t) { return 0.0092 * (1 - 0.6 * t * t); }, function (t) { return 0.0105 * (1 - 0.6 * t * t); }, 5, 7), cPom.clone().multiplyScalar(0.88 + 0.16 * hash1(tt * 3.3)).getStyle())]);
+      }
     }
 
     /* ---------- ryggsekk ---------- */
     if (pack) {
       rigid('cloth', pack, [
-        prt(at(supEll(0.135, 0.165, 0.065, 2.8, ns(10, 6), ns(8, 4)), 0, 0, -0.06), C.pack),
-        prt(at(supEll(0.143, 0.036, 0.073, 2.6, ns(10, 6), ns(5, 4)), 0, 0.15, -0.064), C.packDark),
-        prt(at(supEll(0.095, 0.06, 0.026, 2.6, ns(8, 6), ns(5, 4)), 0, -0.07, -0.13), C.pack, 0.9)
+        prt(at(supEll(0.135, 0.165, 0.070, 3.0, ns(32, 12), ns(24, 8)), 0, -0.02, -0.075), C.pack, 1, 4, 0.13),
+        prt(at(supEll(0.142, 0.046, 0.080, 2.8, ns(32, 12), ns(14, 6)), 0, 0.128, -0.078), C.packDark, 1, 4, 0.13),
+        prt(at(supEll(0.098, 0.066, 0.032, 3.0, ns(28, 10), ns(16, 6)), 0, -0.088, -0.146), C.pack, 0.92, 4, 0.13),
+        prt(at(look.capsule(0.0045, 0.13, 8, 2).rotateZ(Math.PI / 2), 0, -0.052, -0.172), '#e8b84a'),
+        prt(at(look.rounded(0.022, 0.085, 0.010, 0.004, 2), -0.055, 0.075, -0.157), '#a8683a', 1, 5), prt(at(look.rounded(0.022, 0.085, 0.010, 0.004, 2), 0.055, 0.075, -0.157), '#a8683a', 1, 5),
+        prt(at(G(new T.TorusGeometry(0.022, 0.006, 8, 16, Math.PI)), 0, 0.172, -0.075), C.packDark)
       ]);
     }
 
@@ -1320,7 +1349,7 @@ window.Film = window.Film || {};
       var detailMesh = meshOrder[mo][0] === 'face' || meshOrder[mo][0] === 'eye';
       sk.mesh.castShadow = !detailMesh; sk.mesh.receiveShadow = true;
       // skyggekartet tegnes innfelt: ingen flekkete selvskygge i ansikt og på ermer (AD r2 pkt. 4, 6, 8)
-      if (!detailMesh && look.shadowInset) look.shadowInset(sk.mesh, { skin: 0.022, hair: 0.016, cloth: 0.009 }[meshOrder[mo][0]] || 0.01);
+      if (!detailMesh && look.shadowInset) look.shadowInset(sk.mesh, { skin: 0.016, hair: 0.012, cloth: 0.010 }[meshOrder[mo][0]] || 0.01);
       // figurene står foran verden: tegnes tidlig så det de dekker avvises i dybdetesten (fyllrate)
       if (!detailMesh) sk.mesh.renderOrder = -14;
       if (meshOrder[mo][2] && look.outline) look.outline(sk.mesh, { fadeWith: sk.mesh.material });
@@ -1370,6 +1399,7 @@ window.Film = window.Film || {};
           }
         }
         hgeo.setAttribute('color', new T.BufferAttribute(hcol, 3));
+        hgeo.setAttribute('aFilm', new T.BufferAttribute(new Float32Array(tp.nv * 4), 4));
         var hix = tp.idx;
         if (hh.mir < 0) { hix = hix.slice(); for (var t3 = 0; t3 < hix.length; t3 += 3) { var sw = hix[t3 + 1]; hix[t3 + 1] = hix[t3 + 2]; hix[t3 + 2] = sw; } }
         hgeo.setIndex(new T.BufferAttribute(tp.nv > 65535 ? new Uint32Array(hix) : new Uint16Array(hix), 1));
@@ -1433,7 +1463,7 @@ window.Film = window.Film || {};
       nv += g.attributes.position.count;
       ni += g.index ? g.index.count : g.attributes.position.count;
     }
-    var rp = new Float32Array(nv * 3), rn = new Float32Array(nv * 3), col = new Float32Array(nv * 3);
+    var rp = new Float32Array(nv * 3), rn = new Float32Array(nv * 3), col = new Float32Array(nv * 3), film = new Float32Array(nv * 4);
     var vb = new Uint8Array(nv);
     var idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
     var vo = 0, io = 0, starts = [], blends = [];
@@ -1447,12 +1477,8 @@ window.Film = window.Film || {};
         if (c) { col[o] = c.getX(j); col[o + 1] = c.getY(j); col[o + 2] = c.getZ(j); } else { col[o] = col[o + 1] = col[o + 2] = 1; }
         vb[vo + j] = e.vb ? e.vb[j] : e.bone;
       }
-      if (e.blend) {
-        for (j = 0; j < cnt; j++) {
-          var wj = e.blend.w[j];
-          if (wj > 1e-4) blends.push(vo + j, e.blend.b, wj, p.getX(j) - e.blend.off[0], p.getY(j) - e.blend.off[1], p.getZ(j) - e.blend.off[2]);
-        }
-      }
+      film.set(geo.attributes.aFilm.array, vo * 4);
+      if (e.bl) for (j = 0; j < e.bl.length; j += 6) blends.push(e.bl[j] + vo, e.bl[j + 1], e.bl[j + 2], e.bl[j + 3], e.bl[j + 4], e.bl[j + 5]);
       if (geo.index) { var gi = geo.index; for (j = 0; j < gi.count; j++) idx[io++] = gi.getX(j) + vo; }
       else { for (j = 0; j < cnt; j++) idx[io++] = j + vo; }
       e.start = vo; e.count = cnt;
@@ -1463,6 +1489,7 @@ window.Film = window.Film || {};
     pa.setUsage(T.DynamicDrawUsage); na.setUsage(T.DynamicDrawUsage);
     out.setAttribute('position', pa); out.setAttribute('normal', na);
     out.setAttribute('color', new T.BufferAttribute(col, 3));
+    out.setAttribute('aFilm', new T.BufferAttribute(film, 4));
     out.setIndex(new T.BufferAttribute(idx, 1));
     out.boundingSphere = new T.Sphere(new T.Vector3(0, 0.85, 0), 1.45);
     out.boundingBox = new T.Box3(new T.Vector3(-1.2, -0.2, -1.2), new T.Vector3(1.2, 2.0, 1.2));
@@ -1727,7 +1754,7 @@ window.Film = window.Film || {};
       var point = ai === 1 ? num(P.pointR, 0) : 0;
       var wrist = num(ai === 0 ? P.wristL : P.wristR, 0);
       var roll = 0;
-      A.sh.position.y = 0.21 + 0.0015 * idle * brU;
+      A.sh.position.y = 0.172 + 0.0015 * idle * brU;
       A.sh.rotation.set(armX, -as * num(ai === 0 ? P.twistL : P.twistR, 0), as * (out + g * 0.03));
       A.el.rotation.set(elX, 0, 0);
       A.hand.rotation.set(wrist, roll, 0);
@@ -1791,7 +1818,7 @@ window.Film = window.Film || {};
   Figure.prototype._updateNeck = function () {
     var head = this.head, neck = this.neck, v = this._v4, q = this._q2;
     // festepunkt i hodet (under skallet) → brystets rom
-    v.set(0, -0.085, -0.03);
+    v.set(0, -0.070, -0.026);
     q.setFromEuler(head.rotation);
     v.applyQuaternion(q).add(head.position).sub(this.neckBase);
     var len = v.length();
@@ -2103,35 +2130,35 @@ window.Film = window.Film || {};
     var lidL = clamp(num(M.lidL, 0), 0, 1);
     var eY = eyY + sx, eP = eyP + sy;
     // lokkantenes vinkler (grader → rad), lokkene følger blikket litt
-    var upEdge = (lidU >= 0 ? lerp(44, -14, Math.pow(lidU, 0.6)) : 44 - 30 * lidU) * DEG + Math.min(0, eP) * 0.55 + Math.max(0, eP) * 0.35;
-    var loEdge = lerp(-50, -20, lidL) * DEG + Math.min(0, eP) * 0.4;
-    upEdge = lerp(upEdge, -16 * DEG, blink);
-    loEdge = lerp(loEdge, Math.max(loEdge, -24 * DEG), blink);
+    var upEdge = (lidU >= 0 ? lerp(50, -18, Math.pow(lidU, 0.72)) : 50 - 60 * lidU) * DEG + Math.min(0, eP) * 0.55 + Math.max(0, eP) * 0.35;
+    var loEdge = lerp(-43, -17, lidL) * DEG + Math.min(0, eP) * 0.4;
+    upEdge = lerp(upEdge, -24 * DEG, blink);
+    loEdge = lerp(loEdge, Math.max(loEdge, -27 * DEG), blink);
     if (upEdge < loEdge + 2 * DEG) upEdge = loEdge + 2 * DEG;
     // iris klemmes så den aldri forsvinner bak lokkene
     eP = clamp(eP, loEdge + 12 * DEG, Math.max(loEdge + 12 * DEG, upEdge - 4 * DEG));
     var pupil = clamp(num(M.pupil, 1), 0.5, 1.4);
     var pk = Math.sin(14.7 * DEG * pupil) / Math.sin(14.7 * DEG);
     var ik = clamp(num(M.iris, 1), 0.6, 1.1);          // redd: mindre iris, hvitt rundt hele (AD r2 pkt. 5)
-    pk *= ik;
+    this.mEye.userData.filmEye.set(pupil, ik, 0, 0);
+    var brow = num(M.brow, 0);
     for (var e = 0; e < 2; e++) {
       var E = this.eyes[e];
       E.ball.rotation.set(-eP, eY - E.s * EYE.yaw, 0);
-      E.iris.scale.set(ik, ik, 1 + (1 - ik) * 0.12);
-      E.pupil.scale.set(pk / ik, pk / ik, 1);
-      E.lidU.rotation.set(-upEdge, 0, 0);
+      E.lidU.rotation.set(-upEdge, 0, E.s * brow * 0.55 * (1 - blink), 'ZXY');
       E.lidL.rotation.set(-loEdge, 0, 0);
     }
     // --- bryn ---
-    var brow = num(M.brow, 0), browY = num(M.browY, 0) + speak * 0.004 * browPulse, browX = num(M.browX, 0);
+    var browY = num(M.browY, 0) + speak * 0.004 * browPulse, browX = num(M.browX, 0);
     for (var b = 0; b < 2; b++) {
       var B = this.brows[b];
-      B.j.position.set(B.x - B.s * browX, B.y + browY, B.z + Math.max(0, -browY) * 0.12);
-      B.j.rotation.set(0, 0, B.s * brow * 0.9);
+      B.j.position.set(B.x - B.s * browX * 1.2, B.y + browY, B.z - Math.max(0, browY) * 0.25 + 0.0045 + 0.010 * Math.abs(brow));
+      B.j.rotation.set(0, 0, B.s * brow * 0.95);
     }
     // --- munn ---
     var open = clamp(num(M.open, 0) + speak * syl * 0.55, 0, 1.2);
     var width = num(M.width, 1) * (1 - 0.14 * speak * syl) + 0.05 * speak * (1 - syl) * (speak > 0.01 ? 1 : 0);
+    this._faceMorph(clamp(num(M.cheek, 0) * 0.9 + 0.1 * Math.max(0, num(M.curve, 0)), 0, 1), clamp(open, 0, 1.1));
     this._mouth(num(M.curve, 0), open, width, num(M.cheek, 0));
   };
 
@@ -2149,39 +2176,55 @@ window.Film = window.Film || {};
     return lerp(lerp(d[i0], d[i0 + 1], tx), lerp(d[i0 + L.nx], d[i0 + L.nx + 1], tx), ty);
   };
 
-  /* Skriv munnens hjørner (hode-rom) inn i hvilestillingen til hud-meshet. */
-  Figure.prototype._mouth = function (curve, open, width, cheek) {
-    var MC = this._MC, P = this._mouthPos, N = this._mouthNor;
-    var y0 = -0.071 + 0.0015 * cheek, hw = 0.0205 * width;
-    var op = clamp(open, 0, 1.2);
-    var round = sm((1.0 - width) / 0.35);            // smal munn → rundere åpning
-    var rows = this._rows || (this._rows = new Float64Array(8));
-    for (var c = 0; c < MC; c++) {
-      var t = (c / (MC - 1)) * 2 - 1, t2 = t * t;
-      var x = t * hw;
-      var yU = y0 + 0.0105 * curve * t2 - 0.0022 * curve + 0.0016 * op * (1 - t2);
-      var ex = lerp(0.75, 0.5, round);
-      var gap = op * lerp(0.019, 0.016, round) * Math.pow(Math.max(0, 1 - t2), ex);
-      var yL = yU - gap;
-      var thU = 0.0029 * Math.sqrt(Math.max(0, 1 - t2 * t2)) + 0.0006;
-      var thL = 0.0036 * Math.sqrt(Math.max(0, 1 - t2 * t2)) + 0.0006;
-      var teeth = Math.min(gap * 0.55, 0.0055) * sm((op - 0.12) / 0.12) * Math.sqrt(Math.max(0, 1 - t2 * t2));
-      rows[0] = yU + thU; rows[1] = yU; rows[2] = yU; rows[3] = yU - teeth; rows[4] = yU - teeth; rows[5] = yL; rows[6] = yL; rows[7] = yL - thL;
-      for (var r = 0; r < 8; r++) {
-        var y = rows[r];
-        var z = this._lutZ(x, y) + 0.0013 - (r >= 2 && r <= 5 ? 0.0003 : 0);
-        var o = (c * 8 + r) * 3;
-        P[o] = x; P[o + 1] = y; P[o + 2] = z;
-        var gx = (this._lutZ(x + 0.002, y) - this._lutZ(x - 0.002, y)) / 0.004;
-        var gy = (this._lutZ(x, y + 0.002) - this._lutZ(x, y - 0.002)) / 0.004;
-        var nl = 1 / Math.sqrt(gx * gx + gy * gy + 1);
-        N[o] = -gx * nl; N[o + 1] = -gy * nl; N[o + 2] = nl;
+  /* Ansiktsmorfer: smil (kinn opp) og kjeve ned. Skriver hodets hvilehjørner og munnens underlag på nytt ved endring. */
+  Figure.prototype._faceMorph = function (s, j) {
+    var L = this._lut, i;
+    if (Math.abs(L.s - s) > 1e-3 || Math.abs(L.j - j) > 1e-3) {
+      L.s = s; L.j = j;
+      for (i = 0; i < L.d.length; i++) L.d[i] = L.d0[i] + (L.ds[i] - L.d0[i]) * s + (L.dj[i] - L.d0[i]) * j;
+    }
+    var M = this._morph, sk = this._mouthSkin;
+    if (!sk || (Math.abs(M.s - s) < 1e-3 && Math.abs(M.j - j) < 1e-3)) return;
+    M.s = s; M.j = j;
+    var o = this._headEntry.start * 3, rp = sk.rp, rn = sk.rn;
+    for (i = 0; i < M.n0; i++) {
+      var a = i * 3, b = i * 6;
+      for (var k = 0; k < 3; k++) {
+        rp[o + a + k] = M.p[a + k] + M.sm[b + k] * s + M.jw[b + k] * j;
+        rn[o + a + k] = M.n[a + k] + M.sm[b + 3 + k] * s + M.jw[b + 3 + k] * j;
       }
     }
-    // kopier inn i hud-bøttas hvilearrays
+  };
+
+  /* Munnen: 12 rader (hud, leppekant, leppe, sprekk, tenner ×2, munnhule, tunge, sprekk, leppe, leppekant, hud). */
+  var M_OFF = [0.0003, 0.0017, 0.0032, 0.0019, 0.0011, 0.0011, 0.0009, 0.0009, 0.0021, 0.0036, 0.0017, 0.0003];
+  var M_NY = [0.25, 0.75, 0.1, -0.9, -0.2, -0.1, 0, 0.3, 0.9, 0.15, -0.8, -0.25];
+  Figure.prototype._mouth = function (curve, open, width, cheek) {
+    var MC = this._MC, MR = this._MR, P = this._mouthPos, N = this._mouthNor, isA = this.kind === 'A';
+    var op = clamp(open, 0, 1.2), y0 = -0.0835 + 0.002 * cheek + 0.003 * op, hw = (isA ? 0.0270 : 0.0305) * (0.35 + 0.65 * width) * (1 + 0.16 * Math.max(0, curve));
+    var round = sm((1.0 - width) / 0.35), rows = this._rows || (this._rows = new Float64Array(12));
+    for (var c = 0; c < MC; c++) {
+      var t = (c / (MC - 1)) * 2 - 1, t2 = t * t, x = t * hw, tp = Math.sqrt(Math.max(0, 1 - t2 * t2));
+      var bend = curve > 0 ? 0.0135 : 0.0105;
+      var yU = y0 + bend * curve * (Math.pow(Math.abs(t), 1.8) - 0.35) + 0.0022 * op * (1 - t2) + 0.0009 * Math.cos(t * 7) * (1 - t2) * (1 - 0.5 * op);
+      var gap = op * lerp(0.0300, 0.0270, round) * Math.pow(Math.max(0, 1 - t2), lerp(0.62, 0.5, round));
+      var yL = yU - gap - 0.0002;
+      var thU = (isA ? 0.0044 : 0.0046) * tp * (1 - 0.18 * Math.max(0, curve)) + 0.0003, thL = (isA ? 0.0058 : 0.0062) * Math.pow(tp, 1.2) + 0.0003;
+      var teeth = Math.min(gap * 0.5, 0.0085) * (1 - 0.6 * round) * sm((op - 0.10) / 0.14) * tp;
+      rows[0] = yU + thU + 0.0022; rows[1] = yU + thU; rows[2] = yU + thU * 0.45; rows[3] = yU; rows[4] = yU - 0.0001; rows[5] = yU - 0.0001 - teeth;
+      rows[6] = rows[5] - Math.min(0.0006, gap * 0.1); rows[7] = yL + 0.0001; rows[8] = yL; rows[9] = yL - thL * 0.5; rows[10] = yL - thL; rows[11] = yL - thL - 0.0026;
+      var ek = 0.25 + 0.75 * tp, inn = 0.0045 * (1 - sm((gap - 0.0008) / 0.0040));
+      for (var r = 0; r < MR; r++) {
+        var y = rows[r], o = (c * MR + r) * 3;
+        P[o] = x; P[o + 1] = y; P[o + 2] = this._lutZ(x, y) + 0.0002 + M_OFF[r] * (r === 0 || r === 11 ? 1 : ek) - (r > 3 && r < 8 ? inn : 0);
+        var gx = (this._lutZ(x + 0.003, y) - this._lutZ(x - 0.003, y)) / 0.006, gy = (this._lutZ(x, y + 0.003) - this._lutZ(x, y - 0.003)) / 0.006;
+        var nx = -gx + 0.45 * t * t2, ny = -gy + M_NY[r] * tp, nl = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+        N[o] = nx * nl; N[o + 1] = ny * nl; N[o + 2] = nl;
+      }
+    }
     var sk = this._mouthSkin, e = this._mouthEntry;
     if (!sk) return;
-    var st = e.start * 3, n = MC * 8 * 3;
+    var st = e.start * 3, n = MC * MR * 3;
     for (var i = 0; i < n; i++) { sk.rp[st + i] = P[i]; sk.rn[st + i] = N[i]; }
   };
 

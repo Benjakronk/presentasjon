@@ -6,7 +6,7 @@
 <link rel="icon" href="data:,">
 <title>Lærerveiledning til filmens virkemidler</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Lærerveiledning med tidsplaner, pauser, nivåtilpasning, filmliste, fasit og praktisk oppgave.">
+<meta name="description" content="Tidsplaner, pauser, tilpasning til ulike nivåer, filmliste, fasit og praktisk oppgave.">
 <link rel="stylesheet" href="css/prove.css">
 <style>
   /* Lærerveiledningen bygger på tokenene i css/prove.css. Reserveverdier
@@ -117,7 +117,7 @@
   <header class="hero" style="max-width:48rem">
     <p class="kicker">Lærerveiledning</p>
     <h1>Filmens virkemidler</h1>
-    <p class="lead">Slik bruker du presentasjonen, pausene, prøven og den praktiske oppgaven. Siden kan skrives ut med <kbd>Ctrl</kbd> + <kbd>P</kbd>.</p>
+    <p class="lead">Her finner du tidsplaner, tips til pausene, fasit til prøven og alt du trenger til den praktiske oppgaven. Vil du ha veiledningen på papir, trykker du <kbd>Ctrl</kbd> + <kbd>P</kbd>.</p>
   </header>
 
   <div class="guide-layout">
@@ -141,38 +141,38 @@
       <!-- 1 -->
       <section id="opplegget" aria-labelledby="h-1">
         <h2 id="h-1"><span class="sec">1</span>Kort om opplegget</h2>
-        <p>Opplegget er en innføring i filmens virkemidler: utsnitt, kameravinkler, kamerabevegelse, komposisjon, lys og klipping. I første del flytter et 3D-kamera seg sammenhengende mellom innstillingene, uten klipp, slik at elevene ser nøyaktig hva som endrer seg fra én innstilling til den neste. I klippedelen blir klippene selv poenget.</p>
-        <p>Hele veien bygger opplegget på <strong>virkemiddel → valg → virkning</strong> og tre faste spørsmål: <em>Hva ser jeg? Hvilket valg er tatt? Hvilken virkning har det?</em></p>
+        <p>Elevene lærer om utsnitt, kameravinkler, kamerabevegelse, komposisjon, lys og klipping. Fram til klippedelen er det ett 3D-kamera som flytter seg fra bilde til bilde uten å klippe, så elevene kan følge med på hva som skjer på veien. Når dere kommer til klippingen, får de spille av og sammenligne korte demoer.</p>
+        <p>Tre spørsmål går igjen i alt elevene gjør, og de følger rekkefølgen <strong>virkemiddel → valg → virkning</strong>: <em>Hva ser jeg? Hvilket valg er tatt? Hvilken virkning har det?</em></p>
         <h3>Læringsmål</h3>
         <p>Etter økta skal eleven kunne</p>
         <ol>
-          <li>gjenkjenne og navngi de vanligste utsnittene, kameravinklene og kamerabevegelsene,</li>
-          <li>forklare hvordan komposisjon og lyssetting styrer blikket og skaper stemning,</li>
+          <li>kjenne igjen og sette navn på de vanligste utsnittene, kameravinklene og kamerabevegelsene,</li>
+          <li>forklare hvordan komposisjon og lys styrer blikket og skaper stemning,</li>
           <li>beskrive hvordan klipping setter bilder sammen til mening, tempo og spenning,</li>
-          <li>bruke fagspråk til å forklare hvilken virkning et valg har i en konkret scene,</li>
-          <li>planlegge en kort scene med bevisste valg (praktisk oppfølging).</li>
+          <li>bruke fagspråk til å forklare hvilken virkning et valg har i en bestemt scene,</li>
+          <li>planlegge en kort scene der valgene er gjennomtenkt. Den kan de filme etterpå.</li>
         </ol>
-        <p><strong>Kobling til norskfaget:</strong> Opplegget hører til kompetansemålene i norsk om å bruke fagspråk i samtaler om tekster, å tolke og sammenligne sammensatte tekster og å lage egne sammensatte tekster. Målene er gjengitt med egne ord her. Sjekk ordlyden på udir.no hvis du skal sitere dem.</p>
+        <p><strong>Kobling til norskfaget:</strong> Opplegget hører til kompetansemålene i norsk om å bruke fagspråk i samtaler om tekster, å tolke og sammenligne sammensatte tekster og å lage egne sammensatte tekster. Målene er gjengitt med egne ord her, så sjekk ordlyden på udir.no hvis du skal sitere dem.</p>
         <h3>Målgruppe</h3>
         <p>Opplegget er laget for norsk på ungdomstrinnet. Det kan også brukes i norsk og i medier og kommunikasjon på videregående, og som første leksjon i et videokurs i høyere utdanning. Se <a href="#tilpasning">del 5</a>.</p>
         <h3>Dette trenger du</h3>
         <ul>
           <li>En PC med projektor og en oppdatert nettleser (Edge, Chrome eller Firefox).</li>
-          <li>Nettilgang trengs ikke. Åpne <code>index.html</code> med dobbeltklikk. Hele mappa må ligge samlet.</li>
+          <li>Du trenger ikke nett. Dobbeltklikk på <code>index.html</code>, og pass på at hele mappa ligger samlet.</li>
           <li>Minitavler eller papir til pausene, og lapper til utgangsbilletten.</li>
-          <li>Hvis du vil vise filmutdrag: lovlig kilde, se <a href="#filmer">del 6</a>.</li>
+          <li>En lovlig kilde hvis du vil vise filmutdrag, se <a href="#filmer">del 6</a>.</li>
         </ul>
         <div class="callout">
           <strong>Hvis 3D-visningen ikke starter</strong>
-          <p>Noen eldre maskiner mangler støtte for WebGL. Da viser presentasjonen en melding i bildeflaten, mens tekst, oppslagsmodus og prøve virker som vanlig. Prøven bytter da ut bildene med tekstbeskrivelser.</p>
-          <p><strong>Hvis 3D-visningen hakker:</strong> åpne <code>index.html?kvalitet=lav</code>. Da tegnes scenen uten skygger og kantutjevning, og uskarphet brukes bare på lysbildet om dybdeskarphet. Presentasjonen måler også bildetiden selv og bytter til lav kvalitet hvis maskinen ikke henger med. Prøv gjerne hele løpet på klasserommets PC før timen.</p>
+          <p>Noen eldre maskiner mangler støtte for WebGL. Da får du en melding der bildet skulle ha vært, men tekst, oppslagsmodus og prøve virker som vanlig. I prøven kommer det tekstbeskrivelser i stedet for bildene.</p>
+          <p><strong>Hvis 3D-visningen hakker,</strong> åpner du <code>index.html?kvalitet=lav</code>. Da tegnes scenen uten skygger og kantutjevning, og uskarphet brukes bare på lysbildet om dybdeskarphet. Presentasjonen merker som regel selv at maskinen ikke henger med, og går ned i kvalitet. Bla likevel gjennom hele løpet på PC-en i klasserommet før timen.</p>
         </div>
       </section>
 
       <!-- 2 -->
       <section id="presentasjonen" aria-labelledby="h-2">
         <h2 id="h-2"><span class="sec">2</span>Slik bruker du presentasjonen</h2>
-        <p>Åpne <code>index.html</code> og trykk <kbd>F</kbd> for fullskjerm. Bla med piltastene. Mange lysbilder har trinn: neste tastetrykk viser et nytt punkt eller flytter kameraet til en ny innstilling før du kommer til neste lysbilde.</p>
+        <p>Åpne <code>index.html</code> og trykk <kbd>F</kbd> for fullskjerm. Bla med piltastene. Mange av lysbildene har flere trinn. Da får du fram et nytt punkt eller en ny kameraplassering når du trykker, og først etterpå kommer neste lysbilde.</p>
         <h3>Taster</h3>
         <div class="table-wrap">
           <table>
@@ -203,37 +203,37 @@
         <p>Med mus eller berøringsskjerm bruker du knappene nede til høyre, klikker på framdriftslinja for å hoppe til en del, eller sveiper.</p>
         <h3>De to 3D-visningene</h3>
         <ul>
-          <li><strong>Oversikt</strong> viser kameraet utenfra, med en gjennomsiktig pyramide som viser synsfeltet. Her ser elevene hvor kameraet står og hvor nært det er.</li>
+          <li><strong>Oversikt</strong> viser kameraet utenfra, med en gjennomsiktig pyramide som viser synsfeltet. Her ser elevene hvor kameraet står, og hvor nært det er.</li>
           <li><strong>Kamerabilde</strong> viser det som havner på lerretet. Det har alltid formatet 16:9.</li>
         </ul>
-        <p>Figurene heter Ada (oransje) og Bo (blå). Pek fysisk på pyramiden og rammen første gang (lysbildet «Slik leser du visningen»).</p>
+        <p>Figurene heter Ada (oransje) og Bo (blå). Gå bort til lerretet og pek på pyramiden og rammen første gang de dukker opp, på lysbildet «Slik leser du visningen».</p>
         <h3>Kjerne og fordypning</h3>
-        <p>Hvert lysbilde er merket <span class="tag">kjerne</span> eller <span class="tag">fordypning</span>. Kjerneløpet tar ca. 80–90 minutter med pausene og er laget for ungdomstrinnet. Del det gjerne på to økter à 45 minutter. Fullt løp med fordypning tar ca. 110–120 minutter. Har du bare én økt på 45 minutter, se ekspressløpet i del 3. Trykk <kbd>D</kbd> for å slå fordypning av eller på, eller åpne <code>index.html?niva=kjerne</code>.</p>
+        <p>Hvert lysbilde er merket <span class="tag">kjerne</span> eller <span class="tag">fordypning</span>. Kjerneløpet er laget for ungdomstrinnet og tar 80–90 minutter med pausene, så del det gjerne på to økter à 45 minutter. Fullt løp med fordypning tar ca. 110–120 minutter. Har du bare én økt på 45 minutter, se ekspressløpet i del 3. Trykk <kbd>D</kbd> for å slå fordypning av eller på, eller åpne <code>index.html?niva=kjerne</code>.</p>
         <h3>Oppslagsmodus</h3>
-        <p>Trykk <kbd>R</kbd> eller åpne <code>index.html?modus=referanse</code>. Da vises alle lysbilder under hverandre med utfyllende tekst, filmeksempler og «Fordypning»-bokser. 3D-scenen følger med når man ruller, og eleven kan dra i oversikten og prøve brennvidde, høyde og avstand selv. Klippedemoene kan spilles. Dette er versjonen elevene bør bruke etterpå, og den egner seg som forarbeid i vgs og høyere utdanning.</p>
+        <p>Trykk <kbd>R</kbd> eller åpne <code>index.html?modus=referanse</code>. Da ligger alle lysbildene under hverandre, med lengre tekster, filmeksempler og «Fordypning»-bokser. 3D-scenen følger med når eleven ruller, og det går an å dra i oversikten, prøve brennvidde, høyde og avstand og spille klippedemoene. Dette er versjonen elevene bør bruke når de skal repetere. I vgs og høyere utdanning kan de også lese den på forhånd.</p>
         <h3>Talenotater</h3>
-        <p>Hvert lysbilde har et notat med spørsmål du kan stille, tilbakeblikk-spørsmål og hva du bør peke på. Trykk <kbd>N</kbd>. Med to skjermer kan du åpne notatvinduet med <kbd>Shift</kbd> + <kbd>N</kbd> og dra det til din egen skjerm.</p>
+        <p>Til hvert lysbilde hører det et kort notat med spørsmål du kan stille, noe å repetere fra tidligere eller tips om hva du bør peke på. Trykk <kbd>N</kbd> for å se det. Med to skjermer kan du åpne notatvinduet med <kbd>Shift</kbd> + <kbd>N</kbd> og dra det til din egen skjerm.</p>
       </section>
 
       <!-- 3 -->
       <section id="tidsplan" aria-labelledby="h-3">
         <h2 id="h-3"><span class="sec">3</span>Tidsplan</h2>
-        <p>Tidene er veiledende. Hvert innholdslysbilde trenger tid til 3D-overgangen, spørsmålet i talenotatet og gjerne et filmeksempel, og klippedemoene bør spilles mer enn én gang. Det går 10–20 minutter mellom hver pause. Må du kutte, så kutt i fordypningsstoffet eller bruk ekspressløpet, men behold pausene.</p>
+        <p>Tidene er bare veiledende. Sett av nok tid til at kameraet rekker å flytte seg, til spørsmålet i talenotatet og gjerne til et filmeksempel. Klippedemoene bør spilles mer enn én gang. Det går 10–20 minutter mellom hver pause. Får du dårlig tid, bør du kutte i fordypningsstoffet eller bruke ekspressløpet. Pausene bør du beholde, for det er der elevene får brukt det de har lært.</p>
 
         <h3>Anbefalt for ungdomstrinnet: to økter à 45 minutter</h3>
         <div class="levels" style="grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))">
           <div class="level-box">
             <h3>Økt 1 · ca. 45 min</h3>
-            <p>Del 0–4 (åpning, utsnitt, vinkler, bevegelse og komposisjon) med pause 1 og 2. Avslutt med ett minutt der elevene skriver ned begrepene de husker best.</p>
+            <p>Del 0–4 (åpning, utsnitt, vinkler, bevegelse og komposisjon) med pause 1 og 2. La elevene bruke det siste minuttet på å skrive ned begrepene de husker best.</p>
           </div>
           <div class="level-box">
             <h3>Økt 2 · ca. 45 min</h3>
-            <p>Start med fem minutter der elevene uten notater skriver ned seks fagbegreper fra forrige time og hva de gjør med oss. Så del 5 (lys) med pause 3, del 6 (klipping) med pause 4, og del 7 med utgangsbilletten. Prøven (nivå G, ca. 15 min) tas i starten av neste time eller hjemme i øvingsmodus.</p>
+            <p>Bruk de fem første minuttene på at elevene skriver ned seks fagbegreper fra forrige time og hva de gjør med oss, uten å se i notatene. Så følger del 5 (lys) med pause 3, del 6 (klipping) med pause 4, og del 7 med utgangsbilletten. Prøven (nivå G, ca. 15 min) tas i starten av neste time eller hjemme i øvingsmodus.</p>
           </div>
         </div>
 
         <h3>Ekspress: én økt på 45 minutter</h3>
-        <p>Bruk kjerneløpet (<code>?niva=kjerne</code>), men hopp over disse lysbildene med <kbd>O</kbd> (oversikten): <em>Skråstilt kamera</em>, <em>Følgekjøring</em>, <em>Symmetri</em>, <em>Ledende linjer</em>, <em>Underlys</em>, <em>Montasje</em> og <em>Rytme og tempo</em>. Kort i tillegg ned pausene: pause 2 tas som «tenk – del» (1 + 1 min), i pause 3 bruker du bare «Fra hukommelsen», og i pause 4 spiller du bare én sekvens. Vis klippedemoene bare én gang. Ekspressløpet rekker bare en oversikt, så følg opp med oppslagsmodusen og prøven i øvingsmodus.</p>
+        <p>Bruk kjerneløpet (<code>?niva=kjerne</code>), men hopp over disse lysbildene med <kbd>O</kbd> (oversikten): <em>Skråstilt kamera</em>, <em>Følgekjøring</em>, <em>Symmetri</em>, <em>Ledende linjer</em>, <em>Underlys</em>, <em>Montasje</em> og <em>Rytme og tempo</em>. Pausene må også bli kortere. Ta pause 2 som «tenk – del» (1 + 1 min), bruk bare «Fra hukommelsen» i pause 3, og spill bare én sekvens i pause 4. Klippedemoene får dere se én gang. På 45 minutter rekker dere ikke mer enn en oversikt, så la elevene bruke oppslagsmodusen og prøven i øvingsmodus etterpå.</p>
 
         <h3>Ca. 85 minutter (kjerneløp i én økt)</h3>
         <div class="table-wrap">
@@ -252,7 +252,7 @@
               <tr><td class="time">0:58</td><td>6 Klipping I</td><td>Et klipp er et valg, usynlig klipping, 180-gradersregelen, skudd og motskudd, Kulesjov (fem demoer med varianter)</td><td class="num">9</td></tr>
               <tr class="pause"><td class="time">1:07</td><td>Pause 4</td><td>Finn feilen: riktig, aksebrudd eller blikkfeil?</td><td class="num">5</td></tr>
               <tr><td class="time">1:12</td><td>6 Klipping II</td><td>Parallellklipping, jump cut, montasje, rytme og tempo</td><td class="num">7</td></tr>
-              <tr class="pause"><td class="time">1:19</td><td>7 Oppsummering + pause 5</td><td>Virkemiddel → virkning, slik skriver du, utgangsbillett «Til en som var borte» (3 min), prøve og praktisk oppgave</td><td class="num">6</td></tr>
+              <tr class="pause"><td class="time">1:19</td><td>7 Oppsummering + pause 5</td><td>Hva gjør virkemidlene med oss, slik skriver du, utgangsbillett «Til en som var borte» (3 min), prøve og praktisk oppgave</td><td class="num">6</td></tr>
               <tr class="sum"><td class="time">1:25</td><td colspan="2">Sum</td><td class="num">85</td></tr>
             </tbody>
           </table>
@@ -288,17 +288,17 @@
       <!-- 4 -->
       <section id="pausene" aria-labelledby="h-4">
         <h2 id="h-4"><span class="sec">4</span>Pausene</h2>
-        <p>I pausene skal elevene selv hente fram og bruke det de nettopp har sett, og de skal svare før de får se fasit. Det er gjort med vilje:</p>
+        <p>I pausene må elevene selv hente fram det de nettopp har sett, og bruke det. De svarer alltid før de får se fasit. Det er to grunner til det:</p>
         <ul>
-          <li><strong>Hentingsøving.</strong> Det eleven må hente fram fra hukommelsen, sitter bedre enn det hun leser eller hører på nytt. Fasit ligger derfor alltid bak et trinn.</li>
-          <li><strong>Spredt øving.</strong> Pausene kommer med 10–20 minutters mellomrom, og tilbakeblikk-spørsmålene i talenotatene tar opp igjen stoff fra en tidligere del. Av samme grunn fungerer to økter med noen dagers mellomrom bedre enn én lang.</li>
+          <li><strong>Hentingsøving.</strong> Elevene husker bedre det de har måttet hente fram selv, enn det de leser eller hører en gang til. Derfor ligger fasiten alltid bak et trinn.</li>
+          <li><strong>Spredt øving.</strong> Pausene kommer med 10–20 minutters mellomrom, og i talenotatene ligger det spørsmål som tar opp igjen stoff fra en tidligere del. Av samme grunn lærer elevene mer av to økter med noen dagers mellomrom enn av én lang.</li>
         </ul>
         <div class="table-wrap">
           <table>
             <thead><tr><th scope="col">Pause</th><th scope="col">Hva elevene gjør</th><th scope="col">Slik leder du den</th></tr></thead>
             <tbody>
               <tr><td><strong>1 Minikviss</strong><br><span class="hint">gjenkjenning</span></td><td>Ser fire 3D-bilder uten etikett og skriver utsnitt og vinkel på minitavle eller papir.</td><td>Ingen sier noe høyt. Vent til alle har skrevet, vis så fasit. Spør én elev per bilde: «Hvordan virker personen her?»</td></tr>
-              <tr><td><strong>2 Tenk – par – del</strong><br><span class="hint">anvendelse</span></td><td>Velger utsnitt, vinkel og bevegelse for én innstilling der en elev får en dårlig nyhet, og begrunner.</td><td>Tidtaker 1 + 2 + 2 min (<kbd>T</kbd>). Krev ordet «fordi». Godta alle valg som er begrunnet med virkning. La noen par fortelle, gjerne ett som har gjort et uvanlig valg.</td></tr>
+              <tr><td><strong>2 Tenk – par – del</strong><br><span class="hint">anvendelse</span></td><td>Velger utsnitt, vinkel og bevegelse for én innstilling der en elev får en dårlig nyhet, og begrunner.</td><td>Tidtaker 1 + 2 + 2 min (<kbd>T</kbd>). Hold fast på ordet «fordi». Alle valg er greie så lenge de er begrunnet med virkning. La noen par fortelle, gjerne ett som har gjort et uvanlig valg.</td></tr>
               <tr><td><strong>3a Fra hukommelsen</strong><br><span class="hint">fri gjenkalling</span></td><td>Skriver uten notater så mange fagbegreper de klarer på to minutter, og setter stjerne ved dem de kunne forklart. Bytter så ark med sidemannen og forklarer ett begrep de selv manglet.</td><td>Skjermen viser med vilje ingen stikkord. Ikke hjelp dem i gang; det er greit at det blir stille en stund. Gå rundt mens de bytter ark, og noter begreper som mangler hos mange.</td></tr>
               <tr><td><strong>3b Regissørstolen</strong><br><span class="hint">anvendelse og forutsigelse</span></td><td>Foreslår hvordan Bo kan gjøres farlig og Ada helt alene, med kamera og lys.</td><td>Ta forslag fra klassen før hvert fasittrinn, og skriv dem som fagbegreper på tavla. Vis så én mulig løsning, og si at det finnes flere.</td></tr>
               <tr><td><strong>4 Finn feilen</strong><br><span class="hint">feilsøking</span></td><td>Ser tre korte klippede scener og skriver «riktig», «aksebrudd» eller «blikkfeil».</td><td>Spill hver sekvens to ganger (<kbd>P</kbd> eller <kbd>Enter</kbd>). Plantegningen er skjult til fasit.</td></tr>
@@ -306,7 +306,7 @@
             </tbody>
           </table>
         </div>
-        <p>Elevene kan øve til prøven på samme måte: lukke boka, skrive ned det de husker, og sjekke etterpå.</p>
+        <p>Tips elevene om at de kan øve til prøven på samme måte. De lukker boka, skriver ned det de husker, og sjekker etterpå.</p>
       </section>
 
       <!-- 5 -->
@@ -318,10 +318,10 @@
             <h3>Norsk 8.–10.</h3>
             <ul>
               <li>Kjerneløpet (<code>?niva=kjerne</code>) fordelt på to økter à 45 min (anbefalt), eller ekspressløpet på 45 min.</li>
-              <li>Bruk de norske begrepene; la de engelske ligge.</li>
+              <li>Bruk de norske begrepene, og la de engelske ligge.</li>
               <li>Prøvenivå G, eventuelt M for elever som vil mer.</li>
               <li>Ta analysespørsmålene muntlig: «Hva ser jeg? Hvilket valg? Hvilken virkning?»</li>
-              <li>Praktisk oppgave med tydelige rammer og ferdig situasjon.</li>
+              <li>Gi den praktiske oppgaven tydelige rammer og en ferdig situasjon.</li>
             </ul>
           </div>
           <div class="level-box">
@@ -339,10 +339,10 @@
             <p class="kicker">Høyere utdanning</p>
             <h3>Første leksjon i et videokurs</h3>
             <ul>
-              <li>Fullt løp i raskt tempo, med oppslagsmodusen som forarbeid. Da blir det mer tid til øving med kamera.</li>
+              <li>Fullt løp i raskt tempo. Leser studentene oppslagsmodusen på forhånd, får dere mer tid til å øve med kamera.</li>
               <li>Prøvenivå A som inngangstest eller repetisjon.</li>
               <li>Utvid med eksponering (blender, lukkertid, ISO), brennvidde og perspektiv, og lyd.</li>
-              <li>Praktisk oppgave med strengere krav til planlegging og refleksjon.</li>
+              <li>Still strengere krav til planlegging og refleksjon i den praktiske oppgaven.</li>
             </ul>
           </div>
         </div>
@@ -356,7 +356,7 @@
           <ul>
             <li><strong>Tidspunktene er omtrentlige</strong> og kan variere mellom utgaver og strømmetjenester. Finn og sjekk utdraget selv før timen.</li>
             <li>Vis utdrag bare fra lovlig kilde og innenfor skolens avtaler for visning i undervisning.</li>
-            <li>Noen scener er sterke. Vurder dem mot elevgruppa og sjekk aldersgrensen, særlig for <em>Utøya 22. juli</em>, <em>Psycho</em> og <em>Nattsvermeren</em>. Merket <span class="tag strong">sterk scene</span> står ved dem det gjelder.</li>
+            <li>Noen scener er sterke. Vurder dem mot elevgruppa og sjekk aldersgrensen, særlig for <em>Utøya 22. juli</em>, <em>Psycho</em> og <em>Nattsvermeren</em>. De er merket med <span class="tag strong">sterk scene</span>.</li>
             <li>Presentasjonen har ingen bilder eller klipp fra filmene, bare beskrivelser. Selve virkemiddelet vises i 3D.</li>
           </ul>
         </div>
@@ -367,15 +367,15 @@
             <tbody>
               <tr><th colspan="4" scope="rowgroup">Utsnitt</th></tr>
               <tr><td>Lawrence of Arabia</td><td>1962 · David Lean</td><td>Ørkenscenene i første del</td><td>Ultratotal: en rytter vokser fram fra en prikk i horisonten og viser hvor lite mennesket er i ørkenen.</td></tr>
-              <tr><td>Bølgen</td><td>2015 · Roar Uthaug</td><td>Åpningsbildene</td><td>Ultratotal av Geirangerfjorden som etableringsbilde.</td></tr>
-              <tr><td>Trolljegeren</td><td>2010 · André Øvredal</td><td>Scenene der trollene vises</td><td>Total: omgivelsene som målestokk for størrelsen.</td></tr>
+              <tr><td>Bølgen</td><td>2015 · Roar Uthaug</td><td>Tidlig i filmen</td><td>Ultratotal av Geirangerfjorden som etableringsbilde.</td></tr>
+              <tr><td>Trolljegeren</td><td>2010 · André Øvredal</td><td>Scenene der trollene vises</td><td>Total: Trærne og fjellet viser hvor store trollene er.</td></tr>
               <tr><td>Den gode, den onde og den grusomme</td><td>1966 · Sergio Leone</td><td>Trielen på kirkegården mot slutten</td><td>Utsnittet strammes fra total og halvtotal (hendene ved hoftene) til ultranære bilder av øynene.</td></tr>
               <tr><td>Jeanne d'Arcs lidelse og død</td><td>1928 · Carl Th. Dreyer</td><td>Gjennom hele filmen</td><td>Fortalt nesten bare i nærbilder av ansikter.</td></tr>
               <tr><td>Skam</td><td>NRK, 2015–2017</td><td>Gjennom hele serien</td><td>Nærbilder som holder oss inne i hovedpersonens opplevelse; skarpe ansikter mot uskarp bakgrunn.</td></tr>
 
               <tr><th colspan="4" scope="rowgroup">Vinkler</th></tr>
               <tr><td>E.T.</td><td>1982 · Steven Spielberg</td><td>Store deler av filmen</td><td>Normalperspektiv i barnas øyehøyde. Av de voksne ser vi lenge bare kroppen fra livet og ned, med moren som unntak.</td></tr>
-              <tr><td>Frihetens regn (The Shawshank Redemption)</td><td>1994 · Frank Darabont</td><td>Andy i regnet etter flukten, ca. 2:00</td><td>Fugleperspektiv som her betyr frihet og ikke svakhet. Godt eksempel på at sammenhengen avgjør.</td></tr>
+              <tr><td>Frihetens regn (The Shawshank Redemption)</td><td>1994 · Frank Darabont</td><td>Andy i regnet etter flukten, ca. 2:00</td><td>Fugleperspektivet står for frihet og ikke svakhet. Fint å bruke når elevene vil gi vinkler faste betydninger.</td></tr>
               <tr><td>Citizen Kane</td><td>1941 · Orson Welles</td><td>Scenen etter valgnederlaget, omtrent midtveis</td><td>Froskeperspektiv med kameraet nede ved gulvet; takene synes og Kane ruver.</td></tr>
               <tr><td>Psycho <span class="tag strong">sterk scene</span></td><td>1960 · Alfred Hitchcock</td><td>Trappescenen med detektiven, ca. 1:15–1:20</td><td>Rett ovenfra, blant annet for å skjule hvem angriperen er.</td></tr>
               <tr><td>Den tredje mann</td><td>1949 · Carol Reed</td><td>Store deler av filmen</td><td>Skråstilt kamera i etterkrigstidens Wien.</td></tr>
@@ -415,7 +415,7 @@
               <tr><td>The Matrix</td><td>1999 · Lana og Lilly Wachowski</td><td>Gjennom hele filmen</td><td>Grønnskjær inne i Matrix, blått i den virkelige verden.</td></tr>
 
               <tr><th colspan="4" scope="rowgroup">Klipping</th></tr>
-              <tr><td>1917 og Mad Max: Fury Road</td><td>2019 · Sam Mendes / 2015 · George Miller</td><td>Hele filmene</td><td>Nesten ingen klipp mot flere tusen klipp. Begge deler er valg av rytme og tempo.</td></tr>
+              <tr><td>1917 og Mad Max: Fury Road</td><td>2019 · Sam Mendes / 2015 · George Miller</td><td>Hele filmene</td><td>Nesten ingen klipp i den ene og flere tusen i den andre. Sammenlign rytmen og tempoet.</td></tr>
               <tr><td>Heat</td><td>1995 · Michael Mann</td><td>Kafescenen, ca. 1:25–1:30</td><td>Aksen holdes; tell hvor ofte bildet viser den som lytter.</td></tr>
               <tr><td>Vindu mot bakgården (Rear Window)</td><td>1954 · Alfred Hitchcock</td><td>Hele filmen</td><td>Blikket binder bildene sammen: han ser, vi ser det han ser, og så ser vi hvordan han reagerer.</td></tr>
               <tr><td>Hitchcock om Kulesjov-effekten</td><td>Intervju</td><td>Søk «Hitchcock Kuleshov»</td><td>Hitchcock forklarer effekten med seg selv som eksempel.</td></tr>
@@ -439,38 +439,46 @@
         <h2 id="h-7"><span class="sec">7</span>Prøven og fasit</h2>
         <h3>Gjennomføring</h3>
         <ul>
-          <li><strong>Digitalt:</strong> elevene åpner <code>prove.html</code> (lenket fra siste lysbilde) og velger nivå. Prøven retter seg selv, viser begrunnelse på hvert svar og resultat per tema med lenker tilbake til riktig lysbilde. Ingenting sendes noe sted; svarene mellomlagres bare i nettleseren. Elevene kan skrive ut resultatet eller lagre det som PDF for innlevering.</li>
-          <li><strong>På papir:</strong> åpne <a href="prove.html?utskrift=1&amp;niva=a">papirversjonen</a> og velg nivå øverst. Bildene kommer med.</li>
-          <li><strong>Tid:</strong> ca. 15 min (G, oppgave 1–9), 25 min (M, 1–17) og 40 min (A, 1–22).</li>
-          <li><strong>Dekning:</strong> nivå G (anbefalt for ungdomstrinnet) dekker alle seks virkemiddelgruppene: utsnitt, vinkler, bevegelse, komposisjon, lys og klipping. Klipping testes i oppgave 1 (180-gradersregelen) og i to påstander i oppgave 7 (jump cut og parallellklipping).</li>
+          <li><strong>Digitalt:</strong> elevene åpner <code>prove.html</code> (lenket fra siste lysbilde), velger nivå og bestemmer om de vil øve eller ta prøven.
+            <ul>
+              <li><strong>Øv:</strong> de sjekker svaret etter hver oppgave, kan be om hint og får prøve igjen. De kan også velge bare noen av temaene. Resultatet teller første forsøk.</li>
+              <li><strong>Prøve:</strong> alt rettes når de leverer. Etterpå får de forklaringer, poeng per tema og lenker til lysbildene de bør repetere.</li>
+            </ul>
+          </li>
+          <li><strong>Lagring:</strong> ingenting sendes noe sted. Svarene ligger bare i elevens egen nettleser. Skal du ha resultatet, må eleven skrive det ut, lagre det som PDF eller kopiere det.</li>
+          <li><strong>På papir:</strong> åpne <a href="prove.html?utskrift=1&amp;niva=a">papirversjonen</a>, velg nivå øverst og bruk knappen «Skriv ut». Bildene kommer med. Digitalt får elevene svaralternativene i ulik rekkefølge, men bokstavene på papirarket stemmer med fasitarket.</li>
+          <li><strong>Tid:</strong> ca. 15 min (G, oppgave 1–15), 35 min (M, 1–30) og 60 min (A, 1–36). Tidene er anslag.</li>
+          <li><strong>Dekning:</strong> nivå G (anbefalt for ungdomstrinnet) dekker utsnitt, vinkler, bevegelse, komposisjon, lys og klipping. M spør mer om hvorfor virkemidlene virker, og A avslutter med tre kortsvar der elevene analyserer og planlegger.</li>
         </ul>
         <div class="table-wrap">
           <table>
             <thead><tr><th scope="col">Adresse</th><th scope="col">Virkning</th></tr></thead>
             <tbody>
-              <tr><td><code>prove.html?niva=g</code> · <code>m</code> · <code>a</code></td><td>Starter direkte på valgt nivå</td></tr>
-              <tr><td><code>prove.html?fasit=straks</code></td><td>Øvingsmodus: eleven sjekker svaret etter hver oppgave</td></tr>
+              <tr><td><code>prove.html?modus=ov&amp;niva=g</code></td><td>Øving på valgt nivå (<code>g</code>, <code>m</code> eller <code>a</code>)</td></tr>
+              <tr><td><code>prove.html?modus=prove&amp;niva=m</code></td><td>Prøve på valgt nivå</td></tr>
+              <tr><td><code>prove.html?modus=ov&amp;tema=lys,vinkel</code></td><td>Bare noen temaer: <code>utsnitt</code>, <code>vinkel</code>, <code>bevegelse</code>, <code>komposisjon</code>, <code>lys</code>, <code>klipping</code>, <code>analyse</code></td></tr>
+              <tr><td><code>prove.html?modus=ov&amp;oppgaver=1,4,9</code></td><td>Bare oppgavene du velger</td></tr>
               <tr><td><code>prove.html?utskrift=1&amp;niva=m</code></td><td>Papirversjon uten fasit</td></tr>
               <tr><td><code>prove.html?utskrift=1&amp;niva=a&amp;fasit=1</code></td><td><a href="prove.html?utskrift=1&amp;niva=a&amp;fasit=1">Fasitark</a> til utskrift</td></tr>
             </tbody>
           </table>
         </div>
         <h3>Poeng</h3>
-        <p>Flervalg og bildeoppgaver gir 1 poeng. Sant/usant, koble og sorter gir 2 poeng med delpoeng (andel riktige × 2, avrundet til nærmeste halve poeng). Kortsvarene (20–22) gir 0–4 poeng etter sjekklisten. Eleven ser modellsvar og sjekkliste og setter en foreløpig skår selv; du avgjør endelig poeng.</p>
+        <p>Flervalg, «velg bildet» og klikk i bildet gir 1 poeng. Sant/usant, koble, sorter, sett navn på bildene og kameraoppgavene gir 2 poeng med delpoeng (andel riktige × 2, avrundet til nærmeste halve poeng). Kortsvarene (34–36) gir 0–4 poeng etter sjekklisten. Eleven ser modellsvar og sjekkliste og setter en foreløpig skår selv; du avgjør endelig poeng.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th scope="col">Nivå</th><th scope="col" class="num">Maks</th><th scope="col" class="num">Lav</th><th scope="col" class="num">Middels</th><th scope="col" class="num">Høy</th></tr></thead>
             <tbody>
-              <tr><td>G (1–9)</td><td class="num">12</td><td class="num">0–5</td><td class="num">6–9</td><td class="num">10–12</td></tr>
-              <tr><td>M (1–17)</td><td class="num">22</td><td class="num">0–9</td><td class="num">10–16</td><td class="num">17–22</td></tr>
-              <tr><td>A (1–22)</td><td class="num">36</td><td class="num">0–14</td><td class="num">15–26</td><td class="num">27–36</td></tr>
+              <tr><td>G (1–15)</td><td class="num">20</td><td class="num">0–8</td><td class="num">9–15</td><td class="num">16–20</td></tr>
+              <tr><td>M (1–30)</td><td class="num">38</td><td class="num">0–15</td><td class="num">16–28</td><td class="num">29–38</td></tr>
+              <tr><td>A (1–36)</td><td class="num">54</td><td class="num">0–21</td><td class="num">22–40</td><td class="num">41–54</td></tr>
             </tbody>
           </table>
         </div>
         <p class="hint">Tersklene for måloppnåelse er bare veiledende. Juster dem etter gruppa og etter hvor mye tid dere har brukt.</p>
         <div class="callout">
           <strong>Prøven som øving</strong>
-          <p>La elevene ta prøven i øvingsmodus etter første økt, og igjen noen dager senere. Resultatet per tema viser hva dere bør repetere. Kortsvarene egner seg til samtale: la elevene sammenligne svaret sitt med modellsvaret og forbedre én setning.</p>
+          <p>La elevene velge «Øv» etter første økt, og igjen noen dager senere. Resultatet per tema viser hva dere bør repetere. Kortsvarene egner seg til samtale: la elevene sammenligne svaret sitt med modellsvaret og forbedre én setning.</p>
         </div>
         <h3>Fasit, begrunnelser og rubrikk</h3>
         <p>Fasiten under hentes fra samme fil som prøven (<code>js/prove.js</code>), slik at de alltid stemmer overens.</p>
@@ -495,7 +503,7 @@
       <!-- 8 -->
       <section id="fem-innstillinger" aria-labelledby="h-8">
         <h2 id="h-8"><span class="sec">8</span>Praktisk oppgave «Fem innstillinger»</h2>
-        <p>I grupper på 2–3 filmer elevene med mobil en scene på 30–60 sekunder. Målet er at de skal bruke virkemidlene bevisst og kunne forklare valgene sine.</p>
+        <p>Elevene går sammen to eller tre og filmer en scene på 30–60 sekunder med mobilen. De skal bruke virkemidlene med vilje og kunne forklare hvorfor de valgte som de gjorde.</p>
         <h3>Forslag til situasjoner</h3>
         <ul>
           <li>«En beskjed som endrer alt»</li>
@@ -521,17 +529,17 @@
         <ul>
           <li>Hold mobilen vannrett (liggende), og hold den med begge hender eller støtt den mot noe.</li>
           <li>Lås fokus og eksponering: hold fingeren på skjermen der motivet er.</li>
-          <li>Bruk et vindu som hovedlys. Ikke film med vinduet rett bak personen – da blir det motlys.</li>
-          <li>Ta opp lyden tett på den som snakker; en ekstra mobil som lydopptaker hjelper.</li>
+          <li>Bruk et vindu som hovedlys. Står personen rett foran vinduet, får dere motlys og et mørkt ansikt.</li>
+          <li>Ta opp lyden tett på den som snakker. En ekstra mobil kan brukes som lydopptaker.</li>
           <li>Film hver innstilling litt lenger enn dere trenger, så har dere noe å klippe i.</li>
           <li>Klipp i en gratis app på mobil eller PC.</li>
         </ul>
         <div class="callout warn">
           <strong>Personvern</strong>
-          <p>Film bare medelever som har sagt ja. Ikke film andre elever, lærere eller forbipasserende uten samtykke. Filmene skal ikke publiseres, heller ikke i sosiale medier; de leveres i skolens læringsplattform. Slett råmateriale fra private mobiler når oppgaven er levert.</p>
+          <p>Film bare medelever som har sagt ja. Ikke film andre elever, lærere eller forbipasserende uten samtykke. Filmene leveres i skolens læringsplattform og skal ikke publiseres noe sted, heller ikke i sosiale medier. Slett råmateriale fra private mobiler når oppgaven er levert.</p>
         </div>
         <h3>Tidsbruk</h3>
-        <p>2–3 økter: én økt til planlegging og bildemanus, én til opptak og én til klipping, visning og egenvurdering.</p>
+        <p>Regn med to eller tre økter. Den første går til planlegging og bildemanus, den neste til opptak og den siste til klipping, visning og egenvurdering.</p>
         <h3>Vurderingskriterier</h3>
         <div class="table-wrap">
           <table class="rubric">
@@ -573,10 +581,17 @@
       <section id="videre" aria-labelledby="h-9">
         <h2 id="h-9"><span class="sec">9</span>Videre arbeid</h2>
         <ul>
-          <li><strong>Fotooppgaver.</strong> <a href="oppgaver.html">Oppgavesiden</a> har elleve praktiske oppgaver med mobilkamera om utsnitt, perspektiv og vinkler, komposisjon og en sammensatt «regissørstol». Oppgavene passer godt som oppvarming før «Fem innstillinger». Del A–C tar omtrent én økt og del D én til. Elevene leverer en fotologg med minst åtte bilder og «valg → virkning» til hvert bilde. Oppgave 5, 11 og «ramme i rammen» er fordypning.</li>
-          <li><strong>Filmanalyse av en kortfilm.</strong> La elevene analysere én scene skriftlig med de tre spørsmålene og setningsstarterne fra lysbildet «Slik skriver du om virkemidler».</li>
-          <li><strong>Roman og film.</strong> Sammenlign en scene i en roman med filmatiseringen: Hvordan blir synsvinkel, tempo og kontrast i teksten til kameraføring, klipping og lys?</li>
-          <li><strong>Repetisjon.</strong> Elevene kan bla i <a href="index.html?modus=referanse">oppslagsmodusen</a> og ta <a href="prove.html?fasit=straks">prøven i øvingsmodus</a> igjen.</li>
+          <li><strong>Fotooppgaver.</strong> <a href="oppgaver.html">Oppgavesiden</a> samler elleve oppgaver med mobilkamera, og hver av dem har sin egen side. Der går elevene steg for steg, ser eksempelbilder og krysser av etter hvert, så de finner igjen stedet de var. Oppgavene passer godt som oppvarming før «Fem innstillinger».
+            <ul>
+              <li><strong>Tid:</strong> Kjerneoppgavene i del A–C tar rundt 160 minutter til sammen, del D og fotologgen rundt 70 til. Har dere bare én økt, holder det lenge med oppgave 1, 3 og 6. Tidene på kortene er anslag.</li>
+              <li><strong>Fordypning:</strong> oppgave 5 og 11 er for dem som blir fort ferdige.</li>
+              <li><strong>Del ut én oppgave:</strong> lenk rett til den, for eksempel <a href="oppgave.html?nr=3"><code>oppgave.html?nr=3</code></a>. <a href="oppgave.html?nr=fotologg">Fotologgen</a> samler det elevene har skrevet, og <a href="oppgave.html?nr=alle">alle oppgavene</a> kan skrives ut samlet (rundt 20 sider).</li>
+              <li><strong>Lagring:</strong> avkryssing og svar ligger bare i elevens egen nettleser. Bytter de maskin, begynner de på nytt, og du kan ikke se framdriften deres. Be dem levere fotologgen med minst åtte bilder.</li>
+            </ul>
+          </li>
+          <li><strong>Filmanalyse av en kortfilm.</strong> La elevene skrive om én scene. De tre spørsmålene og setningsstarterne på lysbildet «Slik skriver du om virkemidler» er til god hjelp.</li>
+          <li><strong>Roman og film.</strong> Sammenlign en scene i en roman med filmatiseringen. Hva har filmskaperne gjort med synsvinkelen, tempoet og kontrastene i teksten? Se på kamera, klipping og lys.</li>
+          <li><strong>Repetisjon.</strong> Elevene kan bla i <a href="index.html?modus=referanse">oppslagsmodusen</a> og ta <a href="prove.html?modus=ov">prøven i øvingsmodus</a> igjen.</li>
         </ul>
         <p class="hint">3D-scenen bruker three.js (MIT-lisens, se <code>vendor/three-LICENSE.txt</code>).</p>
       </section>

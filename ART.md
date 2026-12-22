@@ -705,3 +705,19 @@ Sammenlign nye kontaktark (`kjor-baseline.js`) med `baseline\ark-01 … ark-11`.
 23. «Høy»: ≤ 65 000 trekanter, ≤ 170 tegnekall, skyggekart tegnes ikke på nytt når alt står stille.
 24. Oversikten er like lesbar som i `baseline\delt\*.png`: kameramodell, pyramide, rigger og lamper har samme farger og dekkes ikke av himmel, tak eller kulisser.
 25. Offentlig API uendret: deck.js, editing.js og prove.js er ikke endret ut over det §6.5 krever.
+
+---
+
+## 8. Stil fra desember 2026: animasjonsfilm
+
+Dette kapittelet går foran §1–§4 der de er uenige. «Dukkefilm», konturstreker og kravet om lav metning gjelder ikke lenger. Det pedagogiske gjelder fortsatt: ærlig lys, låste mål, øyehøyder, rene soner, symmetri og ledende linjer.
+
+**Materialer (`look.js`).** Alt lyssatt er `MeshStandardMaterial` med egen lysrespons per rolle: `skin` (rødt lys går rundt formen), `cloth` (lo i kanten), `hair` (glans langs strået), `foliage` (lys gjennom bladet), `glossy`. Figurgeometri har attributtet `aFilm` (vec4): for tøy og hår lengdemål i meter + stoffslag (1 strikk, 2 ribb, 3 denim, 4 jakkestoff, 5 lær, 6 hår, 7 ull), for hud og øyne posisjon i hvile. Alle deler i samme materiale må ha attributtet.
+
+**Etterbehandling.** `look.createPost(renderer)`: skygge i kroker (AO), glød, dybdeuskarphet og fargekurve. Brukes både av levende bilde og `snapshot`. Lyskilder må ha emissive over 1 for å gløde.
+
+**Figurer (`figures.js`).** Hodet er en SDF (`headSDF`), så form endres med tallene i `HEAD`. Smil og kjeve er morfer. Ansiktsuttrykk ligger i `MOODS`; øyelokkene vinkles med brynene. Luggen må aldri dekke brynene.
+
+**Lysoppsett og ytelse (`stage3d.js`).** Det finnes to faste oppsett, ute og lyssatt. Ikke slå enkeltlys av med `visible`: hver ny kombinasjon gir et nytt sett shadere og flere sekunders stopp. `_warm()` kompilerer begge i bakgrunnen ved oppstart. Nivåene høy, middels og lav velges automatisk etter bildetid, eller med `?kvalitet=hoy|middels|lav`.
+
+**Miljøfarger.** Dag: varm sol, blått fyll. Skumring: kald, blå time med varme lykter og vinduer (fasiten på regissør-oppgaven sier «kaldt lys»). Natt: dyp blå.
